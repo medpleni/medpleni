@@ -3,7 +3,6 @@ import { redirect } from "next/navigation";
 import { getB2BUserContext } from "@/lib/b2b/auth";
 import { createClient } from "@/lib/supabase/server";
 import ResultadoClient from "./ResultadoClient";
-import { syncExamPsychometricsToBankAction } from "@/lib/b2b/psychometrics-actions";
 import {
   calculateExamSummaryStats,
   calculateScoreDistribution,
@@ -254,24 +253,29 @@ export default async function ResultadoPage({ params }: PageProps) {
     });
   }
 
-  // 8. Busca histórico de auditoria de anulações/trocas de gabarito
-  const { data: rawAdjustments } = await supabase
-    .from("assessment_item_adjustments")
-    .select(`
-      id,
-      assessment_item_id,
-      action_type,
-      previous_letter,
-      new_letter,
-      reason,
-      created_at,
-      performed_by,
-      profiles ( full_name )
-    `)
-    .eq("assessment_id", id)
-    .order("created_at", { ascending: false });
+  // 8. Busca histórico de auditoria de anulações/trocas de gabarito (não bloqueante)
+  let adjustments: AdjustmentDbRow[] = [];
+  try {
+    const { data: rawAdjustments } = await supabase
+      .from("assessment_item_adjustments")
+      .select(`
+        id,
+        assessment_item_id,
+        action_type,
+        previous_letter,
+        new_letter,
+        reason,
+        created_at,
+        performed_by,
+        profiles ( full_name )
+      `)
+      .eq("assessment_id", id)
+      .order("created_at", { ascending: false });
 
-  const adjustments: AdjustmentDbRow[] = (rawAdjustments || []) as unknown as AdjustmentDbRow[];
+    adjustments = (rawAdjustments || []) as unknown as AdjustmentDbRow[];
+  } catch {
+    adjustments = [];
+  }
 
   // ─── CÁLCULOS ESTATÍSTICOS NO SERVIDOR ──────────────────────────────────────
   const cutScore = (assessment.institutions as { cut_score?: number } | null)?.cut_score || 60;
@@ -365,15 +369,6 @@ export default async function ResultadoPage({ params }: PageProps) {
     }),
     previousExamTitle: previousExam?.title || null,
   });
-
-  // Sincroniza métricas psicométricas com o Banco de Questões se a prova já foi aplicada ou corrigida
-  if (["aplicada", "corrigida"].includes(assessment.status)) {
-    try {
-      await syncExamPsychometricsToBankAction(assessment.id);
-    } catch {
-      // Falha não-bloqueante de sincronização
-    }
-  }
 
   return (
     <ResultadoClient
@@ -486,10 +481,10 @@ function buildExportRecords(params: {
         formCode,
         itemOrderBase: it.order_index,
         itemOrderForm: it.order_index, // Conforme mapa da forma
-        questionStatementShort: it.frozen_statement.slice(0, 100),
+        questionStatementShort: (it.frozen_statement || "").slice(0, 100),
         markedFormLetter: ans?.marked_form_letter || "",
         markedBaseLetter: ans?.marked_base_letter || "",
-        correctBaseLetter: it.frozen_correct_letter,
+        correctBaseLetter: it.frozen_correct_letter || "",
         itemStatus: it.status === "anulado" ? "Anulada" : "Válida",
         isCorrect: Boolean(ans?.is_correct),
         weight: Number(it.weight || 1),
