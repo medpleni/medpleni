@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useTransition } from "react";
+import Link from "next/link";
 import type { B2BUserContext } from "@/lib/b2b/types";
 import type { TaxArea } from "@/lib/b2b/taxonomy-types";
 import type {
@@ -506,7 +507,12 @@ export default function ProvasClient({
                       style={{ borderBottom: "1px solid var(--card-border)", transition: "background 0.15s ease" }}
                     >
                       <td style={{ padding: "12px 16px" }}>
-                        <div style={{ fontWeight: 600, color: "var(--heading-color)" }}>{exam.title}</div>
+                        <Link
+                          href={`/instituicao/provas/${exam.id}/resultado`}
+                          style={{ fontWeight: 600, color: "var(--heading-color)", textDecoration: "none" }}
+                        >
+                          {exam.title}
+                        </Link>
                         <div style={{ fontSize: "11px", color: "var(--chumbo)", marginTop: "2px", textTransform: "capitalize" }}>
                           {exam.type.replace(/_/g, " ")}
                         </div>
@@ -540,22 +546,38 @@ export default function ProvasClient({
                         </span>
                       </td>
                       <td style={{ padding: "12px 16px", textAlign: "right" }}>
-                        <button
-                          onClick={() => handleDuplicate(exam.id)}
-                          disabled={isPending}
-                          style={{
-                            padding: "5px 12px",
-                            fontSize: "11px",
-                            fontWeight: 600,
-                            borderRadius: "6px",
-                            border: "1px solid var(--card-border)",
-                            background: "var(--card-bg)",
-                            color: "var(--heading-color)",
-                            cursor: "pointer",
-                          }}
-                        >
-                          Duplicar
-                        </button>
+                        <div style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                          <Link
+                            href={`/instituicao/provas/${exam.id}/resultado`}
+                            style={{
+                              padding: "5px 12px",
+                              fontSize: "11px",
+                              fontWeight: 600,
+                              borderRadius: "6px",
+                              background: "var(--pulso)",
+                              color: "#FFFFFF",
+                              textDecoration: "none",
+                            }}
+                          >
+                            Resultado
+                          </Link>
+                          <button
+                            onClick={() => handleDuplicate(exam.id)}
+                            disabled={isPending}
+                            style={{
+                              padding: "5px 12px",
+                              fontSize: "11px",
+                              fontWeight: 600,
+                              borderRadius: "6px",
+                              border: "1px solid var(--card-border)",
+                              background: "var(--card-bg)",
+                              color: "var(--heading-color)",
+                              cursor: "pointer",
+                            }}
+                          >
+                            Duplicar
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   );
