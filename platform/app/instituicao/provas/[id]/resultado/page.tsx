@@ -184,14 +184,28 @@ export default async function ResultadoPage({ params }: PageProps) {
     }
   });
 
-  // 6. Busca respostas dos alunos para estatísticas por item e eixos
+  // 6. Busca respostas dos alunos para estatísticas por item e eixos (paginado para não truncar em 1000 linhas)
   const attemptIds = attempts.filter((a) => a.status === "finalizada").map((a) => a.id);
-  const { data: rawAnswers } = await supabase
-    .from("attempt_answers")
-    .select("attempt_id, assessment_item_id, marked_form_letter, marked_base_letter, is_correct, time_spent_seconds")
-    .in("attempt_id", attemptIds.length > 0 ? attemptIds : ["00000000-0000-0000-0000-000000000000"]);
-
-  const answers: AttemptAnswerDbRow[] = (rawAnswers || []) as unknown as AttemptAnswerDbRow[];
+  const answers: AttemptAnswerDbRow[] = [];
+  if (attemptIds.length > 0) {
+    const CHUNK_SIZE = 100;
+    for (let i = 0; i < attemptIds.length; i += CHUNK_SIZE) {
+      const idChunk = attemptIds.slice(i, i + CHUNK_SIZE);
+      let from = 0;
+      const PAGE_SIZE = 1000;
+      while (true) {
+        const { data: chunkRows } = await supabase
+          .from("attempt_answers")
+          .select("attempt_id, assessment_item_id, marked_form_letter, marked_base_letter, is_correct, time_spent_seconds")
+          .in("attempt_id", idChunk)
+          .range(from, from + PAGE_SIZE - 1);
+        if (!chunkRows || chunkRows.length === 0) break;
+        answers.push(...(chunkRows as unknown as AttemptAnswerDbRow[]));
+        if (chunkRows.length < PAGE_SIZE) break;
+        from += PAGE_SIZE;
+      }
+    }
+  }
 
   // Mapeia respostas para cálculo de eixos
   const answersByItem = new Map<string, Array<{ studentUserId: string; isCorrect: boolean }>>();
@@ -388,11 +402,16 @@ export default async function ResultadoPage({ params }: PageProps) {
         competencia: it.frozen_competencia || null,
         options: it.frozen_options || [],
       }))}
-      rawAttempts={attempts.map((a) => ({
-        id: a.id,
-        studentUserId: a.student_user_id,
-        status: a.status,
-      }))}
+      rawAttempts={attempts.map((a) => {
+        const cg = Array.isArray(a.class_groups) ? a.class_groups[0] : a.class_groups;
+        return {
+          id: a.id,
+          studentUserId: a.student_user_id,
+          status: a.status,
+          classGroupId: a.class_group_id || null,
+          period: cg?.period ?? null,
+        };
+      })}
       rawAnswers={answers.map((ans) => ({
         attemptId: ans.attempt_id,
         assessmentItemId: ans.assessment_item_id,
@@ -471,6 +490,7 @@ function buildExportRecords(params: {
         markedFormLetter: ans?.marked_form_letter || "",
         markedBaseLetter: ans?.marked_base_letter || "",
         correctBaseLetter: it.frozen_correct_letter,
+        itemStatus: it.status === "anulado" ? "Anulada" : "Válida",
         isCorrect: Boolean(ans?.is_correct),
         weight: Number(it.weight || 1),
         area: it.frozen_area || "Clínica Médica",

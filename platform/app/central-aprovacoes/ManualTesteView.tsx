@@ -25,12 +25,14 @@ interface ItemAnswer {
 interface ManualTesteViewProps {
   currentPartner: PartnerInfo;
   onSyncAnswers?: (answers: Record<string, ItemAnswer>) => void;
+  onSyncItem?: (itemId: string, answer: ItemAnswer) => void;
   initialAnswers?: Record<string, ItemAnswer>;
 }
 
 export default function ManualTesteView({
   currentPartner,
   onSyncAnswers,
+  onSyncItem,
   initialAnswers,
 }: ManualTesteViewProps) {
   const storageKey = `medpleni_manual_teste_v1_${currentPartner.id}`;
@@ -67,9 +69,9 @@ export default function ManualTesteView({
 
   const progressPercent = totalItems > 0 ? Math.round((evaluatedCount / totalItems) * 100) : 0;
 
-  // Persistência local e sincronização
+  // Persistência local e sincronização atômica do item alterado
   const saveAnswers = useCallback(
-    (newAnswers: Record<string, ItemAnswer>) => {
+    (newAnswers: Record<string, ItemAnswer>, changedItemId?: string) => {
       setAnswers(newAnswers);
       if (typeof window !== "undefined") {
         try {
@@ -79,14 +81,24 @@ export default function ManualTesteView({
           // ignore
         }
       }
-      if (onSyncAnswers) {
+      if (changedItemId && onSyncItem) {
+        onSyncItem(changedItemId, newAnswers[changedItemId] || {});
+      } else if (onSyncAnswers) {
         onSyncAnswers(newAnswers);
       }
     },
-    [storageKey, onSyncAnswers]
+    [storageKey, onSyncAnswers, onSyncItem]
   );
 
-  // Ao trocar de sócio ou receber novos initialAnswers
+  // Sincroniza respostas carregadas do servidor quando chegam assincronamente
+  useEffect(() => {
+    if (initialAnswers && Object.keys(initialAnswers).length > 0) {
+      setAnswers((prev) => ({
+        ...initialAnswers,
+        ...prev,
+      }));
+    }
+  }, [initialAnswers]);
   useEffect(() => {
     if (typeof window !== "undefined") {
       try {
@@ -111,7 +123,7 @@ export default function ManualTesteView({
         v: newV,
       },
     };
-    saveAnswers(updated);
+    saveAnswers(updated, itemId);
   };
 
   // Atualizar comentário
@@ -124,7 +136,7 @@ export default function ManualTesteView({
         c: text,
       },
     };
-    saveAnswers(updated);
+    saveAnswers(updated, itemId);
   };
 
   // Alternar abrir/fechar um item

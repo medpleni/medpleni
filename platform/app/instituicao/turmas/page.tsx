@@ -212,16 +212,23 @@ export default async function TurmasPage() {
     };
   });
 
+  const decisionZoneMin = Number(context.institution.settings?.decision_zone_min ?? 51);
+  const decisionZoneMax = Number(context.institution.settings?.decision_zone_max ?? 63);
+
   const scatterQuestions = calculateScatterPlotData({
     students: studentsForScatter,
     xMetric: "questions",
     cutScore,
+    decisionZoneMin,
+    decisionZoneMax,
   });
 
   const scatterExams = calculateScatterPlotData({
     students: studentsForScatter,
     xMetric: "exams",
     cutScore,
+    decisionZoneMin,
+    decisionZoneMax,
   });
 
   return (
@@ -229,6 +236,8 @@ export default async function TurmasPage() {
       institution={{
         name: context.institution.name,
         cutScore,
+        decisionZoneMin,
+        decisionZoneMax,
       }}
       userRole={userRole}
       turmas={summaryTurmas}

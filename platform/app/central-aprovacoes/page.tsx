@@ -577,22 +577,40 @@ export default function CentralAprovacoesPage() {
       });
   };
 
-  const handleSyncManualAnswers = (answers: Record<string, { v?: string; c?: string }>) => {
+  const handleSyncManualItem = (itemId: string, answer: { v?: string; c?: string }) => {
     setManualTestAnswers((prev) => {
-      const updated = {
+      const prevPartner = prev[activePartnerId] || {};
+      return {
         ...prev,
-        [activePartnerId]: answers,
+        [activePartnerId]: {
+          ...prevPartner,
+          [itemId]: answer,
+        },
       };
-      saveData(
-        screens,
-        tasks,
-        featuresList,
-        invitedEmails,
-        updated,
-        `Avaliação do manual de teste atualizada por ${currentPartner.name}`
-      );
-      return updated;
     });
+
+    // Grava atomicamente apenas o item alterado do usuário logado
+    setDbSynced(false);
+    fetch("/api/central-aprovacoes", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        type: "manual_test_item",
+        partnerId: activePartnerId,
+        itemId,
+        answer,
+        lastAction: `Item ${itemId} avaliado por ${currentPartner.name}`,
+      }),
+    })
+      .then((res) => res.json())
+      .then((result) => {
+        if (result?.persisted) {
+          setDbSynced(true);
+        }
+      })
+      .catch((err) => {
+        console.warn("Aviso ao persistir item no banco central:", err);
+      });
   };
 
   // ── Ações de Validação das 96 Features ───────────────────────────────
@@ -1553,7 +1571,7 @@ export default function CentralAprovacoesPage() {
         {activeTab === "manual_teste" && (
           <ManualTesteView
             currentPartner={currentPartner}
-            onSyncAnswers={handleSyncManualAnswers}
+            onSyncItem={handleSyncManualItem}
             initialAnswers={manualTestAnswers[activePartnerId] || {}}
           />
         )}

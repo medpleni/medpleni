@@ -15,7 +15,7 @@ describe("Indicador de Prontidão Acadêmica (ESPEC-B2B 4.9 / P22)", () => {
     registration: "20261001",
     classGroupId: "cg-1",
     classGroupLabel: "MED 8º Período (2026.2)",
-    questionsAnsweredCount: 11200, // Atingiu volume (>= 10.000)
+    questionsAnsweredCount: 12500, // Atingiu volume (>= 12.000)
     examHistory: [
       { examId: "e1", examTitle: "Simulado 1", date: "2026-03-10", scorePercentage: 64.0 },
       { examId: "e2", examTitle: "Simulado 2", date: "2026-06-15", scorePercentage: 58.0 },
@@ -76,7 +76,7 @@ describe("Indicador de Prontidão Acadêmica (ESPEC-B2B 4.9 / P22)", () => {
   it("classifica como 'Em atenção' (nível médio) quando cumpre simulados mas falta volume de questões", () => {
     const studentMissingVolume: StudentReadinessInput = {
       ...baseStudent,
-      questionsAnsweredCount: 6500, // faltam 3.500 questões para 10.000
+      questionsAnsweredCount: 6500, // faltam 5.500 questões para 12.000
     };
 
     const result = evaluateStudentReadiness(studentMissingVolume, DEFAULT_READINESS_CONFIG);
@@ -85,8 +85,8 @@ describe("Indicador de Prontidão Acadêmica (ESPEC-B2B 4.9 / P22)", () => {
     expect(result.levelLabel).toBe("Em atenção");
     expect(result.volumeFulfilled).toBe(false);
     expect(result.consistencyFulfilled).toBe(true);
-    expect(result.volumeRemaining).toBe(3500);
-    expect(result.missingRequirementsText).toContain("Faltam 3.500 questões no ano letivo");
+    expect(result.volumeRemaining).toBe(5500);
+    expect(result.missingRequirementsText).toContain("Faltam 5.500 questões no ano letivo");
   });
 
   it("classifica como 'Distante' (nível baixo) quando não cumpre nenhuma das duas regras", () => {
@@ -104,7 +104,7 @@ describe("Indicador de Prontidão Acadêmica (ESPEC-B2B 4.9 / P22)", () => {
     expect(result.levelLabel).toBe("Distante");
     expect(result.volumeFulfilled).toBe(false);
     expect(result.consistencyFulfilled).toBe(false);
-    expect(result.missingRequirementsText).toContain("Faltam 7.000 questões");
+    expect(result.missingRequirementsText).toContain("Faltam 9.000 questões");
     expect(result.missingRequirementsText).toContain("Faltam 3 simulado(s)");
   });
 

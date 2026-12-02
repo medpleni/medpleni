@@ -292,8 +292,10 @@ export function calculateScatterPlotData(params: {
   }>;
   xMetric: "questions" | "exams";
   cutScore?: number;
+  decisionZoneMin?: number;
+  decisionZoneMax?: number;
 }): ScatterPlotResult {
-  const { students, xMetric, cutScore = 60 } = params;
+  const { students, xMetric, cutScore = 60, decisionZoneMin = 51, decisionZoneMax = 63 } = params;
 
   // Alunos plotados: aqueles que possuem nota média válida
   const plottedRaw = students.filter((s) => s.averageScore !== null && s.averageScore !== undefined);
@@ -337,7 +339,7 @@ export function calculateScatterPlotData(params: {
     const xVal = xMetric === "questions" ? s.questionsTrained : s.examsTaken;
     const yVal = s.averageScore as number;
 
-    const isInDecisionZone = yVal >= 51 && yVal <= cutScore;
+    const isInDecisionZone = yVal >= decisionZoneMin && yVal <= decisionZoneMax;
 
     let quadrant: "treina_performa" | "pouco_treino_performa" | "treina_nao_sobe" | "pouco_treino_abaixo";
 

@@ -119,32 +119,34 @@ export function calculateAttentionList(params: {
   }>;
   config: AlertConfig;
   cutScore?: number;
+  decisionZoneMin?: number;
+  decisionZoneMax?: number;
 }): AttentionStudentItem[] {
-  const { students, config, cutScore = 60 } = params;
+  const { students, config, cutScore = 60, decisionZoneMin = 51, decisionZoneMax = 63 } = params;
 
   const result: AttentionStudentItem[] = [];
 
   students.forEach((st) => {
     const reasons: AlertReasonItem[] = [];
 
-    // 1. Nota crítica abaixo do corte (< 51%)
-    if (config.below_cut && st.averageScore < 51) {
+    // 1. Nota crítica abaixo do corte (< decisionZoneMin)
+    if (config.below_cut && st.averageScore < decisionZoneMin) {
       reasons.push({
         key: "nota_abaixo_60",
-        label: "Nota Abaixo de 60% (Crítico)",
+        label: `Nota Abaixo de ${cutScore}% (Crítico)`,
         severity: "critical",
         detail: `Média atual de ${st.averageScore.toFixed(1)}% (abaixo do corte de ${cutScore}%)`,
         weight: 1,
       });
     }
 
-    // 2. Zona de Decisão 51 a 60% (SEMPRE LIGADO)
-    if (config.decision_zone && st.averageScore >= 51 && st.averageScore <= cutScore) {
+    // 2. Zona de Decisão configurável (padrão 51 a 63%) (SEMPRE LIGADO)
+    if (config.decision_zone && st.averageScore >= decisionZoneMin && st.averageScore <= decisionZoneMax) {
       reasons.push({
         key: "zona_decisao",
-        label: "Zona de Decisão (51–60%)",
+        label: `Zona de Decisão (${decisionZoneMin}–${decisionZoneMax}%)`,
         severity: "warning",
-        detail: `Rendimento em ${st.averageScore.toFixed(1)}% · Prioridade de alavancagem pedagógica`,
+        detail: `Rendimento em ${st.averageScore.toFixed(1)}% · Alunos com chance de proficiência, mas sem garantia`,
         weight: 2,
       });
     }
@@ -307,14 +309,16 @@ export function getDecisionZoneStudents(
     averageScore: number;
     totalQuestions: number;
   }>,
-  selectedClassGroupId?: string
+  selectedClassGroupId?: string,
+  decisionZoneMin = 51,
+  decisionZoneMax = 63
 ) {
   const filtered = selectedClassGroupId && selectedClassGroupId !== "all"
     ? students.filter((s) => s.classGroupId === selectedClassGroupId)
     : students;
 
   return filtered
-    .filter((s) => s.averageScore >= 51 && s.averageScore <= 60)
+    .filter((s) => s.averageScore >= decisionZoneMin && s.averageScore <= decisionZoneMax)
     .sort((a, b) => a.averageScore - b.averageScore);
 }
 

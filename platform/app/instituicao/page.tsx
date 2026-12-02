@@ -346,6 +346,9 @@ export default async function InstituicaoHomePage({ searchParams }: PageProps) {
   }
 
   // 7. Cálculos puros
+  const decisionZoneMin = Number(context.institution.settings?.decision_zone_min ?? 51);
+  const decisionZoneMax = Number(context.institution.settings?.decision_zone_max ?? 63);
+
   const kpis = calculateExecutiveKPIs({
     attempts: attempts.map((a) => ({
       status: a.status,
@@ -354,6 +357,8 @@ export default async function InstituicaoHomePage({ searchParams }: PageProps) {
     })),
     classAverages,
     cutScore,
+    decisionZoneMin,
+    decisionZoneMax,
     examTitle: currentExamObj?.title || "Avaliação Selecionada",
     academicTermLabel: "2027.1",
   });
@@ -375,6 +380,8 @@ export default async function InstituicaoHomePage({ searchParams }: PageProps) {
         name: context.institution.name,
         initials: context.institution.initials || "MED",
         cutScore,
+        decisionZoneMin,
+        decisionZoneMax,
       }}
       userRole={context.role}
       availableExams={availableExams}

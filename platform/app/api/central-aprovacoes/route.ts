@@ -153,3 +153,104 @@ export async function POST(req: NextRequest) {
   }
 }
 
+// PATCH: Grava atomicamente apenas a resposta do usuário logado no item alterado,
+// sem sobrescrever respostas de outros sócios ou demais seções.
+export async function PATCH(req: NextRequest) {
+  try {
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      return NextResponse.json(
+        { error: "Acesso restrito. Faça login para registrar alterações." },
+        { status: 401 }
+      );
+    }
+
+    const body = await req.json();
+    const { type, partnerId, itemId, answer, lastAction } = body;
+
+    if (type !== "manual_test_item" || !partnerId || !itemId) {
+      return NextResponse.json(
+        { error: "Parâmetros inválidos para atualização atômica." },
+        { status: 400 }
+      );
+    }
+
+    // 1. Ler estado mais recente do banco (ou fallback local) para não sobrescrever ninguém
+    let currentPayload: any = null;
+    try {
+      const { data, error } = await supabase
+        .from("b2b_approvals")
+        .select("payload")
+        .eq("key", "main")
+        .maybeSingle();
+      if (!error && data?.payload) {
+        currentPayload = data.payload;
+      }
+    } catch {
+      // fallback abaixo
+    }
+
+    if (!currentPayload) {
+      currentPayload = readLocalStore() || {
+        screens: [],
+        tasks: [],
+        featuresList: [],
+        invitedEmails: [],
+        manualTestAnswers: {},
+      };
+    }
+
+    const prevManual = currentPayload.manualTestAnswers || {};
+    const prevPartnerAnswers = prevManual[partnerId] || {};
+
+    const updatedPayload = {
+      ...currentPayload,
+      manualTestAnswers: {
+        ...prevManual,
+        [partnerId]: {
+          ...prevPartnerAnswers,
+          [itemId]: answer,
+        },
+      },
+      lastAction: lastAction || `Item ${itemId} atualizado por ${partnerId}`,
+      updatedAt: new Date().toISOString(),
+    };
+
+    writeLocalStore(updatedPayload);
+
+    let supabaseSaved = false;
+    try {
+      const { error } = await supabase.from("b2b_approvals").upsert(
+        {
+          key: "main",
+          payload: updatedPayload,
+          updated_at: updatedPayload.updatedAt,
+        },
+        { onConflict: "key" }
+      );
+      if (!error) {
+        supabaseSaved = true;
+      }
+    } catch {
+      // segue com server_storage
+    }
+
+    return NextResponse.json({
+      success: true,
+      persisted: true,
+      storage: supabaseSaved ? "supabase + server" : "server_storage",
+      updatedAt: updatedPayload.updatedAt,
+    });
+  } catch (error: any) {
+    console.error("Erro na rota PATCH /api/central-aprovacoes:", error);
+    return NextResponse.json(
+      { error: "Falha ao atualizar item", details: error?.message },
+      { status: 500 }
+    );
+  }
+}
+

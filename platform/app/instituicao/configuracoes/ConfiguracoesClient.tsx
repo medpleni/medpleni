@@ -115,6 +115,12 @@ export default function ConfiguracoesClient({
   // Estados de Parâmetros
   const settings = context.institution.settings || { alerts: {}, readiness: {} };
   const [cutScore, setCutScore] = useState(context.institution.cut_score || 60);
+  const [decisionZoneMin, setDecisionZoneMin] = useState(
+    Number((settings as any).decision_zone_min ?? 51)
+  );
+  const [decisionZoneMax, setDecisionZoneMax] = useState(
+    Number((settings as any).decision_zone_max ?? 63)
+  );
   const [logoUrl, setLogoUrl] = useState(context.institution.logo_url || "");
   const [alerts, setAlerts] = useState({
     below_cut: settings.alerts?.below_cut ?? false,
@@ -312,6 +318,8 @@ export default function ConfiguracoesClient({
       try {
         await updateInstitutionParams(context.institution.id, {
           cut_score: Number(cutScore),
+          decision_zone_min: Number(decisionZoneMin),
+          decision_zone_max: Number(decisionZoneMax),
           logo_url: logoUrl,
           alerts,
           weekly_target_enabled: weeklyTargetEnabled,
@@ -930,6 +938,39 @@ export default function ConfiguracoesClient({
                 </div>
               </div>
 
+              {/* Zona de Decisão (Mínimo e Máximo) */}
+              <div className="space-y-2">
+                <label className="text-xs font-semibold text-foreground">
+                  Zona de Decisão (% mínimo e % máximo)
+                </label>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <input
+                    type="number"
+                    min="0"
+                    max="100"
+                    step="1"
+                    value={decisionZoneMin}
+                    onChange={(e) => setDecisionZoneMin(Number(e.target.value))}
+                    disabled={!canManageRoles}
+                    className="w-20 px-3 py-1.5 border border-border rounded-lg bg-background text-sm font-semibold text-foreground"
+                  />
+                  <span className="text-xs text-muted-foreground">a</span>
+                  <input
+                    type="number"
+                    min="0"
+                    max="100"
+                    step="1"
+                    value={decisionZoneMax}
+                    onChange={(e) => setDecisionZoneMax(Number(e.target.value))}
+                    disabled={!canManageRoles}
+                    className="w-20 px-3 py-1.5 border border-border rounded-lg bg-background text-sm font-semibold text-foreground"
+                  />
+                  <span className="text-xs text-muted-foreground">
+                    % (padrão: <strong>51% a 63%</strong>; não altera o corte 60% nem as faixas de cor do mapa de calor)
+                  </span>
+                </div>
+              </div>
+
               {/* Logo URL para PDFs */}
               <div className="space-y-2">
                 <label className="text-xs font-semibold text-foreground">
@@ -1017,7 +1058,7 @@ export default function ConfiguracoesClient({
             <div className="space-y-4">
               <div>
                 <h4 className="text-xs font-semibold uppercase text-muted-foreground tracking-wider">
-                  Detecção de Sessões Atípicas (Voto SPR nº 9 / Gestão Acadêmica)
+                  Detecção de Sessões Atípicas (Gestão Acadêmica)
                 </h4>
                 <p className="text-[11px] text-muted-foreground mt-0.5">
                   Limiares matemáticos configuráveis para sinalização pedagógica de padrões incomuns de resposta.

@@ -742,7 +742,7 @@ export default function AtypicalSessionsView({
           <strong>Fonte:</strong> MedPleni Telemetria de Respostas (user_answers & assessment_attempts)
         </div>
         <div className="text-gray-400 dark:text-gray-500">
-          Metodologia: Voto SPR nº 9 · Sem uso de rótulos punitivos
+          Metodologia: Regras explícitas de sessão · Sem uso de rótulos punitivos
         </div>
       </div>
     </div>

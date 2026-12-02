@@ -215,8 +215,8 @@ export function ReguaEnamedClient({ overview, userRole = "coordenador" }: ReguaE
         </div>
       )}
 
-      {/* Grid de 4 KPIs da Etapa Selecionada */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "14px" }}>
+      {/* Grid de KPIs da Etapa Selecionada */}
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: "14px" }}>
         {/* KPI 1: Simulados da Etapa */}
         <div style={{ background: "var(--card-bg)", border: "1px solid var(--card-border)", borderRadius: "12px", padding: "16px 20px", boxShadow: "var(--card-shadow)" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", color: "var(--chumbo)", marginBottom: "6px" }}>
@@ -234,26 +234,7 @@ export function ReguaEnamedClient({ overview, userRole = "coordenador" }: ReguaE
           </p>
         </div>
 
-        {/* KPI 2: Turmas na Rota */}
-        <div style={{ background: "var(--card-bg)", border: "1px solid var(--card-border)", borderRadius: "12px", padding: "16px 20px", boxShadow: "var(--card-shadow)" }}>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", color: "var(--chumbo)", marginBottom: "6px" }}>
-            <span style={{ fontSize: "11px", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em" }}>Turmas na Rota</span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-              <circle cx="9" cy="7" r="4" />
-              <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-            </svg>
-          </div>
-          <div style={{ fontSize: "24px", fontWeight: 800, color: "var(--heading-color)" }}>
-            {stageData.classes.length} turmas
-          </div>
-          <p style={{ margin: "4px 0 0", fontSize: "11px", color: "var(--chumbo)" }}>
-            {stageData.totalStudentsEnrolled} alunos matriculados nos períodos {stageData.periodsIncluded.join(", ")}
-          </p>
-        </div>
-
-        {/* KPI 3: Alunos em Atenção / Zona de Decisão */}
+        {/* KPI 2: Alunos em Atenção / Zona de Decisão */}
         <div style={{ background: "var(--card-bg)", border: "1px solid var(--card-border)", borderRadius: "12px", padding: "16px 20px", boxShadow: "var(--card-shadow)" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", color: "var(--chumbo)", marginBottom: "6px" }}>
             <span style={{ fontSize: "11px", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em" }}>Alunos &lt; {cutScore}%</span>
@@ -267,32 +248,13 @@ export function ReguaEnamedClient({ overview, userRole = "coordenador" }: ReguaE
             {stageData.totalStudentsBelowCutScore}
           </div>
           <p style={{ margin: "4px 0 0", fontSize: "11px", color: "var(--chumbo)" }}>
-            {stageData.totalStudentsInDecisionZone} na zona de decisão (51% a {cutScore}%)
-          </p>
-        </div>
-
-        {/* KPI 4: Intervenções Ativas */}
-        <div style={{ background: "var(--card-bg)", border: "1px solid var(--card-border)", borderRadius: "12px", padding: "16px 20px", boxShadow: "var(--card-shadow)" }}>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", color: "var(--chumbo)", marginBottom: "6px" }}>
-            <span style={{ fontSize: "11px", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em" }}>Intervenções em Curso</span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-            </svg>
-          </div>
-          <div style={{ fontSize: "24px", fontWeight: 800, color: "var(--pulso)" }}>
-            {stageData.interventions.length}
-          </div>
-          <p style={{ margin: "4px 0 0", fontSize: "11px", color: "var(--chumbo)" }}>
-            {stageData.interventions.filter((i) => i.actionType === "exercise_list").length} listas ·{" "}
-            {stageData.interventions.filter((i) => i.actionType === "pre_post_lecture").length} pré/pós-aula
+            {stageData.totalStudentsInDecisionZone} na zona de decisão (51% a 63%)
           </p>
         </div>
       </div>
 
       {/* Conteúdo Detalhado da Etapa */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Coluna 1 & 2: Simulados Aplicados e Turmas */}
-        <div className="lg:col-span-2 space-y-6">
+      <div className="space-y-6">
           {/* Seção 1: Simulados da Etapa */}
           <div
             style={{
@@ -468,97 +430,6 @@ export function ReguaEnamedClient({ overview, userRole = "coordenador" }: ReguaE
               </table>
             </div>
           </div>
-        </div>
-
-        {/* Coluna 3: Intervenções Ativas & Eixos Temáticos */}
-        <div className="space-y-6">
-          {/* Intervenções em Curso */}
-          <div
-            style={{
-              background: "var(--card-bg)",
-              border: "1px solid var(--card-border)",
-              borderRadius: "12px",
-              boxShadow: "var(--card-shadow)",
-              padding: "20px",
-            }}
-          >
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "4px" }}>
-              <h2 style={{ fontSize: "15px", fontWeight: 700, margin: 0, color: "var(--heading-color)" }}>Intervenções em Curso</h2>
-              <Link
-                href="/instituicao/intervencoes"
-                style={{ fontSize: "12px", color: "var(--pulso)", fontWeight: 600, textDecoration: "none" }}
-              >
-                Ver todas
-              </Link>
-            </div>
-            <p style={{ margin: "0 0 16px", fontSize: "12px", color: "var(--chumbo)" }}>
-              Ações corretivas de nivelamento ativas para as turmas desta etapa
-            </p>
-
-            {stageData.interventions.length === 0 ? (
-              <div style={{ padding: "24px", textAlign: "center", fontSize: "12px", color: "var(--chumbo)", border: "1px dashed var(--sinal)", borderRadius: "8px" }}>
-                Nenhuma intervenção ativa para as turmas desta etapa.
-              </div>
-            ) : (
-              <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-                {stageData.interventions.map((inv) => (
-                  <div key={inv.id} style={{ padding: "12px", border: "1px solid var(--card-border)", borderRadius: "8px", background: "var(--input-bg)" }}>
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "4px" }}>
-                      <span style={{ fontSize: "12px", fontWeight: 700, color: "var(--heading-color)" }}>
-                        {inv.title}
-                      </span>
-                      <span style={{ fontSize: "10px", fontWeight: 700, textTransform: "uppercase", padding: "2px 6px", borderRadius: "4px", background: "var(--pulso-dim)", color: "var(--pulso)" }}>
-                        {inv.actionType === "exercise_list" ? "Lista" : "Pré/Pós"}
-                      </span>
-                    </div>
-                    <div style={{ fontSize: "11px", color: "var(--chumbo)", marginBottom: "8px" }}>
-                      {inv.classGroupName}
-                    </div>
-
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: "11px", marginBottom: "4px" }}>
-                      <span style={{ color: "var(--chumbo)" }}>Adesão:</span>
-                      <span style={{ fontWeight: 700, color: "var(--heading-color)" }}>{inv.adherencePercentage}%</span>
-                    </div>
-                    <div style={{ width: "100%", background: "var(--sinal)", borderRadius: "9999px", height: "6px", overflow: "hidden" }}>
-                      <div
-                        style={{
-                          background: "var(--pulso)",
-                          height: "6px",
-                          borderRadius: "9999px",
-                          width: `${Math.min(100, inv.adherencePercentage)}%`,
-                        }}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Eixos Prioritários da Etapa */}
-          <div
-            style={{
-              background: "var(--card-bg)",
-              border: "1px solid var(--card-border)",
-              borderRadius: "12px",
-              boxShadow: "var(--card-shadow)",
-              padding: "20px",
-            }}
-          >
-            <h2 style={{ fontSize: "15px", fontWeight: 700, margin: "0 0 2px", color: "var(--heading-color)" }}>Eixos Estruturantes</h2>
-            <p style={{ margin: "0 0 14px", fontSize: "12px", color: "var(--chumbo)" }}>
-              Grandes áreas de foco formativo para a {stageData.regulatory.title}
-            </p>
-            <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: "8px" }}>
-              {stageData.regulatory.focusAreas.map((area, idx) => (
-                <li key={idx} style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "12px", color: "var(--heading-color)" }}>
-                  <div style={{ width: "6px", height: "6px", borderRadius: "9999px", background: "var(--pulso)", flexShrink: 0 }} />
-                  <span>{area}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
       </div>
 
       {/* Rodapé Padronizado Base / Período / Fonte */}

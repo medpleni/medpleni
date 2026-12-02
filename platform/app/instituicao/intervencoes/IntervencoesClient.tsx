@@ -37,16 +37,16 @@ export function IntervencoesClient({
   userRole,
 }: IntervencoesClientProps) {
   const [interventions, setInterventions] = useState<InterventionItem[]>(initialInterventions);
+  const visibleInterventions = interventions.filter((i) => i.type === "lista_exercicios");
   const [selectedIntervention, setSelectedIntervention] = useState<InterventionItem | null>(
-    initialInterventions[0] || null
+    initialInterventions.find((i) => i.type === "lista_exercicios") || null
   );
-  const [filterType, setFilterType] = useState<"todos" | InterventionType>("todos");
   const [filterStatus, setFilterStatus] = useState<"todos" | InterventionStatus>("todos");
   const [isPending, startTransition] = useTransition();
 
-  // Wizard de 3 passos
+  // Wizard simplificado de 2 passos (tipo único: separação de questões da área e do tema que o aluno errou)
   const [isWizardOpen, setIsWizardOpen] = useState(false);
-  const [wizardStep, setWizardStep] = useState<1 | 2 | 3>(1);
+  const [wizardStep, setWizardStep] = useState<1 | 2>(1);
 
   // Passo 1: Lacuna
   const [selectedClassGroupId, setSelectedClassGroupId] = useState<string>(
@@ -58,8 +58,8 @@ export function IntervencoesClient({
   const [parallelBeforeScore, setParallelBeforeScore] = useState<number>(52.0);
   const [originExamId, setOriginExamId] = useState<string>(assessments[0]?.id || "");
 
-  // Passo 2: Ação (somente os 2 tipos aprovados)
-  const [interventionType, setInterventionType] = useState<InterventionType>("lista_exercicios");
+  // Ação única: lista de exercícios com questões da área/tema errado
+  const interventionType: InterventionType = "lista_exercicios";
   const [title, setTitle] = useState<string>("Lista Dirigida de Recuperação em Cirurgia Geral");
   const [practiceQuestionsCount, setPracticeQuestionsCount] = useState<number>(20);
   const [startDate, setStartDate] = useState<string>(new Date().toISOString().split("T")[0]);
@@ -75,22 +75,21 @@ export function IntervencoesClient({
   const [updateParallelAfterScore, setUpdateParallelAfterScore] = useState<string>("");
   const [updateStatus, setUpdateStatus] = useState<InterventionStatus>("concluida");
 
-  // Estatísticas do topo
-  const totalCount = interventions.length;
-  const inProgressCount = interventions.filter((i) => i.status === "em_andamento").length;
-  const completedCount = interventions.filter((i) => i.status === "concluida").length;
+  // Estatísticas do topo (apenas o tipo único vigente)
+  const totalCount = visibleInterventions.length;
+  const inProgressCount = visibleInterventions.filter((i) => i.status === "em_andamento").length;
+  const completedCount = visibleInterventions.filter((i) => i.status === "concluida").length;
   const avgAdherence =
     totalCount > 0
       ? Math.round(
-          (interventions.reduce((sum, i) => sum + (i.adherence?.adherenceRate || 0), 0) /
+          (visibleInterventions.reduce((sum, i) => sum + (i.adherence?.adherenceRate || 0), 0) /
             totalCount) *
             10
         ) / 10
       : 0;
 
-  // Filtragem da lista
-  const filteredInterventions = interventions.filter((i) => {
-    if (filterType !== "todos" && i.type !== filterType) return false;
+  // Filtragem da lista (oculta pré/pós-aula da interface sem apagar dados)
+  const filteredInterventions = visibleInterventions.filter((i) => {
     if (filterStatus !== "todos" && i.status !== filterStatus) return false;
     return true;
   });
@@ -249,7 +248,7 @@ export function IntervencoesClient({
             </span>
           </div>
           <p style={{ margin: 0, fontSize: "13px", color: "var(--chumbo)" }}>
-            Diagnóstico de lacunas (&lt; 60%), listas dirigidas no Praticar e pré/pós-aula com reteste embutido.
+            Separação de questões da área e do tema que o aluno errou para treinar de novo, com reteste embutido.
           </p>
         </div>
 
@@ -313,18 +312,6 @@ export function IntervencoesClient({
             Alunos que completaram as metas
           </span>
         </div>
-
-        <div style={{ background: "var(--card-bg)", border: "1px solid var(--card-border)", borderRadius: "12px", padding: "16px 20px", boxShadow: "var(--card-shadow)" }}>
-          <span style={{ fontSize: "11px", fontWeight: 600, color: "var(--chumbo)", textTransform: "uppercase", letterSpacing: "0.05em", display: "block" }}>
-            Tipos Homologados
-          </span>
-          <span style={{ fontSize: "13px", fontWeight: 700, color: "var(--heading-color)", marginTop: "4px", display: "block" }}>
-            Lista de Exercícios &amp; Pré/Pós-Aula
-          </span>
-          <span style={{ fontSize: "11px", color: "var(--chumbo)", marginTop: "2px", display: "block" }}>
-            Modelo enxuto (SPR / IN-02)
-          </span>
-        </div>
       </div>
 
       {/* Layout Principal: Lista à Esquerda (40%) e Detalhe à Direita (60%) */}
@@ -333,15 +320,9 @@ export function IntervencoesClient({
         <div className="lg:col-span-5 space-y-4">
           {/* Filtros da lista */}
           <div className="flex flex-col sm:flex-row items-center justify-between gap-2 rounded-xl border border-border bg-card p-3">
-            <select
-              value={filterType}
-              onChange={(e) => setFilterType(e.target.value as any)}
-              className="w-full sm:w-auto rounded-lg border border-border bg-background px-2.5 py-1 text-xs font-semibold text-foreground"
-            >
-              <option value="todos">Todos os Tipos</option>
-              <option value="lista_exercicios">Lista de Exercícios</option>
-              <option value="pre_pos_aula">Pré e Pós-Aula</option>
-            </select>
+            <span className="text-xs font-semibold text-muted-foreground">
+              Tipo: Lista de Questões (área/tema errado)
+            </span>
 
             <select
               value={filterStatus}
@@ -378,7 +359,7 @@ export function IntervencoesClient({
                       <div>
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <span className="rounded bg-muted px-2 py-0.5 text-[10px] font-bold text-foreground uppercase tracking-wider">
-                            {item.type === "lista_exercicios" ? "Lista Praticar" : "Pré/Pós-Aula"}
+                            Lista de Exercícios
                           </span>
                           <span className="text-xs font-semibold text-primary">
                             {item.axisValue}
@@ -716,14 +697,12 @@ export function IntervencoesClient({
             <div className="flex items-start justify-between border-b border-border pb-4">
               <div>
                 <h3 className="text-base font-bold text-foreground">
-                  Nova Intervenção Pedagógica (Passo {wizardStep} de 3)
+                  Nova Intervenção Pedagógica (Passo {wizardStep} de 2)
                 </h3>
                 <p className="text-xs text-muted-foreground mt-0.5">
                   {wizardStep === 1
-                    ? "Passo 1: Identificação da Lacuna (< 60% na turma/eixo)"
-                    : wizardStep === 2
-                    ? "Passo 2: Definição da Ação (Lista no Praticar ou Pré/Pós-Aula)"
-                    : "Passo 3: Verificação (Cota de Reteste Embutido)"}
+                    ? "Passo 1: Identificação da Lacuna (< 60% na área e tema que o aluno errou)"
+                    : "Passo 2: Lista de Questões para Novo Treino & Reteste Embutido"}
                 </p>
               </div>
 
@@ -735,7 +714,7 @@ export function IntervencoesClient({
               </button>
             </div>
 
-            {/* Marcador dos 3 Passos */}
+            {/* Marcador dos 2 Passos */}
             <div className="flex items-center justify-between text-xs font-semibold px-2">
               <div
                 className={`flex items-center gap-2 ${
@@ -745,41 +724,24 @@ export function IntervencoesClient({
                 <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
                   1
                 </span>
-                <span>Lacuna</span>
+                <span>Lacuna (Área e Tema)</span>
               </div>
               <div className="flex-1 h-0.5 bg-border mx-3" />
               <div
                 className={`flex items-center gap-2 ${
-                  wizardStep >= 2 ? "text-primary" : "text-muted-foreground"
+                  wizardStep === 2 ? "text-primary" : "text-muted-foreground"
                 }`}
               >
                 <span
                   className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${
-                    wizardStep >= 2
+                    wizardStep === 2
                       ? "bg-primary/10 text-primary"
                       : "bg-muted text-muted-foreground"
                   }`}
                 >
                   2
                 </span>
-                <span>Ação</span>
-              </div>
-              <div className="flex-1 h-0.5 bg-border mx-3" />
-              <div
-                className={`flex items-center gap-2 ${
-                  wizardStep === 3 ? "text-primary" : "text-muted-foreground"
-                }`}
-              >
-                <span
-                  className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${
-                    wizardStep === 3
-                      ? "bg-primary/10 text-primary"
-                      : "bg-muted text-muted-foreground"
-                  }`}
-                >
-                  3
-                </span>
-                <span>Verificação</span>
+                <span>Lista &amp; Reteste</span>
               </div>
             </div>
 
@@ -860,7 +822,7 @@ export function IntervencoesClient({
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="font-semibold text-foreground block mb-1">
-                      Eixo / Área Médica:
+                      Área Médica (seleção atual):
                     </label>
                     <input
                       type="text"
@@ -884,6 +846,10 @@ export function IntervencoesClient({
                   </div>
                 </div>
 
+                <div className="rounded-lg border border-amber-200 bg-amber-50/70 dark:border-amber-800 dark:bg-amber-950/30 p-2.5 text-[11px] text-amber-800 dark:text-amber-300">
+                  Enquanto a lista oficial de temas não estiver carregada na instituição, a separação de questões utiliza apenas a <strong>Área</strong>. O filtro por <strong>Tema</strong> entrará automaticamente quando a lista for cadastrada.
+                </div>
+
                 <div>
                   <label className="font-semibold text-foreground block mb-1">
                     Avaliação de Origem da Lacuna:
@@ -903,57 +869,16 @@ export function IntervencoesClient({
               </div>
             )}
 
-            {/* Conteúdo do Passo 2: Ação (Somente os 2 tipos aprovados) */}
+            {/* Conteúdo do Passo 2: Lista de Questões (tipo único) & Verificação */}
             {wizardStep === 2 && (
               <div className="space-y-4 text-xs">
-                <span className="font-semibold text-foreground block">
-                  Selecione o Tipo de Ação Homologado:
-                </span>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {/* Tipo 1: Lista de Exercícios */}
-                  <div
-                    onClick={() => setInterventionType("lista_exercicios")}
-                    className={`rounded-xl border p-4 cursor-pointer transition-all ${
-                      interventionType === "lista_exercicios"
-                        ? "border-primary bg-primary/10 shadow-sm ring-1 ring-primary"
-                        : "border-border hover:bg-muted/40"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="font-bold text-foreground text-sm">
-                        1. Lista de Exercícios
-                      </span>
-                      <span className="rounded bg-primary/20 px-2 py-0.5 text-[10px] font-bold text-primary">
-                        Principal
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-muted-foreground mt-1 leading-relaxed">
-                      Seleção assistida de questões do banco no eixo diagnosticado. Os alunos respondem no Praticar com prazo fixo.
-                    </p>
-                  </div>
-
-                  {/* Tipo 2: Pré e Pós-Aula */}
-                  <div
-                    onClick={() => setInterventionType("pre_pos_aula")}
-                    className={`rounded-xl border p-4 cursor-pointer transition-all ${
-                      interventionType === "pre_pos_aula"
-                        ? "border-primary bg-primary/10 shadow-sm ring-1 ring-primary"
-                        : "border-border hover:bg-muted/40"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="font-bold text-foreground text-sm">
-                        2. Pré e Pós-Aula
-                      </span>
-                      <span className="rounded bg-muted px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">
-                        Módulo Curto
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-muted-foreground mt-1 leading-relaxed">
-                      Par de avaliações curtas antes e depois do conteúdo para a mesma turma, mensurando o ganho formativo imediato.
-                    </p>
-                  </div>
+                <div className="rounded-xl border border-primary/25 bg-primary/5 p-3.5">
+                  <span className="font-bold text-foreground block">
+                    Separar questões da área e do tema que o aluno errou para treinar de novo
+                  </span>
+                  <p className="text-[11px] text-muted-foreground mt-1 leading-relaxed">
+                    Os alunos recebem no Praticar uma lista dirigida com questões da área diagnosticada (e do tema assim que a lista de temas for cadastrada), com meta e prazo definidos.
+                  </p>
                 </div>
 
                 <div>
@@ -993,12 +918,7 @@ export function IntervencoesClient({
                     />
                   </div>
                 </div>
-              </div>
-            )}
 
-            {/* Conteúdo do Passo 3: Verificação (Reteste Embutido) */}
-            {wizardStep === 3 && (
-              <div className="space-y-4 text-xs">
                 <div className="rounded-xl border border-blue-200/80 bg-blue-50/50 dark:border-blue-900/60 dark:bg-blue-950/30 p-4 space-y-2">
                   <span className="text-xs font-bold text-blue-950 dark:text-blue-200 block">
                     Metodologia de Reteste Embutido (IN-06)
@@ -1077,7 +997,7 @@ export function IntervencoesClient({
                 <div />
               )}
 
-              {wizardStep < 3 ? (
+              {wizardStep < 2 ? (
                 <button
                   type="button"
                   onClick={() => setWizardStep((prev) => (prev + 1) as any)}

@@ -10,6 +10,8 @@ export type B2BPlan = "vazia" | "acervo" | "plus";
 export type EnrollmentStatus = "active" | "suspended" | "completed" | "transferred";
 
 export interface B2BInstitutionSettings {
+  decision_zone_min?: number;
+  decision_zone_max?: number;
   alerts: {
     below_cut: boolean;
     no_login: boolean;

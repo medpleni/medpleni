@@ -368,6 +368,11 @@ export default function ProntidaoClient({
             </div>
 
             {/* 3 CARDS DE NÍVEIS NEUTROS */}
+            {activeDistribution.totalStudents === 0 ? (
+              <div className="p-8 rounded-xl border border-dashed border-gray-300 dark:border-gray-700 text-center text-sm text-gray-500 dark:text-gray-400">
+                Sem dados de alunos ou avaliações registradas para calcular a prontidão neste filtro.
+              </div>
+            ) : (
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {/* Nível Alto */}
               <div className="p-4 rounded-xl border border-emerald-200 dark:border-emerald-900/50 bg-emerald-50/30 dark:bg-emerald-950/10 space-y-1">
@@ -423,6 +428,7 @@ export default function ProntidaoClient({
                 </p>
               </div>
             </div>
+            )}
 
             {/* BARRA TRICOLOR DE DISTRIBUIÇÃO */}
             <div className="space-y-1.5 pt-1">
@@ -494,7 +500,7 @@ export default function ProntidaoClient({
                   {filteredStudents.length === 0 ? (
                     <tr>
                       <td colSpan={6} className="py-8 text-center text-gray-400">
-                        Nenhum estudante encontrado para os filtros selecionados.
+                        Nenhum estudante encontrado para os filtros selecionados (sem dados).
                       </td>
                     </tr>
                   ) : (
@@ -738,7 +744,7 @@ export default function ProntidaoClient({
                       type="number"
                       step="500"
                       value={tempConfig.minQuestionsYear || ""}
-                      placeholder="Ex: 10000"
+                      placeholder="Ex: 12000"
                       onChange={(e) =>
                         setTempConfig({
                           ...tempConfig,
@@ -748,7 +754,7 @@ export default function ProntidaoClient({
                       className="w-full px-3 py-1.5 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 font-semibold"
                     />
                     <span className="text-[10px] text-gray-400">
-                      Referência proposta pelo Dr. Filipe: 10.000 questões
+                      Referência proposta pelo Dr. Filipe: 12.000 questões
                     </span>
                   </div>
                 )}

@@ -231,7 +231,7 @@ export function generateExecutiveReportHTML(params: ReportGenerationParams): str
       <div class="kpi-val">${kpis.classesBelowCutCount} / ${kpis.totalClasses}</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label">Zona de Decisão (51–60%)</div>
+      <div class="kpi-label">Zona de Decisão (51–63%)</div>
       <div class="kpi-val" style="color: #d97706;">${kpis.decisionZonePercentage}%</div>
     </div>
   </div>
@@ -245,7 +245,7 @@ export function generateExecutiveReportHTML(params: ReportGenerationParams): str
   <p style="font-size: 8.5pt; color: #64748b; margin-top: -5px; margin-bottom: 8px;">
     Rendimento médio percentual. Régua de corte institucional em 60%. As quatro faixas de cores indicam:
     <span class="band-ate50" style="padding: 1px 4px;">Até 50%</span>
-    <span class="band-5160" style="padding: 1px 4px;">51–60% (Zona de Decisão)</span>
+    <span class="band-5160" style="padding: 1px 4px;">51–60% (Atenção)</span>
     <span class="band-6170" style="padding: 1px 4px;">61–70% (Adequado)</span>
     <span class="band-71" style="padding: 1px 4px;">71%+ (Excelente)</span>.
   </p>

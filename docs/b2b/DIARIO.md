@@ -6,6 +6,49 @@ Formato de cada entrada:
 
 ---
 
+## 2026-12-02 · P26 · Ajustes do retorno do Dr. Filipe (22/11) e pendências da reunião de 19/11
+
+### Resumo por item (A1–A8, B1–B4)
+
+- **A1 (Respostas por aluno e questão):** **parcial** — Exportação CSV e XLSX com identificação do aluno, alternativa marcada, gabarito e situação da questão (`Válida`/`Anulada`), paginação > 1.000 linhas em `resultado/page.tsx` e botão **"Baixar respostas por aluno e questão"** no topo implementados; `019_completar_attempt_answers_demo.sql` criado para completar as provas corrigidas da instituição demo nas 3 modalidades (`online`, `hibrida`, `papel`), pendente execução do SQL no Supabase pelo Mario (sem `SUPABASE_SERVICE_ROLE_KEY` local e regra 0.3).
+- **A2 (Curva de distribuição no menu Turmas):** **feito** — Extraído componente compartilhado `ScoreDistributionChart.tsx` (mesmo gráfico do resultado da prova) com seletor de prova, P10, P25, Mediana, P75, P90, linha de corte e aviso de amostra pequena para `n < 10` em `/instituicao/turmas/[id]`.
+- **A3 (Meta semanal só individual):** **feito** — Meta semanal mantida exclusivamente por aluno em `/instituicao/acompanhamento`, sem meta/agregação por turma; adicionado filtro de turma apenas para listar os alunos.
+- **A4 (Zona de decisão de 51% a 63%):** **feito** — Limites `decision_zone_min` (51) e `decision_zone_max` (63) adicionados à configuração da instituição (`ConfiguracoesClient.tsx`, `config-actions.ts`, `020_decision_zone_config.sql`) e aplicados na Visão Geral, Acompanhamento (aba + lista de atenção), gráficos de dispersão e textos; corte de referência (60%) e 4 faixas do mapa de calor preservados e diferenciados no texto.
+- **A5 (Áreas do ciclo básico no banco de questões):** **não feito (apenas registrado)** — Conforme instruído, nenhuma alteração de código/banco agora. Registro futuro: se a plataforma for usada desde o 1º período, será necessário incluir áreas como anatomia, fisiologia, microbiologia, patologia, histologia, virologia, micologia, embriologia, bioquímica, biologia celular e genética.
+- **A6 (Régua ENAMED mais limpa):** **feito** — Removidos os quadros "Eixos estruturantes", "Intervenções em curso" e "Turmas na rota" de `ReguaEnamedClient.tsx` e reorganizado o layout restante sem buracos.
+- **A7 (Intervenções: um único tipo):** **feito** — Removido o quadro "Tipos homologados" e o tipo pré/pós-aula da interface, filtros e assistente (tabelas/dados preservados no banco); assistente simplificado para 2 passos (sem escolha de tipo) focado em separar questões da área e tema errados, com aviso de que a seleção usa apenas Área enquanto a lista de Temas não estiver cadastrada.
+- **A8 (Retirar menu Cobertura da matriz):** **feito** — Removido o item "Cobertura da matriz" do menu lateral em `B2BShell.tsx` e dos atalhos rápidos em `VisaoExecutivaClient.tsx`, mantendo `app/instituicao/cobertura-matriz/page.tsx` intacta sem link.
+- **B1 (Remover menções à SPR da interface):** **feito** — Removidas todas as ocorrências visíveis de `SPR` em `IntervencoesClient.tsx`, `AcompanhamentoClient.tsx`, `AtypicalSessionsView.tsx`, `ProfessoresClient.tsx` e `ConfiguracoesClient.tsx`.
+- **B2 (Prontidão com dados reais e 12.000 questões):** **feito** — Referência inicial atualizada de 10.000 para 12.000 em `readiness.ts`, `ProntidaoClient.tsx` e `021_readiness_12000.sql`; removidos dados fictícios/fórmula por índice em `prontidao/page.tsx`, passando a consultar dados reais de `enrollments`, `attempts` e `user_answers` (exibindo "sem dados" quando vazio).
+- **B3 (KR-20 por turma/período e texto faixa baixa):** **feito** — Adicionado filtro por turma/período no cálculo do KR-20 em `ResultadoClient.tsx` com aviso explícito quando juntar períodos distintos; corrigido o texto da faixa baixa em `psychometrics.ts` e no modal de fórmulas para `"itens pouco correlacionados entre si ou pouca variação entre os alunos"`.
+- **B4 (Central de aprovações atômica):** **feito** — Adicionado endpoint `PATCH /api/central-aprovacoes` e `handleSyncManualItem` em `central-aprovacoes/page.tsx` + `ManualTesteView.tsx` para gravar apenas a resposta do usuário logado no item alterado, fazendo merge no servidor sem sobrescrever outros sócios.
+
+### Anexo A1 — Contagem de `attempt_answers` por prova na instituição de demonstração (FADEP)
+
+Auditoria baseada nos seeds `012_visao_executiva_seed.sql`, `018_seed_demo_completo.sql` e preenchimento integral em `019_completar_attempt_answers_demo.sql`:
+
+| Prova (FADEP) | Modalidade | Status | Tentativas finalizadas | Itens | Respostas antes (`012`/`018`) | Respostas após `019` |
+|---|---|---|---|---|---|---|
+| Simulado ENAMED 2026.2 — Etapa 1 (`012`) | online | corrigida | 240 | 14 | 0 | 3.360 |
+| Avaliação Semestral Integrada 2026.2 (`012`) | hibrida | corrigida | 240 | 14 | 0 | 3.360 |
+| Simulado Nacional ENAMED 2027.1 — Março (`012`) | online | corrigida | 228 | 14 | 3.192 | 3.192 |
+| Simulado ENAMED 2026.1 — 1ª Etapa (4º P) (`018`) | online | corrigida | 20 | 14 | 0 | 280 |
+| Avaliação Semestral Integrada 2026.1 (`018`) | online | corrigida | 240 | 14 | 280 (só P3) | 3.360 |
+| Simulado ENAMED 2026.2 — 2ª Etapa (8º P) (`018`) | online | corrigida | 20 | 14 | 0 | 280 |
+| Prova Presencial Impressa 2026.2 — OMR (`018`) | papel | corrigida | 40 | 14 | 0 | 560 |
+| Pré-Aula: Emergências Clínicas (`018`) | online | corrigida | 20 | 10 | 0 | 200 |
+| Pós-Aula: Emergências Clínicas (`018`) | online | corrigida | 20 | 10 | 0 | 200 |
+| Simulado Nacional ENAMED 2026.2 — 3ª Etapa (`018`) | online | corrigida | 240 | 14 | 280 (só P3) | 3.360 |
+| Simulado Geral Integrado 2027.1 (`018`) | hibrida | publicada | 0 | — | 0 | 0 (não corrigida) |
+
+### SQL a rodar (em ordem)
+
+1. `platform/supabase/b2b/019_completar_attempt_answers_demo.sql`
+2. `platform/supabase/b2b/020_decision_zone_config.sql`
+3. `platform/supabase/b2b/021_readiness_12000.sql`
+
+---
+
 ## 2026-11-19 · P25 · QA Final, Seed de Demonstração Completo, Roteiro e Entrega da v1 (Capítulo Final)
 
 ### O que foi feito
