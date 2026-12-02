@@ -11,6 +11,16 @@ import {
 import type { ClassReadinessDistribution } from "@/lib/b2b/readiness";
 import { READINESS_DISCLAIMER_TEXT } from "@/lib/b2b/readiness";
 import { SCORE_BANDS, getScoreBandCategory } from "@/lib/b2b/executive";
+import type { AssessmentSummaryStats, ScoreDistributionBucket } from "@/lib/b2b/results";
+import ScoreDistributionChart from "@/components/b2b/ScoreDistributionChart";
+
+interface ExamDistributionItem {
+  examId: string;
+  title: string;
+  date: string;
+  summary: AssessmentSummaryStats;
+  distribution: ScoreDistributionBucket[];
+}
 
 interface ExamRowItem {
   examId: string;
@@ -32,6 +42,8 @@ interface TurmaDetalheClientProps {
     participationRate: number;
   };
   cutScore: number;
+  decisionZoneMin?: number;
+  decisionZoneMax?: number;
   userRole: string;
   areas: AreaScenarioAggregation[];
   scenarios: AreaScenarioAggregation[];
@@ -39,12 +51,15 @@ interface TurmaDetalheClientProps {
   scatterExams: ScatterPlotResult;
   studentProfiles: Record<string, StudentProfileData>;
   examsApplied: ExamRowItem[];
+  examDistributions?: ExamDistributionItem[];
   readinessDistribution?: ClassReadinessDistribution;
 }
 
 export default function TurmaDetalheClient({
   turma,
   cutScore,
+  decisionZoneMin = 51,
+  decisionZoneMax = 63,
   userRole,
   areas,
   scenarios,
@@ -52,10 +67,15 @@ export default function TurmaDetalheClient({
   scatterExams,
   studentProfiles,
   examsApplied,
+  examDistributions = [],
   readinessDistribution,
 }: TurmaDetalheClientProps) {
-  const [activeTab, setActiveTab] = useState<"areas_cenarios" | "dispersao" | "estudantes" | "avaliacoes" | "prontidao">("areas_cenarios");
+  const [activeTab, setActiveTab] = useState<"areas_cenarios" | "dispersao" | "distribuicao" | "estudantes" | "avaliacoes" | "prontidao">("areas_cenarios");
   const [xMetric, setXMetric] = useState<"questions" | "exams">("questions");
+  const [selectedDistExamId, setSelectedDistExamId] = useState<string>(() => {
+    const withData = [...examDistributions].reverse().find((ed) => ed.summary.totalPresent > 0);
+    return withData?.examId || examDistributions[0]?.examId || "";
+  });
   const [selectedStudentId, setSelectedStudentId] = useState<string | null>(null);
   const [studentSearch, setStudentSearch] = useState("");
 
@@ -218,6 +238,22 @@ export default function TurmaDetalheClient({
           }}
         >
           Dispersão da Turma (TC-03)
+        </button>
+
+        <button
+          onClick={() => setActiveTab("distribuicao")}
+          style={{
+            padding: "10px 4px",
+            fontSize: "13px",
+            fontWeight: activeTab === "distribuicao" ? 700 : 500,
+            color: activeTab === "distribuicao" ? "var(--pulso, #0284C7)" : "var(--chumbo)",
+            borderBottom: activeTab === "distribuicao" ? "2px solid var(--pulso, #0284C7)" : "2px solid transparent",
+            background: "transparent",
+            border: "none",
+            cursor: "pointer",
+          }}
+        >
+          Curva de Distribuição
         </button>
 
         <button
@@ -613,7 +649,7 @@ export default function TurmaDetalheClient({
                       style={{ cursor: "pointer" }}
                       onClick={() => handleOpenStudent(st.studentUserId)}
                     >
-                      <title>{`${st.studentName} (${st.registration})\nNota Média: ${score.toFixed(1)}%\n${xMetric === "questions" ? "Questões respondidas: " + st.questionsCount : "Simulados: " + st.examsCount}${st.questionsCount === 0 ? "\n(Aviso: sem treino registrado no B2C)" : ""}${isDecision ? "\n★ ZONA DE DECISÃO (51–60%)" : ""}\nClique para ver o perfil do aluno`}</title>
+                      <title>{`${st.studentName} (${st.registration})\nNota Média: ${score.toFixed(1)}%\n${xMetric === "questions" ? "Questões respondidas: " + st.questionsCount : "Simulados: " + st.examsCount}${st.questionsCount === 0 ? "\n(Aviso: sem treino registrado no B2C)" : ""}${isDecision ? `\n★ ZONA DE DECISÃO (${decisionZoneMin}–${decisionZoneMax}%)` : ""}\nClique para ver o perfil do aluno`}</title>
                     </circle>
                   </g>
                 );
@@ -630,11 +666,11 @@ export default function TurmaDetalheClient({
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
                 <span style={{ width: "10px", height: "10px", borderRadius: "50%", background: "#F59E0B", border: "2px dashed #B45309" }} />
-                <span style={{ fontWeight: 600 }}>Zona de Decisão (51–60%)</span>
+                <span style={{ fontWeight: 600 }}>Zona de Decisão ({decisionZoneMin}–{decisionZoneMax}%)</span>
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
                 <span style={{ width: "10px", height: "10px", borderRadius: "50%", background: "#EF4444" }} />
-                <span>&lt; 51%</span>
+                <span>&lt; {decisionZoneMin}%</span>
               </div>
             </div>
 
@@ -644,6 +680,71 @@ export default function TurmaDetalheClient({
               </span>
             )}
           </div>
+        </div>
+      )}
+
+      {/* ABA 2B: CURVA DE DISTRIBUIÇÃO DA TURMA POR PROVA (A2) */}
+      {activeTab === "distribuicao" && (
+        <div className="space-y-4">
+          <div className="bg-card border border-border rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 className="text-sm font-bold text-foreground">
+                Curva de Distribuição da Turma por Prova
+              </h3>
+              <p className="text-xs text-muted-foreground">
+                Selecione uma prova para visualizar mediana, percentis (P10, P25, P75, P90) e a linha do corte institucional ({cutScore}%).
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <label htmlFor="dist-exam-select" className="text-xs font-semibold text-muted-foreground whitespace-nowrap">
+                Prova:
+              </label>
+              <select
+                id="dist-exam-select"
+                value={selectedDistExamId}
+                onChange={(e) => setSelectedDistExamId(e.target.value)}
+                className="rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground max-w-xs"
+              >
+                {examDistributions.map((ed) => (
+                  <option key={ed.examId} value={ed.examId}>
+                    {ed.title} ({ed.summary.totalPresent} presentes)
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {(() => {
+            const selectedDist =
+              examDistributions.find((ed) => ed.examId === selectedDistExamId) ||
+              examDistributions[0];
+            if (!selectedDist) {
+              return (
+                <div className="bg-card border border-border rounded-xl p-8 text-center text-xs text-muted-foreground">
+                  Sem provas registradas para esta turma.
+                </div>
+              );
+            }
+            return (
+              <ScoreDistributionChart
+                distribution={selectedDist.distribution}
+                cutScore={cutScore}
+                medianScore={selectedDist.summary.medianScore}
+                minScore={selectedDist.summary.minScore}
+                maxScore={selectedDist.summary.maxScore}
+                p10={selectedDist.summary.p10}
+                p25={selectedDist.summary.p25}
+                p75={selectedDist.summary.p75}
+                p90={selectedDist.summary.p90}
+                totalPresent={selectedDist.summary.totalPresent}
+                title={`Curva de Distribuição — ${turma.label}`}
+                subtitle={`${selectedDist.title} · Mediana, percentis (P10, P25, P75, P90) e corte de ${cutScore}%`}
+                footerBase={selectedDist.summary.footer.base}
+                footerPeriod={selectedDist.summary.footer.period}
+                footerSource={selectedDist.summary.footer.source}
+              />
+            );
+          })()}
         </div>
       )}
 

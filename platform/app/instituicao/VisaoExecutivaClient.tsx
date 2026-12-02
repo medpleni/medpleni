@@ -17,6 +17,8 @@ interface VisaoExecutivaClientProps {
     name: string;
     initials: string;
     cutScore: number;
+    decisionZoneMin?: number;
+    decisionZoneMax?: number;
   };
   userRole: string;
   availableExams: Array<{
@@ -165,12 +167,6 @@ export default function VisaoExecutivaClient({
               style={{ padding: "4px 10px", borderRadius: "6px", background: "var(--input-bg)", border: "1px solid var(--sinal)", color: "var(--heading-color)", fontWeight: 500, fontSize: "11px", textDecoration: "none" }}
             >
               Matriz Turmas × Provas
-            </Link>
-            <Link
-              href="/instituicao/cobertura-matriz"
-              style={{ padding: "4px 10px", borderRadius: "6px", background: "var(--input-bg)", border: "1px solid var(--sinal)", color: "var(--heading-color)", fontWeight: 500, fontSize: "11px", textDecoration: "none" }}
-            >
-              Cobertura da Matriz
             </Link>
             <Link
               href="/instituicao/relatorios"
@@ -323,7 +319,7 @@ export default function VisaoExecutivaClient({
             </div>
           </button>
 
-          {/* Card 5: Zona de Decisão (51–60%) */}
+          {/* Card 5: Zona de Decisão */}
           <button
             onClick={() => setActiveKpiModal("zona_decisao")}
             style={{
@@ -340,14 +336,14 @@ export default function VisaoExecutivaClient({
           >
             <div>
               <div style={{ fontSize: "11px", fontWeight: 700, color: "#D97706", textTransform: "uppercase", letterSpacing: "0.04em" }}>
-                Zona de Decisão (51–60%)
+                Zona de Decisão ({institution.decisionZoneMin ?? 51}–{institution.decisionZoneMax ?? 63}%)
               </div>
               <div style={{ fontSize: "24px", fontWeight: 800, color: "#D97706", marginTop: "4px" }}>
                 {kpis.decisionZonePercentage}%
               </div>
             </div>
             <div style={{ fontSize: "11px", color: "var(--chumbo)", marginTop: "8px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-              <span>{kpis.decisionZoneCount} alunos limítrofes</span>
+              <span>{kpis.decisionZoneCount} alunos (chance de proficiência)</span>
               <span style={{ color: "#D97706", fontWeight: 700 }}>→</span>
             </div>
           </button>
@@ -643,7 +639,7 @@ export default function VisaoExecutivaClient({
                 {activeKpiModal === "abaixo_60" && "Alunos Abaixo do Corte (< 60%)"}
                 {activeKpiModal === "participacao" && "Detalhamento de Participação"}
                 {activeKpiModal === "turmas_60" && "Turmas Abaixo de 60%"}
-                {activeKpiModal === "zona_decisao" && "Alunos na Zona de Decisão (51–60%)"}
+                {activeKpiModal === "zona_decisao" && `Alunos na Zona de Decisão (${institution.decisionZoneMin ?? 51}–${institution.decisionZoneMax ?? 63}%)`}
               </h3>
               <button
                 onClick={() => setActiveKpiModal(null)}
@@ -675,9 +671,14 @@ export default function VisaoExecutivaClient({
                 </p>
               )}
               {activeKpiModal === "zona_decisao" && (
-                <p>
-                  Conforme definição pedagógica do Dr. Filipe, <strong>{kpis.decisionZoneCount} alunos ({kpis.decisionZonePercentage}%)</strong> encontram-se na faixa 51–60%. Estes alunos possuem alto potencial de ascensão para o nível proficiente mediante pequenos reforços dirigidos.
-                </p>
+                <div className="space-y-2">
+                  <p>
+                    <strong>{kpis.decisionZoneCount} alunos ({kpis.decisionZonePercentage}%)</strong> encontram-se na faixa de {institution.decisionZoneMin ?? 51}% a {institution.decisionZoneMax ?? 63}%: alunos com chance de serem proficientes, mas ainda sem garantia.
+                  </p>
+                  <p style={{ fontSize: "11.5px", color: "var(--chumbo)" }}>
+                    Observação: o corte de referência institucional ({institution.cutScore}%) e as 4 faixas de cor do mapa de calor (até 50%, 51–60%, 61–70%, 71%+) permanecem inalterados.
+                  </p>
+                </div>
               )}
             </div>
 

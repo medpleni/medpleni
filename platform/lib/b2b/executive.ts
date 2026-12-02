@@ -35,7 +35,7 @@ export const SCORE_BANDS: Record<ScoreBandCategory, ScoreBandStyle> = {
   },
   "51_60": {
     category: "51_60",
-    label: "51–60% (Zona de Decisão)",
+    label: "51–60% (Atenção)",
     colorHex: "#f59e0b",
     badgeClass: "bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950/60 dark:text-amber-200 dark:border-amber-800",
   },
@@ -129,10 +129,20 @@ export function calculateExecutiveKPIs(params: {
   }>;
   classAverages: Map<string, number>;
   cutScore?: number;
+  decisionZoneMin?: number;
+  decisionZoneMax?: number;
   examTitle: string;
   academicTermLabel?: string;
 }): ExecutiveKPIsResult {
-  const { attempts, classAverages, cutScore = 60, examTitle, academicTermLabel = "2027.1" } = params;
+  const {
+    attempts,
+    classAverages,
+    cutScore = 60,
+    decisionZoneMin = 51,
+    decisionZoneMax = 63,
+    examTitle,
+    academicTermLabel = "2027.1",
+  } = params;
 
   const totalEnrolled = attempts.length;
   const presentAttempts = attempts.filter((a) => a.status === "finalizada");
@@ -150,8 +160,10 @@ export function calculateExecutiveKPIs(params: {
   const studentsBelowCutCount = presentScores.filter((s) => s < cutScore).length;
   const studentsBelowCutPercentage = totalPresent > 0 ? Number(((studentsBelowCutCount / totalPresent) * 100).toFixed(1)) : 0;
 
-  // Alunos na Zona de Decisão (51–60%)
-  const decisionZoneCount = presentScores.filter((s) => s >= 51 && s <= 60).length;
+  // Alunos na Zona de Decisão (configurável, padrão 51–63%)
+  const decisionZoneCount = presentScores.filter(
+    (s) => s >= decisionZoneMin && s <= decisionZoneMax
+  ).length;
   const decisionZonePercentage = totalPresent > 0 ? Number(((decisionZoneCount / totalPresent) * 100).toFixed(1)) : 0;
 
   // Turmas abaixo de 60

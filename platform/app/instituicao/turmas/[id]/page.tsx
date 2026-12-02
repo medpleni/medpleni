@@ -14,6 +14,10 @@ import {
   type StudentProfileData,
   type StudentExamHistoryPoint,
 } from "@/lib/b2b/class-groups";
+import {
+  calculateExamSummaryStats,
+  calculateScoreDistribution,
+} from "@/lib/b2b/results";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -204,6 +208,37 @@ export default async function TurmaDetalhePage({ params }: PageProps) {
     };
   });
 
+  // 4b. Curva de distribuição por prova aplicada na turma (A2)
+  const examDistributions = exams.map((ex) => {
+    const classExamAtt = attemptsList.filter(
+      (a) => a.assessmentId === ex.id && a.status === "finalizada"
+    );
+    const presentScores = classExamAtt
+      .map((a) => a.scorePercentage)
+      .filter((s): s is number => s !== null);
+    const totalAbsent = Math.max(0, rawStudents.length - presentScores.length);
+    const summary = calculateExamSummaryStats({
+      presentScores,
+      totalEnrolled: rawStudents.length,
+      totalAbsent,
+      cutScore,
+      academicTermLabel: "Ano Letivo 2027",
+      assessmentTitle: ex.title,
+    });
+    const distribution = calculateScoreDistribution(
+      presentScores,
+      cutScore,
+      summary.medianScore
+    );
+    return {
+      examId: ex.id,
+      title: ex.title,
+      date: ex.date,
+      summary,
+      distribution,
+    };
+  });
+
   // 5. Itens e Respostas para Área & Cenário agregado
   const areasPool = [
     "Clínica Médica",
@@ -271,16 +306,23 @@ export default async function TurmaDetalhePage({ params }: PageProps) {
     };
   });
 
+  const decisionZoneMin = Number(context.institution.settings?.decision_zone_min ?? 51);
+  const decisionZoneMax = Number(context.institution.settings?.decision_zone_max ?? 63);
+
   const scatterQuestions = calculateScatterPlotData({
     students: studentsForScatter,
     xMetric: "questions",
     cutScore,
+    decisionZoneMin,
+    decisionZoneMax,
   });
 
   const scatterExams = calculateScatterPlotData({
     students: studentsForScatter,
     xMetric: "exams",
     cutScore,
+    decisionZoneMin,
+    decisionZoneMax,
   });
 
   // 7. Perfis individuais com trajetória cronológica e áreas (TC-06)
@@ -406,6 +448,8 @@ export default async function TurmaDetalhePage({ params }: PageProps) {
         participationRate,
       }}
       cutScore={cutScore}
+      decisionZoneMin={decisionZoneMin}
+      decisionZoneMax={decisionZoneMax}
       userRole={context.role}
       areas={areas}
       scenarios={scenarios}
@@ -413,6 +457,7 @@ export default async function TurmaDetalhePage({ params }: PageProps) {
       scatterExams={scatterExams}
       studentProfiles={studentProfiles}
       examsApplied={examsApplied}
+      examDistributions={examDistributions}
       readinessDistribution={readinessDistribution}
     />
   );

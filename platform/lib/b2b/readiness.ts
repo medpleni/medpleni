@@ -6,7 +6,7 @@
  * REGRAS CRÍTICAS:
  * - Não é nota prevista em escala ENAMED e NÃO usa TRI.
  * - Duas regras independentes que podem ser ligadas ou desligadas por instituição:
- *   1. Volume: Aluno com pelo menos N questões no ano letivo (referência inicial: 10.000, editável).
+ *   1. Volume: Aluno com pelo menos N questões no ano letivo (referência inicial: 12.000, editável).
  *   2. Consistência: Aluno que manteve pelo menos X% em Y simulados no ano (X e Y editáveis; ficam em branco até a instituição definir).
  * - Se os parâmetros estiverem em branco ou desligados, o indicador NÃO APARECE (nada de valor padrão fingindo precisão).
  * - Três níveis com nomes neutros configuráveis (padrão: "No caminho", "Em atenção", "Distante").
@@ -17,7 +17,7 @@
 
 export interface ReadinessConfig {
   volumeRuleEnabled: boolean;
-  minQuestionsYear: number | null; // N questões (ex: 10000; null se em branco)
+  minQuestionsYear: number | null; // N questões (ex: 12000; null se em branco)
   consistencyRuleEnabled: boolean;
   minScorePercent: number | null; // X% de acerto (ex: 60.0; null se em branco)
   minExamsCount: number | null; // Y simulados (ex: 3; null se em branco)
@@ -31,7 +31,7 @@ export interface ReadinessConfig {
 
 export const DEFAULT_READINESS_CONFIG: ReadinessConfig = {
   volumeRuleEnabled: true,
-  minQuestionsYear: 10000,
+  minQuestionsYear: 12000,
   consistencyRuleEnabled: true,
   minScorePercent: 60.0,
   minExamsCount: 3,

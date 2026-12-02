@@ -3,6 +3,7 @@
 import React, { useState, useMemo } from "react";
 import {
   generateExportCSV,
+  generateExportXLSX,
   generateDataDictionary,
   calculateScoreDistribution,
   calculateExamSummaryStats,
@@ -27,6 +28,7 @@ import {
   logStudentIndividualAccessAction,
 } from "@/lib/b2b/results-actions";
 import type { OptionLetter } from "@/lib/b2b/assessments";
+import ScoreDistributionChart from "@/components/b2b/ScoreDistributionChart";
 
 interface ItemData {
   id: string;
@@ -67,7 +69,13 @@ interface ResultadoClientProps {
     cutScore: number;
   };
   items: ItemData[];
-  rawAttempts?: Array<{ id: string; studentUserId: string; status: string }>;
+  rawAttempts?: Array<{
+    id: string;
+    studentUserId: string;
+    status: string;
+    classGroupId?: string | null;
+    period?: number | null;
+  }>;
   rawAnswers?: Array<{
     attemptId: string;
     assessmentItemId: string;
@@ -103,6 +111,7 @@ export default function ResultadoClient({
 
   // Filtro de turma para a curva de distribuição e estatísticas
   const [selectedClassGroupId, setSelectedClassGroupId] = useState<string>("all");
+  const [kr20ScopeFilter, setKr20ScopeFilter] = useState<string>("all");
 
   // Abas de eixos e detalhamento
   const [activeAxisTab, setActiveAxisTab] = useState<string>(
@@ -142,6 +151,39 @@ export default function ResultadoClient({
   const [generalFeedback, setGeneralFeedback] = useState<string | null>(null);
 
   // ─── ANÁLISE PSICOMÉTRICA PURA (PR-09 / QB-12) ─────────────────────────────
+  const distinctPeriods = useMemo(() => {
+    const periods = new Set<number>();
+    rawAttempts.forEach((att) => {
+      if (att.status === "finalizada" && att.period !== null && att.period !== undefined) {
+        periods.add(att.period);
+      }
+    });
+    return Array.from(periods).sort((a, b) => a - b);
+  }, [rawAttempts]);
+
+  const scopedPsychAttempts = useMemo(() => {
+    if (kr20ScopeFilter === "all") return rawAttempts;
+    if (kr20ScopeFilter.startsWith("period:")) {
+      const p = Number(kr20ScopeFilter.replace("period:", ""));
+      return rawAttempts.filter((a) => a.period === p);
+    }
+    if (kr20ScopeFilter.startsWith("class:")) {
+      const cgId = kr20ScopeFilter.replace("class:", "");
+      return rawAttempts.filter((a) => a.classGroupId === cgId);
+    }
+    return rawAttempts;
+  }, [rawAttempts, kr20ScopeFilter]);
+
+  const activePsychPeriods = useMemo(() => {
+    const periods = new Set<number>();
+    scopedPsychAttempts.forEach((att) => {
+      if (att.status === "finalizada" && att.period !== null && att.period !== undefined) {
+        periods.add(att.period);
+      }
+    });
+    return Array.from(periods).sort((a, b) => a - b);
+  }, [scopedPsychAttempts]);
+
   const examPsychometrics = useMemo(() => {
     const answersByAttempt = new Map<string, Map<string, string | null>>();
     rawAnswers.forEach((ans) => {
@@ -150,7 +192,7 @@ export default function ResultadoClient({
       answersByAttempt.set(ans.attemptId, map);
     });
 
-    const attemptsInput: StudentExamAttemptInput[] = rawAttempts.map((att) => ({
+    const attemptsInput: StudentExamAttemptInput[] = scopedPsychAttempts.map((att) => ({
       studentUserId: att.studentUserId,
       status: att.status,
       answers: answersByAttempt.get(att.id) || new Map(),
@@ -176,7 +218,7 @@ export default function ResultadoClient({
       items: itemsInput,
       attempts: attemptsInput,
     });
-  }, [items, rawAttempts, rawAnswers]);
+  }, [items, scopedPsychAttempts, rawAnswers]);
 
   // Itens psicométricos filtrados por "Só as com sinal"
   const displayedPsychItems = useMemo(() => {
@@ -316,7 +358,20 @@ export default function ResultadoClient({
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `medpleni_export_${assessment.id.slice(0, 8)}_aluno_item.csv`;
+    a.download = `medpleni_respostas_${assessment.id.slice(0, 8)}_aluno_questao.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleDownloadXLSX = () => {
+    const xlsxBytes = generateExportXLSX(exportRecords);
+    const blob = new Blob([xlsxBytes as unknown as BlobPart], {
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `medpleni_respostas_${assessment.id.slice(0, 8)}_aluno_questao.xlsx`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -393,13 +448,25 @@ export default function ResultadoClient({
                 {isClosingCorrection ? "Concluindo..." : "Concluir Correção"}
               </button>
             )}
-            <button
-              onClick={handleDownloadCSV}
-              className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
-              title="Exportar Aluno × Item × Alternativa com Mapa de Embaralhamento"
-            >
-              Exportar Dados (CSV)
-            </button>
+            <div className="inline-flex items-center gap-1 rounded-lg bg-primary px-2.5 py-1 text-primary-foreground shadow-xs">
+              <span className="text-xs font-semibold mr-1">
+                Baixar respostas por aluno e questão
+              </span>
+              <button
+                onClick={handleDownloadCSV}
+                className="px-2 py-0.5 text-[11px] font-bold rounded bg-primary-foreground/15 hover:bg-primary-foreground/25 transition-colors"
+                title="Baixar arquivo CSV (separado por ponto e vírgula)"
+              >
+                CSV
+              </button>
+              <button
+                onClick={handleDownloadXLSX}
+                className="px-2 py-0.5 text-[11px] font-bold rounded bg-primary-foreground/15 hover:bg-primary-foreground/25 transition-colors"
+                title="Baixar planilha Excel (.xlsx)"
+              >
+                XLSX
+              </button>
+            </div>
             <button
               onClick={() => setIsDictModalOpen(true)}
               className="px-2 py-1.5 text-xs font-medium rounded-lg text-muted-foreground hover:text-foreground transition-colors"
@@ -553,105 +620,18 @@ export default function ResultadoClient({
       </div>
 
       {/* ─── BLOCO 3: CURVA DE DISTRIBUIÇÃO EM FAIXAS DE 5 PONTOS ─── */}
-      <div className="bg-card border border-border rounded-xl p-5 shadow-xs">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-          <div>
-            <h2 className="text-sm font-bold text-foreground uppercase tracking-wider">
-              Curva de Distribuição das Notas (Faixas de 5 Pontos)
-            </h2>
-            <p className="text-xs text-muted-foreground">
-              Distribuição de frequência dos alunos presentes. Linha de referência no corte institucional de 60% e mediana indicada.
-            </p>
-          </div>
-          <div className="text-xs font-semibold text-muted-foreground flex items-center gap-3">
-            <span>Nota Mínima: <strong className="text-foreground">{currentSummary.minScore}%</strong></span>
-            <span>Nota Máxima: <strong className="text-foreground">{currentSummary.maxScore}%</strong></span>
-          </div>
-        </div>
-
-        {/* Histograma em 20 Faixas */}
-        <div className="h-56 w-full flex items-end gap-1.5 pt-6 pb-2 px-1 border-b border-border overflow-x-auto">
-          {currentDistribution.map((bucket) => {
-            const maxCount = Math.max(...currentDistribution.map((b) => b.count), 1);
-            const heightPercent = Math.max(6, Math.round((bucket.count / maxCount) * 100));
-
-            const isCutLine = bucket.min === 60;
-            const isBelowCut = bucket.max <= 60;
-
-            return (
-              <div
-                key={bucket.index}
-                className="flex-1 min-w-[28px] h-full flex flex-col justify-end items-center relative group"
-              >
-                {/* Linha do corte de 60 */}
-                {isCutLine && (
-                  <div
-                    className="absolute -top-4 bottom-0 left-0 w-0.5 bg-rose-500 z-10"
-                    title="Linha do Corte (60%)"
-                  >
-                    <span className="absolute -top-4 -left-3 text-[9px] font-bold text-rose-600 bg-rose-50 dark:bg-rose-950/60 px-1 rounded">
-                      Corte 60%
-                    </span>
-                  </div>
-                )}
-
-                {/* Marcador de Mediana */}
-                {bucket.isMedianBucket && (
-                  <div className="absolute -top-5 text-[9px] font-bold text-amber-600 bg-amber-50 dark:bg-amber-950/60 px-1 rounded border border-amber-300">
-                    Mediana
-                  </div>
-                )}
-
-                {/* Valor no topo da coluna */}
-                {bucket.count > 0 && (
-                  <span className="text-[10px] font-semibold text-muted-foreground mb-1">
-                    {bucket.count}
-                  </span>
-                )}
-
-                {/* Barra */}
-                <div
-                  style={{ height: `${heightPercent}%` }}
-                  className={`w-full rounded-t-sm transition-all duration-200 ${
-                    isBelowCut
-                      ? "bg-rose-200 dark:bg-rose-900/60 hover:bg-rose-300"
-                      : "bg-emerald-200 dark:bg-emerald-900/60 hover:bg-emerald-300"
-                  } ${bucket.isMedianBucket ? "ring-2 ring-amber-500" : ""}`}
-                />
-
-                {/* Rótulo da faixa */}
-                <span className="text-[9px] font-medium text-muted-foreground mt-1.5 -rotate-45 sm:rotate-0 whitespace-nowrap">
-                  {bucket.min}
-                </span>
-
-                {/* Tooltip ao passar o mouse */}
-                <div className="absolute bottom-full mb-2 hidden group-hover:flex flex-col items-center bg-popover text-popover-foreground border border-border shadow-md rounded px-2 py-1 text-[11px] whitespace-nowrap z-20">
-                  <span className="font-bold">{bucket.rangeLabel}</span>
-                  <span>{bucket.count} aluno(s) ({bucket.percentage}%)</span>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        <div className="flex items-center justify-between text-[11px] text-muted-foreground mt-3">
-          <div className="flex items-center gap-4">
-            <span className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-sm bg-rose-300 dark:bg-rose-900" />
-              Abaixo do Corte (&lt; 60%)
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-sm bg-emerald-300 dark:bg-emerald-900" />
-              Proficiente (&ge; 60%)
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-sm border-2 border-amber-500" />
-              Faixa da Mediana ({currentSummary.medianScore}%)
-            </span>
-          </div>
-          <span>Total de faixas: 20</span>
-        </div>
-      </div>
+      <ScoreDistributionChart
+        distribution={currentDistribution}
+        cutScore={assessment.cutScore}
+        medianScore={currentSummary.medianScore}
+        minScore={currentSummary.minScore}
+        maxScore={currentSummary.maxScore}
+        p10={currentSummary.p10}
+        p25={currentSummary.p25}
+        p75={currentSummary.p75}
+        p90={currentSummary.p90}
+        totalPresent={currentSummary.totalPresent}
+      />
 
       {/* ─── BLOCO 4: RENDIMENTO POR EIXO COM TOTAL GERAL AO LADO (PR-08 / TC-07) ─── */}
       <div className="bg-card border border-border rounded-xl p-5 shadow-xs">
@@ -799,7 +779,7 @@ export default function ResultadoClient({
               >
                 <option value="all">Todas as faixas</option>
                 <option value="ate_50">Até 50% (Crítico)</option>
-                <option value="faixa_51_60">51–60% (Zona de Decisão)</option>
+                <option value="faixa_51_60">51–60% (Atenção)</option>
                 <option value="faixa_61_70">61–70% (Proficiente)</option>
                 <option value="faixa_71_mais">71%+ (Excelente)</option>
               </select>
@@ -990,6 +970,26 @@ export default function ResultadoClient({
               </div>
 
               <div className="flex items-center gap-2 flex-wrap">
+                {classGroups.length > 1 && (
+                  <select
+                    value={kr20ScopeFilter}
+                    onChange={(e) => setKr20ScopeFilter(e.target.value)}
+                    aria-label="Escopo de cálculo do KR-20"
+                    className="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-border bg-background text-foreground"
+                  >
+                    <option value="all">Todas as turmas / períodos</option>
+                    {distinctPeriods.map((p) => (
+                      <option key={`p-${p}`} value={`period:${p}`}>
+                        Apenas {p}º Período
+                      </option>
+                    ))}
+                    {classGroups.map((cg) => (
+                      <option key={`c-${cg.id}`} value={`class:${cg.id}`}>
+                        Turma: {cg.name}
+                      </option>
+                    ))}
+                  </select>
+                )}
                 <button
                   onClick={() => {
                     setSelectedFormulaTopic("kr20");
@@ -1010,6 +1010,13 @@ export default function ResultadoClient({
                 </button>
               </div>
             </div>
+
+            {/* Aviso quando o cálculo junta períodos distintos */}
+            {activePsychPeriods.length > 1 && (
+              <div className="mt-4 p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs dark:bg-amber-950/30 dark:border-amber-800 dark:text-amber-300">
+                <strong>Aviso de múltiplos períodos:</strong> este cálculo de KR-20 está juntando {activePsychPeriods.length} períodos distintos ({activePsychPeriods.map((p) => `${p}ºP`).join(", ")}). Recomendamos selecionar uma turma ou período específico acima para evitar distorção na consistência interna.
+              </div>
+            )}
 
             {/* Aviso de Amostra Pequena / Abaixo do Mínimo */}
             {examPsychometrics.sampleWarningMessage && (
@@ -1917,7 +1924,7 @@ export default function ResultadoClient({
                       <li><strong>KR-20 ≥ 0,80:</strong> Excelente confiabilidade e consistência interna.</li>
                       <li><strong>0,70 ≤ KR-20 &lt; 0,80:</strong> Boa confiabilidade, amplamente recomendada para avaliações somativas e decisões de aprovação.</li>
                       <li><strong>0,60 ≤ KR-20 &lt; 0,70:</strong> Confiabilidade moderada, aceitável para testes formativos e diagnósticos.</li>
-                      <li><strong>KR-20 &lt; 0,60:</strong> Baixa confiabilidade. A prova possui itens contraditórios ou grande dispersão de respostas.</li>
+                      <li><strong>KR-20 &lt; 0,60:</strong> Baixa confiabilidade. Itens pouco correlacionados entre si ou pouca variação entre os alunos.</li>
                     </ul>
                   </div>
                 </div>

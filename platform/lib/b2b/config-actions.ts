@@ -226,6 +226,8 @@ export async function updateInstitutionParams(
   institutionId: string,
   params: {
     cut_score: number;
+    decision_zone_min?: number;
+    decision_zone_max?: number;
     logo_url?: string | null;
     alerts: {
       below_cut: boolean;
@@ -248,6 +250,8 @@ export async function updateInstitutionParams(
   const currentSettings = actor.institution.settings || { alerts: {}, readiness: {} };
   const updatedSettings = {
     ...currentSettings,
+    decision_zone_min: params.decision_zone_min ?? (currentSettings as any).decision_zone_min ?? 51,
+    decision_zone_max: params.decision_zone_max ?? (currentSettings as any).decision_zone_max ?? 63,
     alerts: {
       below_cut: Boolean(params.alerts?.below_cut),
       no_login: Boolean(params.alerts?.no_login),

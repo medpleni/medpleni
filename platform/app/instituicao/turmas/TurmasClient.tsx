@@ -12,6 +12,8 @@ interface TurmasClientProps {
   institution: {
     name: string;
     cutScore: number;
+    decisionZoneMin?: number;
+    decisionZoneMax?: number;
   };
   userRole: string;
   turmas: ClassGroupSummaryItem[];
@@ -526,7 +528,7 @@ export default function TurmasClient({
                         style={{ cursor: "pointer", transition: "transform 0.1s ease" }}
                         onClick={() => setSelectedStudentForModal(st.studentUserId)}
                       >
-                        <title>{`${st.studentName} (${st.registration})\nNota média: ${score.toFixed(1)}%\n${xMetric === "questions" ? "Questões: " + st.questionsCount : "Simulados: " + st.examsCount}${isDecision ? "\n★ ZONA DE DECISÃO (51–60%)" : ""}`}</title>
+                        <title>{`${st.studentName} (${st.registration})\nNota média: ${score.toFixed(1)}%\n${xMetric === "questions" ? "Questões: " + st.questionsCount : "Simulados: " + st.examsCount}${isDecision ? `\n★ ZONA DE DECISÃO (${institution.decisionZoneMin ?? 51}–${institution.decisionZoneMax ?? 63}%)` : ""}`}</title>
                       </circle>
                     </g>
                   );
@@ -553,11 +555,11 @@ export default function TurmasClient({
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
                   <span style={{ width: "10px", height: "10px", borderRadius: "50%", background: "#F59E0B", border: "2px dashed #B45309" }} />
-                  <span style={{ color: "var(--heading-color)", fontWeight: 600 }}>Zona de Decisão (51–60%)</span>
+                  <span style={{ color: "var(--heading-color)", fontWeight: 600 }}>Zona de Decisão ({institution.decisionZoneMin ?? 51}–{institution.decisionZoneMax ?? 63}%)</span>
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
                   <span style={{ width: "10px", height: "10px", borderRadius: "50%", background: "#EF4444" }} />
-                  <span style={{ color: "var(--heading-color)" }}>Abaixo do Corte (&lt; 51%)</span>
+                  <span style={{ color: "var(--heading-color)" }}>Abaixo da Zona (&lt; {institution.decisionZoneMin ?? 51}%)</span>
                 </div>
               </div>
 

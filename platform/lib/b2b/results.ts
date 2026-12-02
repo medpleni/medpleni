@@ -11,6 +11,8 @@
  * - Exportação Aluno × Item × Alternativa com Mapa de Embaralhamento (PR-10) e Dicionário
  */
 
+import { buildXlsxBytes } from "./xlsx-export";
+
 export type PerformanceBand = "ate_50" | "faixa_51_60" | "faixa_61_70" | "faixa_71_mais";
 
 export interface AssessmentSummaryStats {
@@ -19,8 +21,10 @@ export interface AssessmentSummaryStats {
   totalAbsent: number;
   meanScore: number;
   medianScore: number;
+  p10: number;
   p25: number;
   p75: number;
+  p90: number;
   belowCutScoreCount: number;
   belowCutScorePercentage: number;
   cutScore: number;
@@ -103,6 +107,7 @@ export interface ExportStudentItemDetail {
   markedFormLetter: string;
   markedBaseLetter: string;
   correctBaseLetter: string;
+  itemStatus?: string;
   isCorrect: boolean;
   weight: number;
   area: string;
@@ -167,8 +172,10 @@ export function calculateExamSummaryStats(params: {
       totalAbsent,
       meanScore: 0,
       medianScore: 0,
+      p10: 0,
       p25: 0,
       p75: 0,
+      p90: 0,
       belowCutScoreCount: 0,
       belowCutScorePercentage: 0,
       cutScore,
@@ -187,8 +194,10 @@ export function calculateExamSummaryStats(params: {
   const sum = sorted.reduce((acc, val) => acc + val, 0);
   const meanScore = Number((sum / totalPresent).toFixed(2));
   const medianScore = calculatePercentile(sorted, 0.5);
+  const p10 = calculatePercentile(sorted, 0.1);
   const p25 = calculatePercentile(sorted, 0.25);
   const p75 = calculatePercentile(sorted, 0.75);
+  const p90 = calculatePercentile(sorted, 0.9);
 
   const minScore = sorted[0];
   const maxScore = sorted[sorted.length - 1];
@@ -204,8 +213,10 @@ export function calculateExamSummaryStats(params: {
     totalAbsent,
     meanScore,
     medianScore,
+    p10,
     p25,
     p75,
+    p90,
     belowCutScoreCount,
     belowCutScorePercentage,
     cutScore,
@@ -445,7 +456,7 @@ export function getPerformanceBand(scorePercentage: number): {
     return { band: "ate_50", label: "Até 50% (Crítico)", color: "text-rose-700 bg-rose-50 border-rose-200 dark:bg-rose-950/40 dark:text-rose-400" };
   }
   if (scorePercentage <= 60) {
-    return { band: "faixa_51_60", label: "51–60% (Zona de Decisão)", color: "text-amber-700 bg-amber-50 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400" };
+    return { band: "faixa_51_60", label: "51–60% (Atenção)", color: "text-amber-700 bg-amber-50 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400" };
   }
   if (scorePercentage <= 70) {
     return { band: "faixa_61_70", label: "61–70% (Proficiente)", color: "text-blue-700 bg-blue-50 border-blue-200 dark:bg-blue-950/40 dark:text-blue-400" };
@@ -524,6 +535,7 @@ export function generateExportCSV(records: ExportStudentItemDetail[]): string {
     "alternativa_marcada_forma",
     "alternativa_marcada_base",
     "gabarito_base",
+    "situacao_questao",
     "acertou",
     "peso",
     "area",
@@ -553,6 +565,7 @@ export function generateExportCSV(records: ExportStudentItemDetail[]): string {
       escapeCSV(r.markedFormLetter || ""),
       escapeCSV(r.markedBaseLetter || ""),
       escapeCSV(r.correctBaseLetter),
+      escapeCSV(r.itemStatus || "Válida"),
       r.isCorrect ? 1 : 0,
       r.weight,
       escapeCSV(r.area),
@@ -566,6 +579,55 @@ export function generateExportCSV(records: ExportStudentItemDetail[]): string {
 
   // UTF-8 BOM para garantir abertura correta no Excel sem corromper acentos
   return "\uFEFF" + lines.join("\r\n");
+}
+
+export function generateExportXLSX(records: ExportStudentItemDetail[]): Uint8Array {
+  const headers = [
+    "aluno_nome",
+    "aluno_ra",
+    "turma",
+    "forma_caderno",
+    "item_ordem_base",
+    "item_ordem_forma",
+    "questao_enunciado_curto",
+    "alternativa_marcada_forma",
+    "alternativa_marcada_base",
+    "gabarito_base",
+    "situacao_questao",
+    "acertou",
+    "peso",
+    "area",
+    "cenario",
+    "tema",
+    "competencia",
+    "tempo_gasto_segundos",
+  ];
+
+  const rows: Array<Array<string | number>> = [
+    headers,
+    ...records.map((r) => [
+      r.studentName,
+      r.studentRa,
+      r.classGroupName,
+      r.formCode,
+      r.itemOrderBase,
+      r.itemOrderForm,
+      r.questionStatementShort,
+      r.markedFormLetter || "",
+      r.markedBaseLetter || "",
+      r.correctBaseLetter,
+      r.itemStatus || "Válida",
+      r.isCorrect ? 1 : 0,
+      r.weight,
+      r.area,
+      r.cenario || "",
+      r.tema || "",
+      r.competencia || "",
+      r.timeSpentSeconds || 0,
+    ]),
+  ];
+
+  return buildXlsxBytes("Respostas Aluno x Questao", rows);
 }
 
 export function generateDataDictionary(): Record<string, { descricao: string; tipo: string; regra: string }> {
@@ -619,6 +681,11 @@ export function generateDataDictionary(): Record<string, { descricao: string; ti
       descricao: "Letra oficial correta no Caderno Base",
       tipo: "Caractere",
       regra: "A, B, C, D, E",
+    },
+    situacao_questao: {
+      descricao: "Situação da questão na prova (Válida ou Anulada)",
+      tipo: "Texto",
+      regra: "Válida ou Anulada",
     },
     acertou: {
       descricao: "Indicador binário de acerto do item",

@@ -216,9 +216,11 @@ export default async function AcompanhamentoPage() {
       ];
 
   // 8. Parâmetros consolidados para o Resumo
+  const decisionZoneMin = Number((instSettings as any)?.decision_zone_min ?? 51);
+  const decisionZoneMax = Number((instSettings as any)?.decision_zone_max ?? 63);
   const totalStudents = students.length;
-  const studentsBelowCut = students.filter((s) => s.averageScore < 51);
-  const studentsDecision = students.filter((s) => s.averageScore >= 51 && s.averageScore <= cutScore);
+  const studentsBelowCut = students.filter((s) => s.averageScore < decisionZoneMin);
+  const studentsDecision = students.filter((s) => s.averageScore >= decisionZoneMin && s.averageScore <= decisionZoneMax);
   const avgInst = Number((students.reduce((sum, s) => sum + s.averageScore, 0) / totalStudents).toFixed(1));
 
   const summaryParams: SummaryTextGenerationParams = {
@@ -325,6 +327,8 @@ export default async function AcompanhamentoPage() {
         id: institution.id,
         name: institution.name,
         cutScore,
+        decisionZoneMin,
+        decisionZoneMax,
       }}
       userRole={context.role}
       initialConfig={initialConfig}

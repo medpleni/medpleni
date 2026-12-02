@@ -18,8 +18,10 @@ export default async function ProntidaoPage() {
   }
 
   const institution = context.institution;
-  const instSettings = institution.settings || {};
-  const readinessRaw = (instSettings as any)?.readiness;
+  const instSettings = (institution.settings || {}) as {
+    readiness?: Partial<ReadinessConfig>;
+  };
+  const readinessRaw = instSettings.readiness;
 
   const config: ReadinessConfig = {
     volumeRuleEnabled: readinessRaw?.volumeRuleEnabled ?? DEFAULT_READINESS_CONFIG.volumeRuleEnabled,
@@ -42,7 +44,7 @@ export default async function ProntidaoPage() {
 
   const supabase = await createClient();
 
-  // 1. Busca turmas ativas da instituição
+  // 1. Busca turmas ativas reais da instituição
   let classQuery = supabase
     .from("class_groups")
     .select("id, code, label, period")
@@ -54,105 +56,153 @@ export default async function ProntidaoPage() {
   }
 
   const { data: dbClasses } = await classQuery;
+  const classes = (dbClasses || []).map((c) => ({
+    id: c.id,
+    label: c.label || c.code || `Turma ${c.period}P`,
+    period: c.period || 1,
+  }));
 
-  const classes =
-    dbClasses && dbClasses.length > 0
-      ? dbClasses.map((c) => ({
-          id: c.id,
-          label: c.label || c.code || `Turma ${c.period}P`,
-          period: c.period || 1,
-        }))
-      : [
-          { id: "cg-1", label: "MED 1º Período (2030.1)", period: 1 },
-          { id: "cg-4", label: "MED 4º Período (2028.2 · ENAMED I)", period: 4 },
-          { id: "cg-8", label: "MED 8º Período (2026.2 · ENAMED II)", period: 8 },
-          { id: "cg-12", label: "MED 12º Período (2024.2 · ENAMED III)", period: 12 },
-        ];
-
-  // 2. Busca estudantes matriculados
   const classIds = classes.map((c) => c.id);
-  const { data: dbEnrollments } = await supabase
-    .from("enrollments")
-    .select(`
-      id,
-      student_registration,
-      class_group_id,
-      institution_members!inner (
-        user_id,
-        profiles (
-          full_name
-        )
-      )
-    `)
-    .in("class_group_id", classIds);
-
-  // 3. Monta lista de estudantes para prontidão (com fallback demo rico para FADEP)
   let rawStudents: StudentReadinessInput[] = [];
 
-  if (dbEnrollments && dbEnrollments.length > 0) {
-    rawStudents = dbEnrollments.map((e: any, idx) => {
-      const studentUserId = e.institution_members?.user_id || `usr-st-${idx}`;
-      const studentName = e.institution_members?.profiles?.full_name || `Estudante ${idx + 1}`;
-      const classId = e.class_group_id;
-      const classObj = classes.find((c) => c.id === classId);
+  if (classIds.length > 0) {
+    // 2. Busca estudantes matriculados nas turmas reais
+    const { data: dbEnrollments } = await supabase
+      .from("enrollments")
+      .select(`
+        id,
+        student_registration,
+        class_group_id,
+        institution_members!inner (
+          user_id,
+          profiles (
+            full_name
+          )
+        )
+      `)
+      .in("class_group_id", classIds);
 
-      // Simulação sintética baseada no índice para demonstração rica da FADEP
-      const questionsCount = 3500 + ((idx * 850) % 9000);
-      const examHistory = [
-        { examId: "asm-1", examTitle: "Simulado 1", date: "2026-03-20", scorePercentage: 52 + ((idx * 7) % 30) },
-        { examId: "asm-2", examTitle: "Simulado 2", date: "2026-06-15", scorePercentage: 54 + ((idx * 5) % 28) },
-        { examId: "asm-3", examTitle: "Simulado 3", date: "2026-09-10", scorePercentage: 58 + ((idx * 9) % 25) },
-      ];
+    interface EnrollmentRow {
+      id: string;
+      student_registration: string | null;
+      class_group_id: string;
+      institution_members:
+        | {
+            user_id: string;
+            profiles: { full_name: string | null } | Array<{ full_name: string | null }> | null;
+          }
+        | Array<{
+            user_id: string;
+            profiles: { full_name: string | null } | Array<{ full_name: string | null }> | null;
+          }>
+        | null;
+    }
 
-      return {
-        studentUserId,
-        studentName,
-        registration: e.student_registration || `2026${String(idx + 1).padStart(4, "0")}`,
-        classGroupId: classId,
-        classGroupLabel: classObj?.label || "Turma MED",
-        questionsAnsweredCount: questionsCount,
-        examHistory,
-      };
-    });
+    interface AttemptRow {
+      id: string;
+      assessment_id: string;
+      student_user_id: string;
+      status: string;
+      score_percentage: number | null;
+      assessments:
+        | { id: string; title: string | null; starts_at: string | null }
+        | Array<{ id: string; title: string | null; starts_at: string | null }>
+        | null;
+    }
+
+    const enrollments = (dbEnrollments || []) as unknown as EnrollmentRow[];
+    const studentUserIds = Array.from(
+      new Set(
+        enrollments
+          .map((e) => {
+            const member = Array.isArray(e.institution_members)
+              ? e.institution_members[0]
+              : e.institution_members;
+            return member?.user_id;
+          })
+          .filter((id): id is string => Boolean(id))
+      )
+    );
+
+    if (studentUserIds.length > 0) {
+      // 3. Busca tentativas finalizadas reais no banco
+      const { data: dbAttempts } = await supabase
+        .from("attempts")
+        .select(`
+          id,
+          assessment_id,
+          student_user_id,
+          status,
+          score_percentage,
+          assessments!inner ( id, title, starts_at )
+        `)
+        .in("class_group_id", classIds)
+        .eq("status", "finalizada");
+
+      const attemptsByStudent = new Map<
+        string,
+        Array<{ examId: string; examTitle: string; date: string; scorePercentage: number }>
+      >();
+
+      ((dbAttempts || []) as unknown as AttemptRow[]).forEach((a) => {
+        if (a.score_percentage === null || a.score_percentage === undefined) return;
+        const exam = Array.isArray(a.assessments) ? a.assessments[0] : a.assessments;
+        const list = attemptsByStudent.get(a.student_user_id) || [];
+        list.push({
+          examId: a.assessment_id,
+          examTitle: exam?.title || "Avaliação",
+          date: exam?.starts_at || new Date().toISOString(),
+          scorePercentage: Number(a.score_percentage),
+        });
+        attemptsByStudent.set(a.student_user_id, list);
+      });
+
+      // 4. Busca volume real de questões respondidas no B2C (user_answers no ano corrente)
+      const currentYearStart = `${new Date().getFullYear()}-01-01T00:00:00Z`;
+      const trainingCountMap = new Map<string, number>();
+
+      for (let i = 0; i < studentUserIds.length; i += 50) {
+        const chunk = studentUserIds.slice(i, i + 50);
+        const { data: dbUserAnswers } = await supabase
+          .from("user_answers")
+          .select("user_id")
+          .in("user_id", chunk)
+          .gte("created_at", currentYearStart);
+
+        (dbUserAnswers || []).forEach((row: { user_id: string }) => {
+          trainingCountMap.set(row.user_id, (trainingCountMap.get(row.user_id) || 0) + 1);
+        });
+      }
+
+      // 5. Monta StudentReadinessInput exclusivamente com dados reais
+      rawStudents = enrollments.map((e, idx: number) => {
+        const member = Array.isArray(e.institution_members)
+          ? e.institution_members[0]
+          : e.institution_members;
+        const profile = member?.profiles
+          ? Array.isArray(member.profiles)
+            ? member.profiles[0]
+            : member.profiles
+          : null;
+
+        const studentUserId = member?.user_id || "";
+        const studentName = profile?.full_name || `Estudante ${idx + 1}`;
+        const classObj = classes.find((c) => c.id === e.class_group_id);
+
+        return {
+          studentUserId,
+          studentName,
+          registration: e.student_registration || "",
+          classGroupId: e.class_group_id,
+          classGroupLabel: classObj?.label || "Turma",
+          questionsAnsweredCount: trainingCountMap.get(studentUserId) || 0,
+          examHistory: attemptsByStudent.get(studentUserId) || [],
+        };
+      });
+    }
   }
 
-  if (rawStudents.length === 0) {
-    const demoNames = [
-      "Ana Beatriz Lourenço", "Lucas Mendes Vilela", "Juliana Duarte Sampaio",
-      "Carlos Eduardo Guimarães", "Mariana Vasconcelos", "Pedro Henrique Rocha",
-      "Camila Figueira", "Rafael Nogueira", "Gabriela Bastos",
-      "Felipe Albuquerque", "Larissa Peixoto", "Bruno Carvalho",
-      "Beatriz Ramos", "Thiago Siqueira", "Fernanda Paiva", "Rodrigo Diniz",
-    ];
-
-    rawStudents = demoNames.map((name, idx) => {
-      const classObj = classes[idx % classes.length];
-      const isHighVolume = idx % 3 === 0;
-      const questions = isHighVolume ? 10400 + idx * 200 : 4200 + idx * 450;
-      const scores = [
-        55 + (idx % 25),
-        60 + ((idx * 3) % 22),
-        62 + ((idx * 2) % 20),
-      ];
-
-      return {
-        studentUserId: `st-demo-${idx + 1}`,
-        studentName: name,
-        registration: `2026${String(idx + 101).padStart(4, "0")}`,
-        classGroupId: classObj.id,
-        classGroupLabel: classObj.label,
-        questionsAnsweredCount: questions,
-        examHistory: scores.map((s, exIdx) => ({
-          examId: `asm-${exIdx + 1}`,
-          examTitle: `Simulado Nacional ${exIdx + 1}`,
-          date: `2026-0${3 + exIdx * 3}-15`,
-          scorePercentage: s,
-        })),
-      };
-    });
-  }
-
-  // 4. Calcula distribuições por turma e geral
+  // 6. Calcula distribuições por turma e geral (sem dados fictícios de reserva)
   const distributions = classes.map((c) => {
     const classStudents = rawStudents.filter((s) => s.classGroupId === c.id);
     return calculateClassReadinessDistribution(c.id, c.label, classStudents, config);

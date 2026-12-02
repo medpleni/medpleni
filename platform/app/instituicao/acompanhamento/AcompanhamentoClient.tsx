@@ -44,6 +44,8 @@ interface AcompanhamentoClientProps {
     id: string;
     name: string;
     cutScore: number;
+    decisionZoneMin?: number;
+    decisionZoneMax?: number;
   };
   userRole: string;
   initialConfig: AlertConfig;
@@ -90,9 +92,10 @@ export default function AcompanhamentoClient({
   // Filtro de turma na Zona de Decisão
   const [decisionClassFilter, setDecisionClassFilter] = useState<string>("all");
 
-  // Meta semanal ligada/desligada
+  // Meta semanal ligada/desligada (individual por aluno; turma serve só de filtro)
   const [isWeeklyGoalEnabled, setIsWeeklyGoalEnabled] = useState(false);
   const [weeklyGoalTarget, setWeeklyGoalTarget] = useState(50);
+  const [weeklyClassFilter, setWeeklyClassFilter] = useState<string>("all");
 
   // Resumo da semana
   const [includeNamesInSummary, setIncludeNamesInSummary] = useState(false);
@@ -107,11 +110,16 @@ export default function AcompanhamentoClient({
     notes: treatedMap[s.studentUserId]?.notes ?? s.notes,
   }));
 
+  const dzMin = institution.decisionZoneMin ?? 51;
+  const dzMax = institution.decisionZoneMax ?? 63;
+
   // 1. Quem precisa de você agora
   const rawAttentionList = calculateAttentionList({
     students: studentsWithTreatments,
     config,
     cutScore: institution.cutScore,
+    decisionZoneMin: dzMin,
+    decisionZoneMax: dzMax,
   });
 
   const classTotalStudentsMap = new Map<string, number>();
@@ -127,11 +135,21 @@ export default function AcompanhamentoClient({
   });
 
   // 2. Zona de Decisão
-  const decisionZoneStudents = getDecisionZoneStudents(students, decisionClassFilter);
+  const decisionZoneStudents = getDecisionZoneStudents(
+    students,
+    decisionClassFilter,
+    dzMin,
+    dzMax
+  );
 
-  // 3. Meta semanal
+  // 3. Meta semanal (individual por aluno; turma serve só de filtro)
+  const weeklyFilteredStudents =
+    weeklyClassFilter === "all"
+      ? students
+      : students.filter((s) => s.classGroupId === weeklyClassFilter);
+
   const weeklyGrid = calculateWeeklyGoalGrid({
-    students: students.map((s) => ({
+    students: weeklyFilteredStudents.map((s) => ({
       studentUserId: s.studentUserId,
       studentName: s.studentName,
       registration: s.registration,
@@ -295,7 +313,7 @@ export default function AcompanhamentoClient({
             gap: "6px",
           }}
         >
-          <span>Zona de Decisão (51–60%)</span>
+          <span>Zona de Decisão ({dzMin}–{dzMax}%)</span>
           <span
             style={{
               padding: "1px 6px",
@@ -394,7 +412,7 @@ export default function AcompanhamentoClient({
             }}
           >
             <strong style={{ color: "var(--heading-color)" }}>Critério de Priorização: </strong>
-            1º Severidade do motivo (Nota &lt; 60% &gt; Zona de Decisão 51–60% &gt; Sem acesso há N dias &gt; Queda de ritmo &gt; Simulado pendente) · 2º Menor nota média · 3º Mais dias sem login. Alertas marcados como &quot;tratado&quot; são movidos para o fim da fila.
+            1º Severidade do motivo (Nota &lt; {institution.cutScore}% &gt; Zona de Decisão {dzMin}–{dzMax}% &gt; Sem acesso há N dias &gt; Queda de ritmo &gt; Simulado pendente) · 2º Menor nota média · 3º Mais dias sem login. Alertas marcados como &quot;tratado&quot; são movidos para o fim da fila.
           </div>
 
           {/* ALERTAS COLETIVOS DE TURMA (SE ≥ 50% AFETADOS - VOTO SPR Nº 2) */}
@@ -642,10 +660,10 @@ export default function AcompanhamentoClient({
           >
             <div>
               <h2 style={{ fontSize: "15px", fontWeight: 700, margin: "0 0 4px", color: "var(--heading-color)" }}>
-                Alunos na Zona de Decisão (51% a 60%)
+                Alunos na Zona de Decisão ({dzMin}% a {dzMax}%)
               </h2>
               <p style={{ margin: 0, fontSize: "12px", color: "var(--chumbo)" }}>
-                Estudantes muito próximos do corte institucional. Esta faixa representa a maior alavancagem para planos de exercícios e nivelamento somativo pré-ENAMED.
+                Alunos com chance de serem proficientes, mas ainda sem garantia. Nota: o corte de referência ({institution.cutScore}%) e as 4 faixas de cor do mapa de calor (até 50%, 51–60%, 61–70%, 71%+) não se alteram.
               </p>
             </div>
 
@@ -662,7 +680,7 @@ export default function AcompanhamentoClient({
                   color: "var(--heading-color)",
                 }}
               >
-                <option value="all">Todas as turmas ({students.filter((s) => s.averageScore >= 51 && s.averageScore <= 60).length} alunos)</option>
+                <option value="all">Todas as turmas ({students.filter((s) => s.averageScore >= dzMin && s.averageScore <= dzMax).length} alunos)</option>
                 {classes.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.period}ºP — {c.label}
@@ -798,7 +816,7 @@ export default function AcompanhamentoClient({
         >
           <div style={{ marginBottom: "20px" }}>
             <h2 style={{ fontSize: "16px", fontWeight: 700, margin: "0 0 6px", color: "var(--heading-color)" }}>
-              Parâmetros e Sensibilidade de Alertas (SPR nº 2)
+              Parâmetros e Sensibilidade de Alertas
             </h2>
             <p style={{ margin: 0, fontSize: "13px", color: "var(--chumbo)", lineHeight: 1.5 }}>
               Os alertas de engajamento vêm desligados por padrão para preservar o foco pedagógico. O dirigente e o coordenador podem ligar ou ajustar os limites de acordo com a política acadêmica da instituição.
@@ -990,14 +1008,34 @@ export default function AcompanhamentoClient({
           >
             <div>
               <h2 style={{ fontSize: "15px", fontWeight: 700, margin: "0 0 4px", color: "var(--heading-color)" }}>
-                Acompanhamento de Meta Semanal de Questões (Voto SPR nº 4)
+                Meta Semanal Individual de Questões
               </h2>
               <p style={{ margin: 0, fontSize: "12px", color: "var(--chumbo)" }}>
-                Monitora a regularidade de resolução de questões pelos alunos. Vem desligada por padrão conforme deliberação médica.
+                Acompanhamento exclusivamente individual por aluno (sem meta ou agregação por turma). A turma abaixo serve apenas como filtro para listar os alunos.
               </p>
             </div>
 
-            <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
+              <select
+                value={weeklyClassFilter}
+                onChange={(e) => setWeeklyClassFilter(e.target.value)}
+                aria-label="Filtrar alunos por turma"
+                style={{
+                  padding: "6px 10px",
+                  borderRadius: "6px",
+                  border: "1px solid var(--sinal)",
+                  background: "var(--input-bg)",
+                  fontSize: "12px",
+                  color: "var(--heading-color)",
+                }}
+              >
+                <option value="all">Todas as turmas ({students.length} alunos)</option>
+                {classes.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.period}ºP — {c.label}
+                  </option>
+                ))}
+              </select>
               {isWeeklyGoalEnabled && (
                 <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
                   <span style={{ fontSize: "12px", color: "var(--chumbo)" }}>Meta:</span>

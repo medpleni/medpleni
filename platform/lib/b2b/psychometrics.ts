@@ -258,7 +258,7 @@ export function getKR20Interpretation(kr20: number | null): string {
   if (kr20 >= 0.60) {
     return `Consistência interna moderada (KR-20 = ${kr20.toFixed(2)}), aceitável para avaliações formativas e diagnósticas.`;
   }
-  return `Baixa consistência interna (KR-20 = ${kr20.toFixed(2)}). A prova apresenta alta dispersão ou itens com baixa correlação entre si.`;
+  return `Baixa consistência interna (KR-20 = ${kr20.toFixed(2)}). Itens pouco correlacionados entre si ou pouca variação entre os alunos.`;
 }
 
 /**

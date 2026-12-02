@@ -59,7 +59,7 @@ export default function ProfessoresClient({ summary }: ProfessoresClientProps) {
                 textTransform: "uppercase",
               }}
             >
-              Gestão Acadêmica · SPR nº 6
+              Gestão Acadêmica · Adesão Docente
             </span>
           </div>
           <p style={{ margin: 0, fontSize: "13px", color: "var(--chumbo)" }}>
