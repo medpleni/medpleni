@@ -45,88 +45,220 @@ export default function ScoreDistributionChart({
   const maxCount = Math.max(...distribution.map((b) => b.count), 1);
 
   return (
-    <div className="bg-card border border-border rounded-xl p-5 shadow-xs">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+    <div
+      style={{
+        background: "var(--card-bg)",
+        border: "1px solid var(--card-border)",
+        borderRadius: "12px",
+        padding: "20px",
+        boxShadow: "var(--card-shadow)",
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: "8px",
+          marginBottom: "16px",
+        }}
+      >
         <div>
-          <h2 className="text-sm font-bold text-foreground uppercase tracking-wider">
+          <h2
+            style={{
+              fontSize: "14px",
+              fontWeight: 700,
+              color: "var(--heading-color)",
+              textTransform: "uppercase",
+              letterSpacing: "0.04em",
+              margin: 0,
+            }}
+          >
             {title}
           </h2>
-          <p className="text-xs text-muted-foreground">{effectiveSubtitle}</p>
+          <p style={{ fontSize: "12px", color: "var(--chumbo)", margin: "4px 0 0" }}>
+            {effectiveSubtitle}
+          </p>
         </div>
-        <div className="text-xs font-semibold text-muted-foreground flex flex-wrap items-center gap-3">
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            gap: "12px",
+            fontSize: "12px",
+            color: "var(--chumbo)",
+            fontFamily: "'IBM Plex Mono', monospace",
+          }}
+        >
           <span>
-            Nota Mínima: <strong className="text-foreground">{minScore}%</strong>
+            Mínima: <strong style={{ color: "var(--heading-color)" }}>{minScore}%</strong>
           </span>
           <span>
-            Nota Máxima: <strong className="text-foreground">{maxScore}%</strong>
+            Máxima: <strong style={{ color: "var(--heading-color)" }}>{maxScore}%</strong>
           </span>
         </div>
       </div>
 
       {/* Aviso de amostra pequena (< 10 alunos) */}
       {totalPresent > 0 && totalPresent < 10 && (
-        <div className="mb-4 p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs dark:bg-amber-950/30 dark:border-amber-800 dark:text-amber-300">
-          <strong>Amostra pequena (n = {totalPresent} alunos):</strong> com menos de 10 alunos presentes, a curva de distribuição e os percentis apresentam alta oscilação estatística.
+        <div
+          style={{
+            marginBottom: "16px",
+            padding: "10px 14px",
+            borderRadius: "8px",
+            background: "rgba(245, 158, 11, 0.1)",
+            border: "1px solid rgba(245, 158, 11, 0.35)",
+            color: "#B45309",
+            fontSize: "12px",
+          }}
+        >
+          <strong>Amostra pequena (n = {totalPresent} alunos):</strong> com menos de 10 alunos
+          presentes, a curva de distribuição e os percentis apresentam alta oscilação estatística.
         </div>
       )}
 
       {totalPresent === 0 ? (
-        <div className="py-12 text-center text-xs text-muted-foreground border border-dashed border-border rounded-lg">
+        <div
+          style={{
+            padding: "40px 20px",
+            textAlign: "center",
+            fontSize: "12px",
+            color: "var(--chumbo)",
+            border: "1px dashed var(--card-border)",
+            borderRadius: "10px",
+            background: "var(--input-bg)",
+          }}
+        >
           Sem dados de notas finalizadas para exibir a curva de distribuição.
         </div>
       ) : (
         <>
           {/* Faixa de Percentis e Mediana */}
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-4">
-            <div className="rounded-lg border border-border bg-muted/30 px-3 py-2 text-center">
-              <div className="text-[10px] font-semibold text-muted-foreground uppercase">P10</div>
-              <div className="text-sm font-bold text-foreground">
-                {p10 !== undefined ? `${p10}%` : "—"}
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(110px, 1fr))",
+              gap: "10px",
+              marginBottom: "18px",
+            }}
+          >
+            {[
+              { label: "P10", value: p10 !== undefined ? `${p10}%` : "—", highlight: false },
+              { label: "P25", value: p25 !== undefined ? `${p25}%` : "—", highlight: false },
+              { label: "Mediana (P50)", value: `${medianScore}%`, highlight: true },
+              { label: "P75", value: p75 !== undefined ? `${p75}%` : "—", highlight: false },
+              { label: "P90", value: p90 !== undefined ? `${p90}%` : "—", highlight: false },
+            ].map((item) => (
+              <div
+                key={item.label}
+                style={{
+                  borderRadius: "10px",
+                  border: item.highlight
+                    ? "1px solid rgba(245, 158, 11, 0.45)"
+                    : "1px solid var(--card-border)",
+                  background: item.highlight
+                    ? "rgba(245, 158, 11, 0.08)"
+                    : "var(--input-bg)",
+                  padding: "10px 12px",
+                  textAlign: "center",
+                }}
+              >
+                <div
+                  style={{
+                    fontSize: "10px",
+                    fontWeight: 700,
+                    textTransform: "uppercase",
+                    letterSpacing: "0.04em",
+                    color: item.highlight ? "#B45309" : "var(--chumbo)",
+                  }}
+                >
+                  {item.label}
+                </div>
+                <div
+                  style={{
+                    fontSize: "16px",
+                    fontWeight: 800,
+                    marginTop: "2px",
+                    fontFamily: "'IBM Plex Mono', monospace",
+                    color: item.highlight ? "#B45309" : "var(--heading-color)",
+                  }}
+                >
+                  {item.value}
+                </div>
               </div>
-            </div>
-            <div className="rounded-lg border border-border bg-muted/30 px-3 py-2 text-center">
-              <div className="text-[10px] font-semibold text-muted-foreground uppercase">P25</div>
-              <div className="text-sm font-bold text-foreground">
-                {p25 !== undefined ? `${p25}%` : "—"}
-              </div>
-            </div>
-            <div className="rounded-lg border border-amber-300 bg-amber-50/70 dark:bg-amber-950/30 dark:border-amber-800 px-3 py-2 text-center">
-              <div className="text-[10px] font-bold text-amber-700 dark:text-amber-400 uppercase">Mediana</div>
-              <div className="text-sm font-bold text-amber-800 dark:text-amber-300">{medianScore}%</div>
-            </div>
-            <div className="rounded-lg border border-border bg-muted/30 px-3 py-2 text-center">
-              <div className="text-[10px] font-semibold text-muted-foreground uppercase">P75</div>
-              <div className="text-sm font-bold text-foreground">
-                {p75 !== undefined ? `${p75}%` : "—"}
-              </div>
-            </div>
-            <div className="rounded-lg border border-border bg-muted/30 px-3 py-2 text-center col-span-2 sm:col-span-1">
-              <div className="text-[10px] font-semibold text-muted-foreground uppercase">P90</div>
-              <div className="text-sm font-bold text-foreground">
-                {p90 !== undefined ? `${p90}%` : "—"}
-              </div>
-            </div>
+            ))}
           </div>
 
           {/* Histograma em 20 Faixas */}
-          <div className="h-56 w-full flex items-end gap-1.5 pt-6 pb-2 px-1 border-b border-border overflow-x-auto">
+          <div
+            style={{
+              height: "220px",
+              width: "100%",
+              display: "flex",
+              alignItems: "flex-end",
+              gap: "6px",
+              paddingTop: "28px",
+              paddingBottom: "8px",
+              paddingLeft: "4px",
+              paddingRight: "4px",
+              borderBottom: "1px solid var(--card-border)",
+              overflowX: "auto",
+            }}
+          >
             {distribution.map((bucket) => {
               const heightPercent = Math.max(6, Math.round((bucket.count / maxCount) * 100));
-              const isCutLine = bucket.isCutScoreBucket || (cutScore >= bucket.min && cutScore <= bucket.max && bucket.min === Math.floor(cutScore / 5) * 5);
+              const isCutLine =
+                bucket.isCutScoreBucket ||
+                (cutScore >= bucket.min &&
+                  cutScore <= bucket.max &&
+                  bucket.min === Math.floor(cutScore / 5) * 5);
               const isBelowCut = bucket.max <= cutScore;
 
               return (
                 <div
                   key={bucket.index}
-                  className="flex-1 min-w-[28px] h-full flex flex-col justify-end items-center relative group"
+                  className="group"
+                  style={{
+                    flex: "1 1 0%",
+                    minWidth: "28px",
+                    height: "100%",
+                    display: "flex",
+                    flexDirection: "column",
+                    justifyContent: "flex-end",
+                    alignItems: "center",
+                    position: "relative",
+                  }}
                 >
                   {/* Linha do corte institucional */}
                   {isCutLine && (
                     <div
-                      className="absolute -top-4 bottom-0 left-0 w-0.5 bg-rose-500 z-10"
+                      style={{
+                        position: "absolute",
+                        top: "-18px",
+                        bottom: 0,
+                        left: 0,
+                        width: "2px",
+                        background: "#E11D48",
+                        zIndex: 10,
+                      }}
                       title={`Linha do Corte (${cutScore}%)`}
                     >
-                      <span className="absolute -top-4 -left-3 text-[9px] font-bold text-rose-600 bg-rose-50 dark:bg-rose-950/60 px-1 rounded whitespace-nowrap">
+                      <span
+                        style={{
+                          position: "absolute",
+                          top: "-16px",
+                          left: "-12px",
+                          fontSize: "9px",
+                          fontWeight: 700,
+                          color: "#E11D48",
+                          background: "rgba(225, 29, 72, 0.1)",
+                          padding: "1px 5px",
+                          borderRadius: "4px",
+                          whiteSpace: "nowrap",
+                        }}
+                      >
                         Corte {cutScore}%
                       </span>
                     </div>
@@ -134,65 +266,124 @@ export default function ScoreDistributionChart({
 
                   {/* Marcador de Mediana */}
                   {bucket.isMedianBucket && (
-                    <div className="absolute -top-5 text-[9px] font-bold text-amber-600 bg-amber-50 dark:bg-amber-950/60 px-1 rounded border border-amber-300 whitespace-nowrap">
+                    <div
+                      style={{
+                        position: "absolute",
+                        top: "-22px",
+                        fontSize: "9px",
+                        fontWeight: 700,
+                        color: "#B45309",
+                        background: "rgba(245, 158, 11, 0.14)",
+                        padding: "1px 5px",
+                        borderRadius: "4px",
+                        border: "1px solid rgba(245, 158, 11, 0.4)",
+                        whiteSpace: "nowrap",
+                      }}
+                    >
                       Mediana
                     </div>
                   )}
 
                   {/* Valor no topo da coluna */}
                   {bucket.count > 0 && (
-                    <span className="text-[10px] font-semibold text-muted-foreground mb-1">
+                    <span
+                      style={{
+                        fontSize: "10px",
+                        fontWeight: 700,
+                        color: "var(--chumbo)",
+                        marginBottom: "4px",
+                        fontFamily: "'IBM Plex Mono', monospace",
+                      }}
+                    >
                       {bucket.count}
                     </span>
                   )}
 
                   {/* Barra */}
                   <div
-                    style={{ height: `${heightPercent}%` }}
-                    className={`w-full rounded-t-sm transition-all duration-200 ${
-                      isBelowCut
-                        ? "bg-rose-200 dark:bg-rose-900/60 hover:bg-rose-300"
-                        : "bg-emerald-200 dark:bg-emerald-900/60 hover:bg-emerald-300"
-                    } ${bucket.isMedianBucket ? "ring-2 ring-amber-500" : ""}`}
+                    style={{
+                      height: `${heightPercent}%`,
+                      width: "100%",
+                      borderRadius: "4px 4px 0 0",
+                      background: isBelowCut
+                        ? "rgba(244, 63, 94, 0.35)"
+                        : "rgba(16, 185, 129, 0.4)",
+                      border: bucket.isMedianBucket ? "2px solid #D97706" : "none",
+                      transition: "all 0.2s ease",
+                    }}
+                    title={`${bucket.rangeLabel}: ${bucket.count} aluno(s) (${bucket.percentage}%)`}
                   />
 
                   {/* Rótulo da faixa */}
-                  <span className="text-[9px] font-medium text-muted-foreground mt-1.5 -rotate-45 sm:rotate-0 whitespace-nowrap">
+                  <span
+                    style={{
+                      fontSize: "9px",
+                      fontWeight: 500,
+                      color: "var(--chumbo)",
+                      marginTop: "6px",
+                      whiteSpace: "nowrap",
+                      fontFamily: "'IBM Plex Mono', monospace",
+                    }}
+                  >
                     {bucket.min}
                   </span>
-
-                  {/* Tooltip ao passar o mouse */}
-                  <div className="absolute bottom-full mb-2 hidden group-hover:flex flex-col items-center bg-popover text-popover-foreground border border-border shadow-md rounded px-2 py-1 text-[11px] whitespace-nowrap z-20">
-                    <span className="font-bold">{bucket.rangeLabel}</span>
-                    <span>
-                      {bucket.count} aluno(s) ({bucket.percentage}%)
-                    </span>
-                  </div>
                 </div>
               );
             })}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground mt-3">
-            <div className="flex flex-wrap items-center gap-4">
-              <span className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-sm bg-rose-300 dark:bg-rose-900" />
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "8px",
+              fontSize: "11px",
+              color: "var(--chumbo)",
+              marginTop: "12px",
+            }}
+          >
+            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "16px" }}>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                <span
+                  style={{
+                    width: "10px",
+                    height: "10px",
+                    borderRadius: "2px",
+                    background: "rgba(244, 63, 94, 0.45)",
+                  }}
+                />
                 Abaixo do Corte (&lt; {cutScore}%)
               </span>
-              <span className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-sm bg-emerald-300 dark:bg-emerald-900" />
+              <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                <span
+                  style={{
+                    width: "10px",
+                    height: "10px",
+                    borderRadius: "2px",
+                    background: "rgba(16, 185, 129, 0.5)",
+                  }}
+                />
                 Proficiente (&ge; {cutScore}%)
               </span>
-              <span className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-sm border-2 border-amber-500" />
+              <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                <span
+                  style={{
+                    width: "10px",
+                    height: "10px",
+                    borderRadius: "2px",
+                    border: "2px solid #D97706",
+                  }}
+                />
                 Faixa da Mediana ({medianScore}%)
               </span>
             </div>
             {(footerBase || footerPeriod || footerSource) && (
-              <div className="flex flex-wrap items-center gap-3 text-[10px]">
+              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "10px", fontSize: "10.5px" }}>
                 {footerBase && <span>{footerBase}</span>}
-                {footerPeriod && <span>{footerPeriod}</span>}
-                {footerSource && <span>{footerSource}</span>}
+                {footerPeriod && <span>· {footerPeriod}</span>}
+                {footerSource && <span>· {footerSource}</span>}
               </div>
             )}
           </div>

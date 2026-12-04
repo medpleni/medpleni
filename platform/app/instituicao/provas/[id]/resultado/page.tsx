@@ -177,7 +177,7 @@ export default async function ResultadoPage({ params }: PageProps) {
 
   const items: AssessmentItemRow[] = (rawItems || []) as unknown as AssessmentItemRow[];
 
-  // 4. Busca tentativas e dados dos alunos convocados
+  // 4. Busca tentativas e dados dos alunos convocados (sem join direto em profiles, pois student_user_id referencia auth.users)
   const { data: rawAttempts } = await supabase
     .from("attempts")
     .select(`
@@ -188,15 +188,29 @@ export default async function ResultadoPage({ params }: PageProps) {
       score_raw,
       score_percentage,
       assessment_forms ( form_code ),
-      class_groups ( id, label, period ),
-      profiles ( full_name, email )
+      class_groups ( id, label, period )
     `)
     .eq("assessment_id", id);
 
   const attempts: AttemptDbRow[] = (rawAttempts || []) as unknown as AttemptDbRow[];
 
+  // 4b. Busca perfis dos alunos separadamente
+  const studentUserIds = Array.from(new Set(attempts.map((a) => a.student_user_id)));
+  const profileMap = new Map<string, { full_name?: string | null; email?: string | null }>();
+  if (studentUserIds.length > 0) {
+    for (let i = 0; i < studentUserIds.length; i += 100) {
+      const idChunk = studentUserIds.slice(i, i + 100);
+      const { data: profRows } = await supabase
+        .from("profiles")
+        .select("id, full_name, email")
+        .in("id", idChunk);
+      (profRows || []).forEach((p: { id: string; full_name?: string | null; email?: string | null }) => {
+        profileMap.set(p.id, { full_name: p.full_name, email: p.email });
+      });
+    }
+  }
+
   // 5. Busca matrículas para obter RAs
-  const studentUserIds = attempts.map((a) => a.student_user_id);
   const { data: rawEnrollments } = await supabase
     .from("enrollments")
     .select("member_id, student_registration, institution_members!inner(user_id)")
@@ -373,7 +387,7 @@ export default async function ResultadoPage({ params }: PageProps) {
   // Alunos Convocados com Variação Histórica
   const studentRows = buildStudentResultRows({
     students: attempts.map((a) => {
-      const prof = Array.isArray(a.profiles) ? a.profiles[0] : a.profiles;
+      const prof = profileMap.get(a.student_user_id);
       const af = Array.isArray(a.assessment_forms) ? a.assessment_forms[0] : a.assessment_forms;
       const cg = Array.isArray(a.class_groups) ? a.class_groups[0] : a.class_groups;
 
@@ -465,6 +479,7 @@ export default async function ResultadoPage({ params }: PageProps) {
         attempts,
         answers,
         raMap,
+        profileMap,
       })}
     />
   );
@@ -478,8 +493,9 @@ function buildExportRecords(params: {
   attempts: AttemptDbRow[];
   answers: AttemptAnswerDbRow[];
   raMap: Map<string, string>;
+  profileMap: Map<string, { full_name?: string | null; email?: string | null }>;
 }): ExportStudentItemDetail[] {
-  const { items, attempts, answers, raMap } = params;
+  const { items, attempts, answers, raMap, profileMap } = params;
 
   // Index de respostas por attemptId_itemId
   const answerLookup = new Map<string, AttemptAnswerDbRow>();
@@ -490,7 +506,7 @@ function buildExportRecords(params: {
   const exportRows: ExportStudentItemDetail[] = [];
 
   attempts.forEach((att) => {
-    const prof = Array.isArray(att.profiles) ? att.profiles[0] : att.profiles;
+    const prof = profileMap.get(att.student_user_id);
     const af = Array.isArray(att.assessment_forms) ? att.assessment_forms[0] : att.assessment_forms;
     const cg = Array.isArray(att.class_groups) ? att.class_groups[0] : att.class_groups;
 
