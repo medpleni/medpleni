@@ -1,5 +1,7 @@
 import { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
+import { createClient as createServiceClient } from "@supabase/supabase-js";
 import { getB2BUserContext } from "@/lib/b2b/auth";
 import { createClient } from "@/lib/supabase/server";
 import ResultadoClient from "./ResultadoClient";
@@ -91,9 +93,18 @@ export default async function ResultadoPage({ params }: PageProps) {
     redirect("/instituicao");
   }
 
-  const supabase = await createClient();
+  // Usa client de serviço no servidor (após validar getB2BUserContext + escopo institution_id)
+  // para que Superadmins MedPleni e modo demonstração FADEP leiam todas as tabelas B2B sem bloqueio de RLS.
+  const supabase =
+    process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY
+      ? createServiceClient(
+          process.env.NEXT_PUBLIC_SUPABASE_URL,
+          process.env.SUPABASE_SERVICE_ROLE_KEY,
+          { auth: { persistSession: false, autoRefreshToken: false } }
+        )
+      : await createClient();
 
-  // 1. Busca avaliação atual
+  // 1. Busca avaliação atual (escopada estritamente à instituição do contexto)
   const { data: assessment, error: aErr } = await supabase
     .from("assessments")
     .select(`
@@ -107,14 +118,31 @@ export default async function ResultadoPage({ params }: PageProps) {
       ends_at,
       duration_minutes,
       answers_released_at,
-      planned_matrix,
-      institutions ( id, name, cut_score )
+      planned_matrix
     `)
     .eq("id", id)
-    .single();
+    .eq("institution_id", context.institution.id)
+    .maybeSingle();
 
   if (aErr || !assessment) {
-    redirect("/instituicao/provas");
+    return (
+      <div className="max-w-2xl mx-auto my-12 p-6 bg-card border border-border rounded-xl space-y-4">
+        <h2 className="text-base font-bold text-foreground">
+          Avaliação não encontrada no banco de dados
+        </h2>
+        <p className="text-xs text-muted-foreground">
+          Não foi possível localizar esta avaliação ({id}) para a instituição{" "}
+          <strong>{context.institution.name}</strong>.{" "}
+          {aErr?.message ? `Detalhe: ${aErr.message}` : ""}
+        </p>
+        <Link
+          href="/instituicao/provas"
+          className="inline-block px-4 py-2 text-xs font-semibold rounded-lg bg-primary text-primary-foreground hover:bg-primary/90"
+        >
+          Voltar para Provas
+        </Link>
+      </div>
+    );
   }
 
   // 2. Busca versão congelada atual
@@ -123,7 +151,7 @@ export default async function ResultadoPage({ params }: PageProps) {
     .select("id, version_number, published_at")
     .eq("assessment_id", id)
     .eq("is_current", true)
-    .single();
+    .maybeSingle();
 
   // 3. Busca itens congelados com taxonomia
   const { data: rawItems } = await supabase
@@ -278,7 +306,7 @@ export default async function ResultadoPage({ params }: PageProps) {
   }
 
   // ─── CÁLCULOS ESTATÍSTICOS NO SERVIDOR ──────────────────────────────────────
-  const cutScore = (assessment.institutions as { cut_score?: number } | null)?.cut_score || 60;
+  const cutScore = context.institution.cut_score || 60;
   const presentAttempts = attempts.filter((a) => a.status === "finalizada");
   const absentAttempts = attempts.filter((a) => a.status === "ausente");
   const presentScores = presentAttempts.map((a) => Number(a.score_percentage || 0));
