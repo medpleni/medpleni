@@ -315,19 +315,41 @@ export function IntervencoesClient({
       </div>
 
       {/* Layout Principal: Lista à Esquerda (40%) e Detalhe à Direita (60%) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12" style={{ gap: "24px", marginTop: "20px", alignItems: "start" }}>
         {/* Painel da Esquerda: Lista de Intervenções */}
-        <div className="lg:col-span-5 space-y-4">
+        <div className="lg:col-span-5" style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
           {/* Filtros da lista */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-2 rounded-xl border border-border bg-card p-3">
-            <span className="text-xs font-semibold text-muted-foreground">
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "10px",
+              borderRadius: "12px",
+              border: "1px solid var(--card-border)",
+              background: "var(--card-bg)",
+              boxShadow: "var(--card-shadow)",
+              padding: "12px 14px",
+            }}
+          >
+            <span style={{ fontSize: "12px", fontWeight: 600, color: "var(--chumbo)" }}>
               Tipo: Lista de Questões (área/tema errado)
             </span>
 
             <select
               value={filterStatus}
-              onChange={(e) => setFilterStatus(e.target.value as any)}
-              className="w-full sm:w-auto rounded-lg border border-border bg-background px-2.5 py-1 text-xs font-semibold text-foreground"
+              onChange={(e) => setFilterStatus(e.target.value as "todos" | InterventionStatus)}
+              style={{
+                borderRadius: "8px",
+                border: "1px solid var(--card-border)",
+                background: "var(--input-bg)",
+                padding: "6px 10px",
+                fontSize: "12px",
+                fontWeight: 600,
+                color: "var(--heading-color)",
+                cursor: "pointer",
+              }}
             >
               <option value="todos">Todos os Status</option>
               <option value="em_andamento">Em Andamento</option>
@@ -337,70 +359,127 @@ export function IntervencoesClient({
           </div>
 
           {/* Cards da Lista */}
-          <div className="space-y-2.5">
+          <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
             {filteredInterventions.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-border p-8 text-center text-xs text-muted-foreground">
+              <div
+                style={{
+                  borderRadius: "12px",
+                  border: "1px dashed var(--card-border)",
+                  background: "var(--card-bg)",
+                  padding: "32px 16px",
+                  textAlign: "center",
+                  fontSize: "12px",
+                  color: "var(--chumbo)",
+                }}
+              >
                 Nenhuma intervenção encontrada com os filtros selecionados.
               </div>
             ) : (
               filteredInterventions.map((item) => {
                 const isSelected = selectedIntervention?.id === item.id;
+                const statusBg =
+                  item.status === "concluida"
+                    ? item.isRecovered
+                      ? "rgba(16, 185, 129, 0.12)"
+                      : "rgba(244, 63, 94, 0.12)"
+                    : "rgba(245, 158, 11, 0.14)";
+                const statusColor =
+                  item.status === "concluida"
+                    ? item.isRecovered
+                      ? "#059669"
+                      : "#BE123C"
+                    : "#B45309";
                 return (
                   <div
                     key={item.id}
                     onClick={() => setSelectedIntervention(item)}
-                    className={`rounded-xl border p-3.5 cursor-pointer transition-all ${
-                      isSelected
-                        ? "border-primary bg-primary/5 shadow-sm ring-1 ring-primary/30"
-                        : "border-border bg-card hover:border-primary/40 hover:bg-muted/30"
-                    }`}
+                    style={{
+                      borderRadius: "12px",
+                      border: isSelected ? "1.5px solid var(--pulso)" : "1px solid var(--card-border)",
+                      background: isSelected ? "var(--pulso-dim)" : "var(--card-bg)",
+                      boxShadow: "var(--card-shadow)",
+                      padding: "14px 16px",
+                      cursor: "pointer",
+                      transition: "border-color 0.15s ease",
+                    }}
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="rounded bg-muted px-2 py-0.5 text-[10px] font-bold text-foreground uppercase tracking-wider">
+                    <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "10px" }}>
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" }}>
+                          <span
+                            style={{
+                              borderRadius: "6px",
+                              background: "var(--input-bg)",
+                              border: "1px solid var(--card-border)",
+                              padding: "2px 7px",
+                              fontSize: "10px",
+                              fontWeight: 700,
+                              color: "var(--heading-color)",
+                              textTransform: "uppercase",
+                              letterSpacing: "0.04em",
+                            }}
+                          >
                             Lista de Exercícios
                           </span>
-                          <span className="text-xs font-semibold text-primary">
+                          <span style={{ fontSize: "12px", fontWeight: 600, color: "var(--pulso)" }}>
                             {item.axisValue}
                           </span>
                         </div>
-                        <h2 className="text-xs font-bold text-foreground mt-1 line-clamp-1">
+                        <h2
+                          className="line-clamp-1"
+                          style={{ fontSize: "13px", fontWeight: 700, color: "var(--heading-color)", marginTop: "6px", marginBottom: 0 }}
+                        >
                           {item.title}
                         </h2>
                       </div>
 
                       <span
-                        className={`rounded-full px-2 py-0.5 text-[10px] font-bold shrink-0 ${
-                          item.status === "concluida"
-                            ? item.isRecovered
-                              ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
-                              : "bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300"
-                            : "bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300"
-                        }`}
+                        style={{
+                          borderRadius: "9999px",
+                          padding: "3px 9px",
+                          fontSize: "10px",
+                          fontWeight: 700,
+                          background: statusBg,
+                          color: statusColor,
+                          flexShrink: 0,
+                        }}
                       >
                         {item.status === "concluida" ? "Concluída" : "Em andamento"}
                       </span>
                     </div>
 
-                    <div className="mt-2.5 pt-2 border-t border-border/50 flex items-center justify-between text-[11px] text-muted-foreground">
+                    <div
+                      style={{
+                        marginTop: "10px",
+                        paddingTop: "8px",
+                        borderTop: "1px solid var(--card-border)",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        flexWrap: "wrap",
+                        gap: "6px",
+                        fontSize: "11px",
+                        color: "var(--chumbo)",
+                      }}
+                    >
                       <span>{item.classGroupLabel || "Turma"}</span>
-                      <div className="flex items-center gap-2">
-                        <span>Antes: <strong>{item.beforeScore.toFixed(0)}%</strong></span>
+                      <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                        <span>Antes: <strong style={{ color: "var(--heading-color)" }}>{item.beforeScore.toFixed(0)}%</strong></span>
                         <span>→</span>
                         <span>
                           Reteste:{" "}
                           {item.afterScore !== null && item.afterScore !== undefined ? (
-                            <strong className="text-foreground">{item.afterScore.toFixed(0)}%</strong>
+                            <strong style={{ color: "var(--heading-color)" }}>{item.afterScore.toFixed(0)}%</strong>
                           ) : (
-                            <em className="text-muted-foreground">Aguardando</em>
+                            <em style={{ color: "var(--chumbo)" }}>Aguardando</em>
                           )}
                         </span>
                         {item.deltaScore !== null && item.deltaScore !== undefined && (
                           <span
-                            className={`font-bold ${
-                              item.deltaScore >= 0 ? "text-emerald-600" : "text-rose-600"
-                            }`}
+                            style={{
+                              fontWeight: 700,
+                              color: item.deltaScore >= 0 ? "#059669" : "#E11D48",
+                            }}
                           >
                             ({item.deltaScore >= 0 ? `+${item.deltaScore.toFixed(0)}%` : `${item.deltaScore.toFixed(0)}%`})
                           </span>
@@ -409,14 +488,27 @@ export function IntervencoesClient({
                     </div>
 
                     {/* Barra de adesão */}
-                    <div className="mt-2 flex items-center gap-2 text-[10px] text-muted-foreground">
-                      <div className="flex-1 h-1.5 rounded-full bg-muted overflow-hidden">
+                    <div style={{ marginTop: "10px", display: "flex", alignItems: "center", gap: "8px", fontSize: "10px", color: "var(--chumbo)" }}>
+                      <div
+                        style={{
+                          flex: 1,
+                          height: "6px",
+                          borderRadius: "9999px",
+                          background: "var(--input-bg)",
+                          border: "1px solid var(--card-border)",
+                          overflow: "hidden",
+                        }}
+                      >
                         <div
-                          className="h-full bg-primary rounded-full transition-all"
-                          style={{ width: `${item.adherence?.adherenceRate || 0}%` }}
+                          style={{
+                            height: "100%",
+                            background: "var(--pulso)",
+                            borderRadius: "9999px",
+                            width: `${item.adherence?.adherenceRate || 0}%`,
+                          }}
                         />
                       </div>
-                      <span className="shrink-0 font-medium">
+                      <span style={{ flexShrink: 0, fontWeight: 600 }}>
                         {item.adherence?.adherenceRate || 0}% adesão
                       </span>
                     </div>
@@ -430,29 +522,59 @@ export function IntervencoesClient({
         {/* Painel da Direita: Detalhe da Intervenção Selecionada */}
         <div className="lg:col-span-7">
           {selectedIntervention ? (
-            <div className="rounded-xl border border-border bg-card p-5 shadow-sm space-y-6">
+            <div
+              style={{
+                borderRadius: "16px",
+                border: "1px solid var(--card-border)",
+                background: "var(--card-bg)",
+                boxShadow: "var(--card-shadow)",
+                padding: "22px 24px",
+                display: "flex",
+                flexDirection: "column",
+                gap: "20px",
+              }}
+            >
               {/* Cabeçalho do Detalhe */}
-              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 border-b border-border pb-4">
+              <div
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  alignItems: "flex-start",
+                  justifyContent: "space-between",
+                  gap: "12px",
+                  borderBottom: "1px solid var(--card-border)",
+                  paddingBottom: "16px",
+                }}
+              >
                 <div>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="rounded bg-primary/10 px-2 py-0.5 text-xs font-bold text-primary">
+                  <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                    <span
+                      style={{
+                        borderRadius: "6px",
+                        background: "var(--pulso-dim)",
+                        color: "var(--pulso)",
+                        padding: "3px 8px",
+                        fontSize: "11px",
+                        fontWeight: 700,
+                      }}
+                    >
                       {selectedIntervention.type === "lista_exercicios"
                         ? "Lista de Exercícios (Praticar)"
                         : "Pré e Pós-Aula"}
                     </span>
-                    <span className="text-xs text-muted-foreground">·</span>
-                    <span className="text-xs font-semibold text-foreground">
+                    <span style={{ fontSize: "12px", color: "var(--chumbo)" }}>·</span>
+                    <span style={{ fontSize: "12px", fontWeight: 600, color: "var(--heading-color)" }}>
                       {selectedIntervention.classGroupLabel || "Turma"}
                     </span>
-                    <span className="text-xs text-muted-foreground">·</span>
-                    <span className="text-xs text-muted-foreground">
+                    <span style={{ fontSize: "12px", color: "var(--chumbo)" }}>·</span>
+                    <span style={{ fontSize: "12px", color: "var(--chumbo)" }}>
                       {selectedIntervention.axisValue}
                     </span>
                   </div>
-                  <h2 className="text-base font-bold text-foreground mt-1">
+                  <h2 style={{ fontSize: "17px", fontWeight: 700, color: "var(--heading-color)", marginTop: "8px", marginBottom: 0 }}>
                     {selectedIntervention.title}
                   </h2>
-                  <p className="text-xs text-muted-foreground mt-0.5">
+                  <p style={{ fontSize: "12px", color: "var(--chumbo)", marginTop: "4px", marginBottom: 0 }}>
                     Início: {new Date(selectedIntervention.startDate).toLocaleDateString("pt-BR")}{" "}
                     {selectedIntervention.dueDate && (
                       <>· Prazo: {new Date(selectedIntervention.dueDate).toLocaleDateString("pt-BR")}</>
@@ -474,7 +596,18 @@ export function IntervencoesClient({
                       );
                       setIsUpdatingRetest(true);
                     }}
-                    className="inline-flex items-center rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-muted transition-colors shadow-sm"
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      borderRadius: "10px",
+                      border: "1px solid var(--card-border)",
+                      background: "var(--input-bg)",
+                      padding: "8px 14px",
+                      fontSize: "12px",
+                      fontWeight: 600,
+                      color: "var(--heading-color)",
+                      cursor: "pointer",
+                    }}
                   >
                     Lançar / Atualizar Reteste
                   </button>
@@ -482,60 +615,76 @@ export function IntervencoesClient({
               </div>
 
               {/* Bloco 1: Comparativo Antes vs. Depois e Turma Paralela */}
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "8px" }}>
+                  <h3 style={{ fontSize: "11px", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--chumbo)", margin: 0 }}>
                     Comparativo Antes vs. Reteste (Régua 60)
                   </h3>
                   {selectedIntervention.adherence?.isSmallGroup && (
-                    <span className="text-[10px] text-amber-700 bg-amber-50 dark:bg-amber-950/40 dark:text-amber-300 px-2 py-0.5 rounded font-medium">
+                    <span
+                      style={{
+                        fontSize: "10px",
+                        color: "#B45309",
+                        background: "rgba(245, 158, 11, 0.12)",
+                        padding: "3px 8px",
+                        borderRadius: "6px",
+                        fontWeight: 600,
+                      }}
+                    >
                       Grupo pequeno (N &lt; 15): variação percentual com sensibilidade amplificada
                     </span>
                   )}
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2" style={{ gap: "12px" }}>
                   {/* Turma com Intervenção */}
-                  <div className="rounded-xl border border-border bg-muted/20 p-4 space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-foreground">
+                  <div
+                    style={{
+                      borderRadius: "12px",
+                      border: "1px solid var(--card-border)",
+                      background: "var(--input-bg)",
+                      padding: "14px",
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: "10px",
+                    }}
+                  >
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
+                      <span style={{ fontSize: "12px", fontWeight: 700, color: "var(--heading-color)" }}>
                         {selectedIntervention.classGroupLabel} (Com Intervenção)
                       </span>
                       {selectedIntervention.deltaScore !== null && selectedIntervention.deltaScore !== undefined && (
                         <span
-                          className={`text-xs font-bold px-2 py-0.5 rounded ${
-                            selectedIntervention.deltaScore >= 0
-                              ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
-                              : "bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300"
-                          }`}
+                          style={{
+                            fontSize: "11px",
+                            fontWeight: 700,
+                            padding: "2px 8px",
+                            borderRadius: "6px",
+                            background: selectedIntervention.deltaScore >= 0 ? "rgba(16, 185, 129, 0.14)" : "rgba(244, 63, 94, 0.14)",
+                            color: selectedIntervention.deltaScore >= 0 ? "#059669" : "#BE123C",
+                          }}
                         >
                           Δ {selectedIntervention.deltaScore >= 0 ? `+${selectedIntervention.deltaScore.toFixed(1)}%` : `${selectedIntervention.deltaScore.toFixed(1)}%`}
                         </span>
                       )}
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2 pt-1 text-center">
-                      <div className="bg-card rounded-lg p-2 border border-border">
-                        <span className="text-[10px] text-muted-foreground block">Antes da Ação</span>
-                        <span className="text-base font-bold text-rose-600 dark:text-rose-400">
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "8px", textAlign: "center" }}>
+                      <div style={{ background: "var(--card-bg)", borderRadius: "8px", padding: "10px", border: "1px solid var(--card-border)" }}>
+                        <span style={{ fontSize: "10px", color: "var(--chumbo)", display: "block" }}>Antes da Ação</span>
+                        <span style={{ fontSize: "17px", fontWeight: 800, color: "#E11D48", display: "block", marginTop: "2px" }}>
                           {selectedIntervention.beforeScore.toFixed(1)}%
                         </span>
                       </div>
-                      <div className="bg-card rounded-lg p-2 border border-border">
-                        <span className="text-[10px] text-muted-foreground block">Pós / Reteste</span>
-                        <span className="text-base font-bold text-foreground">
+                      <div style={{ background: "var(--card-bg)", borderRadius: "8px", padding: "10px", border: "1px solid var(--card-border)" }}>
+                        <span style={{ fontSize: "10px", color: "var(--chumbo)", display: "block" }}>Pós / Reteste</span>
+                        <span style={{ fontSize: "17px", fontWeight: 800, color: "var(--heading-color)", display: "block", marginTop: "2px" }}>
                           {selectedIntervention.afterScore !== null && selectedIntervention.afterScore !== undefined ? (
-                            <span
-                              className={
-                                selectedIntervention.afterScore >= 60
-                                  ? "text-emerald-600 dark:text-emerald-400"
-                                  : "text-amber-600 dark:text-amber-400"
-                              }
-                            >
+                            <span style={{ color: selectedIntervention.afterScore >= 60 ? "#059669" : "#D97706" }}>
                               {selectedIntervention.afterScore.toFixed(1)}%
                             </span>
                           ) : (
-                            <span className="text-muted-foreground text-xs italic">Aguardando</span>
+                            <span style={{ color: "var(--chumbo)", fontSize: "12px", fontStyle: "italic", fontWeight: 500 }}>Aguardando</span>
                           )}
                         </span>
                       </div>
@@ -543,28 +692,38 @@ export function IntervencoesClient({
                   </div>
 
                   {/* Turma Paralela de Controle (se cadastrada) */}
-                  <div className="rounded-xl border border-border bg-muted/20 p-4 space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-foreground">
+                  <div
+                    style={{
+                      borderRadius: "12px",
+                      border: "1px solid var(--card-border)",
+                      background: "var(--input-bg)",
+                      padding: "14px",
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: "10px",
+                    }}
+                  >
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
+                      <span style={{ fontSize: "12px", fontWeight: 700, color: "var(--heading-color)" }}>
                         {selectedIntervention.parallelClassGroupLabel || "Turma Paralela de Controle"}
                       </span>
-                      <span className="text-[10px] text-muted-foreground font-medium">
+                      <span style={{ fontSize: "10px", color: "var(--chumbo)", fontWeight: 500 }}>
                         Sem intervenção
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2 pt-1 text-center">
-                      <div className="bg-card rounded-lg p-2 border border-border">
-                        <span className="text-[10px] text-muted-foreground block">Nota Anterior</span>
-                        <span className="text-base font-bold text-muted-foreground">
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "8px", textAlign: "center" }}>
+                      <div style={{ background: "var(--card-bg)", borderRadius: "8px", padding: "10px", border: "1px solid var(--card-border)" }}>
+                        <span style={{ fontSize: "10px", color: "var(--chumbo)", display: "block" }}>Nota Anterior</span>
+                        <span style={{ fontSize: "17px", fontWeight: 700, color: "var(--chumbo)", display: "block", marginTop: "2px" }}>
                           {selectedIntervention.parallelBeforeScore !== null && selectedIntervention.parallelBeforeScore !== undefined
                             ? `${selectedIntervention.parallelBeforeScore.toFixed(1)}%`
                             : "52.0%"}
                         </span>
                       </div>
-                      <div className="bg-card rounded-lg p-2 border border-border">
-                        <span className="text-[10px] text-muted-foreground block">Reteste Paralelo</span>
-                        <span className="text-base font-bold text-muted-foreground">
+                      <div style={{ background: "var(--card-bg)", borderRadius: "8px", padding: "10px", border: "1px solid var(--card-border)" }}>
+                        <span style={{ fontSize: "10px", color: "var(--chumbo)", display: "block" }}>Reteste Paralelo</span>
+                        <span style={{ fontSize: "17px", fontWeight: 700, color: "var(--chumbo)", display: "block", marginTop: "2px" }}>
                           {selectedIntervention.parallelAfterScore !== null && selectedIntervention.parallelAfterScore !== undefined
                             ? `${selectedIntervention.parallelAfterScore.toFixed(1)}%`
                             : "54.0%"}
@@ -576,12 +735,12 @@ export function IntervencoesClient({
               </div>
 
               {/* Bloco 2: Adesão Medida pela Plataforma */}
-              <div className="space-y-3 pt-2 border-t border-border">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              <div style={{ display: "flex", flexDirection: "column", gap: "10px", paddingTop: "14px", borderTop: "1px solid var(--card-border)" }}>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "8px" }}>
+                  <h3 style={{ fontSize: "11px", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--chumbo)", margin: 0 }}>
                     Adesão Medida Pela Plataforma
                   </h3>
-                  <span className="text-xs font-bold text-primary">
+                  <span style={{ fontSize: "12px", fontWeight: 700, color: "var(--pulso)" }}>
                     {selectedIntervention.adherence?.completedStudents || 0} de{" "}
                     {selectedIntervention.adherence?.totalStudents || 20} estudantes concluíram (
                     {selectedIntervention.adherence?.adherenceRate || 0}%)
@@ -589,53 +748,72 @@ export function IntervencoesClient({
                 </div>
 
                 {/* Tabela de Estudantes */}
-                <div className="rounded-xl border border-border overflow-hidden">
-                  <div className="max-h-56 overflow-y-auto">
-                    <table className="w-full text-xs text-left">
-                      <thead className="bg-muted/50 text-muted-foreground border-b border-border sticky top-0 backdrop-blur-sm">
+                <div style={{ borderRadius: "12px", border: "1px solid var(--card-border)", overflow: "hidden" }}>
+                  <div style={{ maxHeight: "240px", overflowY: "auto" }}>
+                    <table style={{ width: "100%", fontSize: "12px", textAlign: "left", borderCollapse: "collapse" }}>
+                      <thead
+                        style={{
+                          background: "var(--table-header-bg, var(--input-bg))",
+                          color: "var(--chumbo)",
+                          borderBottom: "1px solid var(--card-border)",
+                          position: "sticky",
+                          top: 0,
+                        }}
+                      >
                         <tr>
-                          <th className="py-2 px-3 font-semibold">Estudante</th>
-                          <th className="py-2 px-3 font-semibold">Progresso</th>
-                          <th className="py-2 px-3 font-semibold text-center">Aproveitamento</th>
-                          <th className="py-2 px-3 font-semibold text-right">Status</th>
+                          <th style={{ padding: "10px 12px", fontWeight: 600 }}>Estudante</th>
+                          <th style={{ padding: "10px 12px", fontWeight: 600 }}>Progresso</th>
+                          <th style={{ padding: "10px 12px", fontWeight: 600, textAlign: "center" }}>Aproveitamento</th>
+                          <th style={{ padding: "10px 12px", fontWeight: 600, textAlign: "right" }}>Status</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-border">
-                        {(selectedIntervention.studentsAdherence || []).map((st) => (
-                          <tr key={st.studentUserId} className="hover:bg-muted/20">
-                            <td className="py-2 px-3 font-medium text-foreground">
+                      <tbody>
+                        {(selectedIntervention.studentsAdherence || []).map((st, idx) => (
+                          <tr
+                            key={st.studentUserId}
+                            style={{
+                              borderTop: idx > 0 ? "1px solid var(--card-border)" : "none",
+                            }}
+                          >
+                            <td style={{ padding: "10px 12px", fontWeight: 600, color: "var(--heading-color)" }}>
                               {st.studentName}
-                              <span className="block text-[10px] text-muted-foreground font-normal">
+                              <span style={{ display: "block", fontSize: "10px", color: "var(--chumbo)", fontWeight: 400 }}>
                                 {st.registration}
                               </span>
                             </td>
-                            <td className="py-2 px-3 text-muted-foreground">
+                            <td style={{ padding: "10px 12px", color: "var(--chumbo)" }}>
                               {st.questionsCompleted} / {st.questionsTarget} questões
                             </td>
-                            <td className="py-2 px-3 text-center font-bold">
+                            <td style={{ padding: "10px 12px", textAlign: "center", fontWeight: 700 }}>
                               {st.scorePercentage !== null && st.scorePercentage !== undefined ? (
-                                <span
-                                  className={
-                                    st.scorePercentage >= 60
-                                      ? "text-emerald-600"
-                                      : "text-amber-600"
-                                  }
-                                >
+                                <span style={{ color: st.scorePercentage >= 60 ? "#059669" : "#D97706" }}>
                                   {st.scorePercentage.toFixed(0)}%
                                 </span>
                               ) : (
                                 "—"
                               )}
                             </td>
-                            <td className="py-2 px-3 text-right">
+                            <td style={{ padding: "10px 12px", textAlign: "right" }}>
                               <span
-                                className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                                  st.status === "concluida"
-                                    ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
-                                    : st.status === "em_progresso"
-                                    ? "bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300"
-                                    : "bg-muted text-muted-foreground"
-                                }`}
+                                style={{
+                                  display: "inline-block",
+                                  padding: "3px 9px",
+                                  borderRadius: "9999px",
+                                  fontSize: "10px",
+                                  fontWeight: 700,
+                                  background:
+                                    st.status === "concluida"
+                                      ? "rgba(16, 185, 129, 0.12)"
+                                      : st.status === "em_progresso"
+                                      ? "rgba(245, 158, 11, 0.14)"
+                                      : "var(--input-bg)",
+                                  color:
+                                    st.status === "concluida"
+                                      ? "#059669"
+                                      : st.status === "em_progresso"
+                                      ? "#B45309"
+                                      : "var(--chumbo)",
+                                }}
                               >
                                 {st.status === "concluida"
                                   ? "Concluído"
@@ -653,21 +831,43 @@ export function IntervencoesClient({
               </div>
 
               {/* Bloco 3: Reteste Embutido */}
-              <div className="space-y-2 pt-2 border-t border-border">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              <div style={{ display: "flex", flexDirection: "column", gap: "8px", paddingTop: "14px", borderTop: "1px solid var(--card-border)" }}>
+                <h3 style={{ fontSize: "11px", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--chumbo)", margin: 0 }}>
                   Reteste Embutido na Próxima Prova
                 </h3>
-                <div className="rounded-xl border border-blue-200/60 bg-blue-50/40 dark:border-blue-900/50 dark:bg-blue-950/20 p-3.5 flex items-center justify-between text-xs">
+                <div
+                  style={{
+                    borderRadius: "12px",
+                    border: "1px solid rgba(59, 130, 246, 0.28)",
+                    background: "rgba(59, 130, 246, 0.08)",
+                    padding: "14px 16px",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    flexWrap: "wrap",
+                    gap: "12px",
+                    fontSize: "12px",
+                  }}
+                >
                   <div>
-                    <span className="font-bold text-blue-950 dark:text-blue-200 block">
+                    <span style={{ fontWeight: 700, color: "var(--heading-color)", display: "block" }}>
                       {selectedIntervention.retestAssessmentTitle || "Simulado Geral 2026.2 - Enade/Revalida"}
                     </span>
-                    <span className="text-[11px] text-muted-foreground mt-0.5 block">
+                    <span style={{ fontSize: "11px", color: "var(--chumbo)", marginTop: "3px", display: "block" }}>
                       Cota reservada de {selectedIntervention.retestQuestionsCount} questões específicas de {selectedIntervention.axisValue}
                     </span>
                   </div>
 
-                  <span className="rounded-md bg-blue-600 px-2.5 py-1 text-[11px] font-bold text-white shadow-sm">
+                  <span
+                    style={{
+                      borderRadius: "8px",
+                      background: "#2563EB",
+                      padding: "5px 11px",
+                      fontSize: "11px",
+                      fontWeight: 700,
+                      color: "#FFFFFF",
+                    }}
+                  >
                     {selectedIntervention.status === "concluida" ? "Reteste Aplicado" : "Agendado"}
                   </span>
                 </div>
@@ -680,7 +880,17 @@ export function IntervencoesClient({
               />
             </div>
           ) : (
-            <div className="rounded-xl border border-dashed border-border p-12 text-center text-muted-foreground text-xs">
+            <div
+              style={{
+                borderRadius: "16px",
+                border: "1px dashed var(--card-border)",
+                background: "var(--card-bg)",
+                padding: "48px 20px",
+                textAlign: "center",
+                color: "var(--chumbo)",
+                fontSize: "12px",
+              }}
+            >
               Selecione uma intervenção na lista para visualizar os detalhes.
             </div>
           )}
@@ -691,15 +901,51 @@ export function IntervencoesClient({
       {/* WIZARD EM 3 PASSOS: NOVA INTERVENÇÃO */}
       {/* ========================================================================= */}
       {isWizardOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-          <div className="w-full max-w-2xl rounded-2xl border border-border bg-card p-6 shadow-2xl animate-in fade-in zoom-in-95 space-y-6 max-h-[90vh] overflow-y-auto">
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 50,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            background: "rgba(10, 14, 24, 0.65)",
+            backdropFilter: "blur(4px)",
+            padding: "16px",
+          }}
+        >
+          <div
+            style={{
+              width: "100%",
+              maxWidth: "680px",
+              borderRadius: "16px",
+              border: "1px solid var(--card-border)",
+              background: "var(--card-bg)",
+              padding: "24px",
+              boxShadow: "0 24px 60px rgba(0, 0, 0, 0.28)",
+              display: "flex",
+              flexDirection: "column",
+              gap: "18px",
+              maxHeight: "90vh",
+              overflowY: "auto",
+            }}
+          >
             {/* Cabeçalho do Wizard com Indicador de Passos */}
-            <div className="flex items-start justify-between border-b border-border pb-4">
+            <div
+              style={{
+                display: "flex",
+                alignItems: "flex-start",
+                justifyContent: "space-between",
+                borderBottom: "1px solid var(--card-border)",
+                paddingBottom: "14px",
+                gap: "12px",
+              }}
+            >
               <div>
-                <h3 className="text-base font-bold text-foreground">
+                <h3 style={{ fontSize: "16px", fontWeight: 700, color: "var(--heading-color)", margin: 0 }}>
                   Nova Intervenção Pedagógica (Passo {wizardStep} de 2)
                 </h3>
-                <p className="text-xs text-muted-foreground mt-0.5">
+                <p style={{ fontSize: "12px", color: "var(--chumbo)", marginTop: "4px", marginBottom: 0 }}>
                   {wizardStep === 1
                     ? "Passo 1: Identificação da Lacuna (< 60% na área e tema que o aluno errou)"
                     : "Passo 2: Lista de Questões para Novo Treino & Reteste Embutido"}
@@ -708,36 +954,77 @@ export function IntervencoesClient({
 
               <button
                 onClick={() => setIsWizardOpen(false)}
-                className="text-muted-foreground hover:text-foreground text-sm p-1"
+                style={{
+                  width: "30px",
+                  height: "30px",
+                  borderRadius: "8px",
+                  border: "1px solid var(--card-border)",
+                  background: "var(--input-bg)",
+                  color: "var(--chumbo)",
+                  fontSize: "13px",
+                  fontWeight: 700,
+                  cursor: "pointer",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  flexShrink: 0,
+                }}
               >
                 ✕
               </button>
             </div>
 
             {/* Marcador dos 2 Passos */}
-            <div className="flex items-center justify-between text-xs font-semibold px-2">
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: "12px", fontWeight: 600, padding: "0 6px" }}>
               <div
-                className={`flex items-center gap-2 ${
-                  wizardStep >= 1 ? "text-primary" : "text-muted-foreground"
-                }`}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "8px",
+                  color: wizardStep >= 1 ? "var(--pulso)" : "var(--chumbo)",
+                }}
               >
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
+                <span
+                  style={{
+                    display: "inline-flex",
+                    height: "24px",
+                    width: "24px",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    borderRadius: "9999px",
+                    background: "var(--pulso-dim)",
+                    fontSize: "12px",
+                    fontWeight: 700,
+                    color: "var(--pulso)",
+                  }}
+                >
                   1
                 </span>
                 <span>Lacuna (Área e Tema)</span>
               </div>
-              <div className="flex-1 h-0.5 bg-border mx-3" />
+              <div style={{ flex: 1, height: "2px", background: "var(--card-border)", margin: "0 14px" }} />
               <div
-                className={`flex items-center gap-2 ${
-                  wizardStep === 2 ? "text-primary" : "text-muted-foreground"
-                }`}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "8px",
+                  color: wizardStep === 2 ? "var(--pulso)" : "var(--chumbo)",
+                }}
               >
                 <span
-                  className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${
-                    wizardStep === 2
-                      ? "bg-primary/10 text-primary"
-                      : "bg-muted text-muted-foreground"
-                  }`}
+                  style={{
+                    display: "inline-flex",
+                    height: "24px",
+                    width: "24px",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    borderRadius: "9999px",
+                    background: wizardStep === 2 ? "var(--pulso-dim)" : "var(--input-bg)",
+                    border: wizardStep === 2 ? "none" : "1px solid var(--card-border)",
+                    fontSize: "12px",
+                    fontWeight: 700,
+                    color: wizardStep === 2 ? "var(--pulso)" : "var(--chumbo)",
+                  }}
                 >
                   2
                 </span>
@@ -747,48 +1034,61 @@ export function IntervencoesClient({
 
             {/* Conteúdo do Passo 1: Lacuna */}
             {wizardStep === 1 && (
-              <div className="space-y-4 text-xs">
+              <div style={{ display: "flex", flexDirection: "column", gap: "16px", fontSize: "12px" }}>
                 {/* Sugestões de Lacunas Detectadas */}
                 {detectedGaps.length > 0 && (
-                  <div className="space-y-2">
-                    <span className="font-semibold text-foreground block">
+                  <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                    <span style={{ fontWeight: 600, color: "var(--heading-color)", display: "block" }}>
                       Lacunas Críticas Detectadas nas Avaliações Recentes (&lt; 60%):
                     </span>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-40 overflow-y-auto">
-                      {detectedGaps.slice(0, 4).map((gap, idx) => (
-                        <div
-                          key={idx}
-                          onClick={() => handleSelectGap(gap)}
-                          className={`rounded-lg border p-2.5 cursor-pointer transition-colors ${
-                            selectedClassGroupId === gap.classGroupId && selectedAxisValue === gap.axisValue
-                              ? "border-primary bg-primary/10 font-medium"
-                              : "border-border hover:bg-muted/40"
-                          }`}
-                        >
-                          <div className="flex items-center justify-between">
-                            <span className="font-bold text-foreground">{gap.axisValue}</span>
-                            <span className="font-bold text-rose-600 dark:text-rose-400">
-                              {gap.scorePercentage.toFixed(1)}%
+                    <div className="grid grid-cols-1 sm:grid-cols-2" style={{ gap: "10px", maxHeight: "170px", overflowY: "auto" }}>
+                      {detectedGaps.slice(0, 4).map((gap, idx) => {
+                        const isGapSelected = selectedClassGroupId === gap.classGroupId && selectedAxisValue === gap.axisValue;
+                        return (
+                          <div
+                            key={idx}
+                            onClick={() => handleSelectGap(gap)}
+                            style={{
+                              borderRadius: "10px",
+                              border: isGapSelected ? "1.5px solid var(--pulso)" : "1px solid var(--card-border)",
+                              background: isGapSelected ? "var(--pulso-dim)" : "var(--input-bg)",
+                              padding: "10px 12px",
+                              cursor: "pointer",
+                            }}
+                          >
+                            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
+                              <span style={{ fontWeight: 700, color: "var(--heading-color)" }}>{gap.axisValue}</span>
+                              <span style={{ fontWeight: 700, color: "#E11D48" }}>
+                                {gap.scorePercentage.toFixed(1)}%
+                              </span>
+                            </div>
+                            <span style={{ fontSize: "11px", color: "var(--chumbo)", display: "block", marginTop: "3px" }}>
+                              {gap.classGroupLabel} (P{gap.period})
                             </span>
                           </div>
-                          <span className="text-[10px] text-muted-foreground block mt-0.5">
-                            {gap.classGroupLabel} (P{gap.period})
-                          </span>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   </div>
                 )}
 
-                <div className="grid grid-cols-2 gap-3 pt-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2" style={{ gap: "12px" }}>
                   <div>
-                    <label className="font-semibold text-foreground block mb-1">
+                    <label style={{ fontWeight: 600, color: "var(--heading-color)", display: "block", marginBottom: "6px" }}>
                       Turma Alvo da Intervenção:
                     </label>
                     <select
                       value={selectedClassGroupId}
                       onChange={(e) => setSelectedClassGroupId(e.target.value)}
-                      className="w-full rounded-lg border border-border bg-background p-2 text-xs"
+                      style={{
+                        width: "100%",
+                        borderRadius: "10px",
+                        border: "1px solid var(--card-border)",
+                        background: "var(--input-bg)",
+                        color: "var(--heading-color)",
+                        padding: "9px 12px",
+                        fontSize: "12px",
+                      }}
                     >
                       {classGroups.map((cg) => (
                         <option key={cg.id} value={cg.id}>
@@ -799,13 +1099,21 @@ export function IntervencoesClient({
                   </div>
 
                   <div>
-                    <label className="font-semibold text-foreground block mb-1">
+                    <label style={{ fontWeight: 600, color: "var(--heading-color)", display: "block", marginBottom: "6px" }}>
                       Turma Paralela de Controle (Opcional):
                     </label>
                     <select
                       value={selectedParallelClassGroupId}
                       onChange={(e) => setSelectedParallelClassGroupId(e.target.value)}
-                      className="w-full rounded-lg border border-border bg-background p-2 text-xs"
+                      style={{
+                        width: "100%",
+                        borderRadius: "10px",
+                        border: "1px solid var(--card-border)",
+                        background: "var(--input-bg)",
+                        color: "var(--heading-color)",
+                        padding: "9px 12px",
+                        fontSize: "12px",
+                      }}
                     >
                       <option value="">Sem turma de controle</option>
                       {classGroups
@@ -819,21 +1127,29 @@ export function IntervencoesClient({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2" style={{ gap: "12px" }}>
                   <div>
-                    <label className="font-semibold text-foreground block mb-1">
+                    <label style={{ fontWeight: 600, color: "var(--heading-color)", display: "block", marginBottom: "6px" }}>
                       Área Médica (seleção atual):
                     </label>
                     <input
                       type="text"
                       value={selectedAxisValue}
                       onChange={(e) => setSelectedAxisValue(e.target.value)}
-                      className="w-full rounded-lg border border-border bg-background p-2 text-xs"
+                      style={{
+                        width: "100%",
+                        borderRadius: "10px",
+                        border: "1px solid var(--card-border)",
+                        background: "var(--input-bg)",
+                        color: "var(--heading-color)",
+                        padding: "9px 12px",
+                        fontSize: "12px",
+                      }}
                     />
                   </div>
 
                   <div>
-                    <label className="font-semibold text-foreground block mb-1">
+                    <label style={{ fontWeight: 600, color: "var(--heading-color)", display: "block", marginBottom: "6px" }}>
                       Nota Anterior na Área (%):
                     </label>
                     <input
@@ -841,23 +1157,49 @@ export function IntervencoesClient({
                       step="0.1"
                       value={beforeScore}
                       onChange={(e) => setBeforeScore(parseFloat(e.target.value) || 0)}
-                      className="w-full rounded-lg border border-border bg-background p-2 text-xs"
+                      style={{
+                        width: "100%",
+                        borderRadius: "10px",
+                        border: "1px solid var(--card-border)",
+                        background: "var(--input-bg)",
+                        color: "var(--heading-color)",
+                        padding: "9px 12px",
+                        fontSize: "12px",
+                      }}
                     />
                   </div>
                 </div>
 
-                <div className="rounded-lg border border-amber-200 bg-amber-50/70 dark:border-amber-800 dark:bg-amber-950/30 p-2.5 text-[11px] text-amber-800 dark:text-amber-300">
+                <div
+                  style={{
+                    borderRadius: "10px",
+                    border: "1px solid rgba(245, 158, 11, 0.35)",
+                    background: "rgba(245, 158, 11, 0.1)",
+                    padding: "10px 12px",
+                    fontSize: "11px",
+                    color: "#B45309",
+                    lineHeight: 1.5,
+                  }}
+                >
                   Enquanto a lista oficial de temas não estiver carregada na instituição, a separação de questões utiliza apenas a <strong>Área</strong>. O filtro por <strong>Tema</strong> entrará automaticamente quando a lista for cadastrada.
                 </div>
 
                 <div>
-                  <label className="font-semibold text-foreground block mb-1">
+                  <label style={{ fontWeight: 600, color: "var(--heading-color)", display: "block", marginBottom: "6px" }}>
                     Avaliação de Origem da Lacuna:
                   </label>
                   <select
                     value={originExamId}
                     onChange={(e) => setOriginExamId(e.target.value)}
-                    className="w-full rounded-lg border border-border bg-background p-2 text-xs"
+                    style={{
+                      width: "100%",
+                      borderRadius: "10px",
+                      border: "1px solid var(--card-border)",
+                      background: "var(--input-bg)",
+                      color: "var(--heading-color)",
+                      padding: "9px 12px",
+                      fontSize: "12px",
+                    }}
                   >
                     {assessments.map((a) => (
                       <option key={a.id} value={a.id}>
@@ -871,71 +1213,122 @@ export function IntervencoesClient({
 
             {/* Conteúdo do Passo 2: Lista de Questões (tipo único) & Verificação */}
             {wizardStep === 2 && (
-              <div className="space-y-4 text-xs">
-                <div className="rounded-xl border border-primary/25 bg-primary/5 p-3.5">
-                  <span className="font-bold text-foreground block">
+              <div style={{ display: "flex", flexDirection: "column", gap: "14px", fontSize: "12px" }}>
+                <div
+                  style={{
+                    borderRadius: "12px",
+                    border: "1px solid rgba(0, 194, 168, 0.28)",
+                    background: "var(--pulso-dim)",
+                    padding: "14px 16px",
+                  }}
+                >
+                  <span style={{ fontWeight: 700, color: "var(--heading-color)", display: "block" }}>
                     Separar questões da área e do tema que o aluno errou para treinar de novo
                   </span>
-                  <p className="text-[11px] text-muted-foreground mt-1 leading-relaxed">
+                  <p style={{ fontSize: "11px", color: "var(--chumbo)", marginTop: "4px", marginBottom: 0, lineHeight: 1.5 }}>
                     Os alunos recebem no Praticar uma lista dirigida com questões da área diagnosticada (e do tema assim que a lista de temas for cadastrada), com meta e prazo definidos.
                   </p>
                 </div>
 
                 <div>
-                  <label className="font-semibold text-foreground block mb-1">
+                  <label style={{ fontWeight: 600, color: "var(--heading-color)", display: "block", marginBottom: "6px" }}>
                     Título da Intervenção:
                   </label>
                   <input
                     type="text"
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
-                    className="w-full rounded-lg border border-border bg-background p-2 text-xs font-semibold"
+                    style={{
+                      width: "100%",
+                      borderRadius: "10px",
+                      border: "1px solid var(--card-border)",
+                      background: "var(--input-bg)",
+                      color: "var(--heading-color)",
+                      padding: "9px 12px",
+                      fontSize: "12px",
+                      fontWeight: 600,
+                    }}
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2" style={{ gap: "12px" }}>
                   <div>
-                    <label className="font-semibold text-foreground block mb-1">
+                    <label style={{ fontWeight: 600, color: "var(--heading-color)", display: "block", marginBottom: "6px" }}>
                       Meta de Questões da Lista:
                     </label>
                     <input
                       type="number"
                       value={practiceQuestionsCount}
                       onChange={(e) => setPracticeQuestionsCount(parseInt(e.target.value) || 20)}
-                      className="w-full rounded-lg border border-border bg-background p-2 text-xs"
+                      style={{
+                        width: "100%",
+                        borderRadius: "10px",
+                        border: "1px solid var(--card-border)",
+                        background: "var(--input-bg)",
+                        color: "var(--heading-color)",
+                        padding: "9px 12px",
+                        fontSize: "12px",
+                      }}
                     />
                   </div>
 
                   <div>
-                    <label className="font-semibold text-foreground block mb-1">
+                    <label style={{ fontWeight: 600, color: "var(--heading-color)", display: "block", marginBottom: "6px" }}>
                       Prazo Final para Entrega:
                     </label>
                     <input
                       type="date"
                       value={dueDate}
                       onChange={(e) => setDueDate(e.target.value)}
-                      className="w-full rounded-lg border border-border bg-background p-2 text-xs"
+                      style={{
+                        width: "100%",
+                        borderRadius: "10px",
+                        border: "1px solid var(--card-border)",
+                        background: "var(--input-bg)",
+                        color: "var(--heading-color)",
+                        padding: "9px 12px",
+                        fontSize: "12px",
+                      }}
                     />
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-blue-200/80 bg-blue-50/50 dark:border-blue-900/60 dark:bg-blue-950/30 p-4 space-y-2">
-                  <span className="text-xs font-bold text-blue-950 dark:text-blue-200 block">
+                <div
+                  style={{
+                    borderRadius: "12px",
+                    border: "1px solid rgba(59, 130, 246, 0.28)",
+                    background: "rgba(59, 130, 246, 0.08)",
+                    padding: "14px 16px",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "4px",
+                  }}
+                >
+                  <span style={{ fontSize: "12px", fontWeight: 700, color: "var(--heading-color)", display: "block" }}>
                     Metodologia de Reteste Embutido (IN-06)
                   </span>
-                  <p className="text-[11px] text-muted-foreground leading-relaxed">
+                  <p style={{ fontSize: "11px", color: "var(--chumbo)", margin: 0, lineHeight: 1.5 }}>
                     A plataforma embutirá automaticamente uma cota de questões de <strong>{selectedAxisValue}</strong> na próxima avaliação programada da turma para verificar a superação da Régua 60.
                   </p>
                 </div>
 
                 <div>
-                  <label className="font-semibold text-foreground block mb-1">
+                  <label style={{ fontWeight: 600, color: "var(--heading-color)", display: "block", marginBottom: "6px" }}>
                     Avaliação Futura Onde Será Feito o Reteste:
                   </label>
                   <select
                     value={retestExamId}
                     onChange={(e) => setRetestExamId(e.target.value)}
-                    className="w-full rounded-lg border border-border bg-background p-2 text-xs font-semibold"
+                    style={{
+                      width: "100%",
+                      borderRadius: "10px",
+                      border: "1px solid var(--card-border)",
+                      background: "var(--input-bg)",
+                      color: "var(--heading-color)",
+                      padding: "9px 12px",
+                      fontSize: "12px",
+                      fontWeight: 600,
+                    }}
                   >
                     {assessments.map((a) => (
                       <option key={a.id} value={a.id}>
@@ -946,36 +1339,54 @@ export function IntervencoesClient({
                 </div>
 
                 <div>
-                  <label className="font-semibold text-foreground block mb-1">
+                  <label style={{ fontWeight: 600, color: "var(--heading-color)", display: "block", marginBottom: "6px" }}>
                     Cota de Questões Embutidas no Reteste:
                   </label>
                   <input
                     type="number"
                     value={retestQuestionsCount}
                     onChange={(e) => setRetestQuestionsCount(parseInt(e.target.value) || 5)}
-                    className="w-full rounded-lg border border-border bg-background p-2 text-xs"
+                    style={{
+                      width: "100%",
+                      borderRadius: "10px",
+                      border: "1px solid var(--card-border)",
+                      background: "var(--input-bg)",
+                      color: "var(--heading-color)",
+                      padding: "9px 12px",
+                      fontSize: "12px",
+                    }}
                   />
-                  <span className="text-[10px] text-muted-foreground mt-0.5 block">
+                  <span style={{ fontSize: "10px", color: "var(--chumbo)", marginTop: "4px", display: "block" }}>
                     Padrão recomendado: 5 questões ponderadas no reteste.
                   </span>
                 </div>
 
                 {/* Resumo Consolidado */}
-                <div className="rounded-xl border border-border bg-muted/20 p-3 space-y-1.5">
-                  <span className="font-bold text-foreground block">Resumo do Plano:</span>
-                  <div className="flex justify-between text-muted-foreground">
+                <div
+                  style={{
+                    borderRadius: "12px",
+                    border: "1px solid var(--card-border)",
+                    background: "var(--input-bg)",
+                    padding: "12px 14px",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "6px",
+                  }}
+                >
+                  <span style={{ fontWeight: 700, color: "var(--heading-color)", display: "block" }}>Resumo do Plano:</span>
+                  <div style={{ display: "flex", justifyContent: "space-between", color: "var(--chumbo)" }}>
                     <span>Turma Alvo:</span>
-                    <strong className="text-foreground">
+                    <strong style={{ color: "var(--heading-color)" }}>
                       {classGroups.find((c) => c.id === selectedClassGroupId)?.name}
                     </strong>
                   </div>
-                  <div className="flex justify-between text-muted-foreground">
+                  <div style={{ display: "flex", justifyContent: "space-between", color: "var(--chumbo)" }}>
                     <span>Lacuna / Eixo:</span>
-                    <strong className="text-foreground">{selectedAxisValue} ({beforeScore.toFixed(1)}%)</strong>
+                    <strong style={{ color: "var(--heading-color)" }}>{selectedAxisValue} ({beforeScore.toFixed(1)}%)</strong>
                   </div>
-                  <div className="flex justify-between text-muted-foreground">
+                  <div style={{ display: "flex", justifyContent: "space-between", color: "var(--chumbo)" }}>
                     <span>Ação Escolhida:</span>
-                    <strong className="text-foreground">
+                    <strong style={{ color: "var(--heading-color)" }}>
                       {interventionType === "lista_exercicios" ? "Lista de Exercícios (Praticar)" : "Pré e Pós-Aula"}
                     </strong>
                   </div>
@@ -984,12 +1395,29 @@ export function IntervencoesClient({
             )}
 
             {/* Rodapé com Botões de Navegação */}
-            <div className="flex items-center justify-between pt-4 border-t border-border">
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                paddingTop: "14px",
+                borderTop: "1px solid var(--card-border)",
+              }}
+            >
               {wizardStep > 1 ? (
                 <button
                   type="button"
-                  onClick={() => setWizardStep((prev) => (prev - 1) as any)}
-                  className="rounded-lg border border-border px-4 py-2 text-xs font-medium hover:bg-muted"
+                  onClick={() => setWizardStep((prev) => (prev - 1) as 1 | 2)}
+                  style={{
+                    borderRadius: "10px",
+                    border: "1px solid var(--card-border)",
+                    background: "var(--input-bg)",
+                    color: "var(--heading-color)",
+                    padding: "8px 14px",
+                    fontSize: "12px",
+                    fontWeight: 500,
+                    cursor: "pointer",
+                  }}
                 >
                   ← Voltar
                 </button>
@@ -1000,8 +1428,17 @@ export function IntervencoesClient({
               {wizardStep < 2 ? (
                 <button
                   type="button"
-                  onClick={() => setWizardStep((prev) => (prev + 1) as any)}
-                  className="rounded-lg bg-primary px-5 py-2 text-xs font-bold text-primary-foreground hover:bg-primary/90"
+                  onClick={() => setWizardStep((prev) => (prev + 1) as 1 | 2)}
+                  style={{
+                    borderRadius: "10px",
+                    border: "none",
+                    background: "var(--pulso)",
+                    padding: "9px 18px",
+                    fontSize: "12px",
+                    fontWeight: 700,
+                    color: "#FFFFFF",
+                    cursor: "pointer",
+                  }}
                 >
                   Avançar →
                 </button>
@@ -1010,7 +1447,17 @@ export function IntervencoesClient({
                   type="button"
                   disabled={isPending}
                   onClick={handleCreateIntervention}
-                  className="rounded-lg bg-primary px-6 py-2 text-xs font-bold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                  style={{
+                    borderRadius: "10px",
+                    border: "none",
+                    background: "var(--pulso)",
+                    padding: "9px 20px",
+                    fontSize: "12px",
+                    fontWeight: 700,
+                    color: "#FFFFFF",
+                    cursor: isPending ? "not-allowed" : "pointer",
+                    opacity: isPending ? 0.6 : 1,
+                  }}
                 >
                   {isPending ? "Criando..." : "Confirmar e Criar Intervenção"}
                 </button>
@@ -1024,32 +1471,91 @@ export function IntervencoesClient({
       {/* MODAL: LANÇAR / ATUALIZAR RETESTE */}
       {/* ========================================================================= */}
       {isUpdatingRetest && selectedIntervention && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-          <div className="w-full max-w-md rounded-xl border border-border bg-card p-6 shadow-xl animate-in fade-in zoom-in-95 space-y-4">
-            <div className="flex items-start justify-between border-b border-border pb-3">
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 50,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            background: "rgba(10, 14, 24, 0.65)",
+            backdropFilter: "blur(4px)",
+            padding: "16px",
+          }}
+        >
+          <div
+            style={{
+              width: "100%",
+              maxWidth: "460px",
+              borderRadius: "16px",
+              border: "1px solid var(--card-border)",
+              background: "var(--card-bg)",
+              padding: "24px",
+              boxShadow: "0 24px 60px rgba(0, 0, 0, 0.28)",
+              display: "flex",
+              flexDirection: "column",
+              gap: "16px",
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                alignItems: "flex-start",
+                justifyContent: "space-between",
+                borderBottom: "1px solid var(--card-border)",
+                paddingBottom: "14px",
+                gap: "12px",
+              }}
+            >
               <div>
-                <h3 className="text-base font-bold text-foreground">
+                <h3 style={{ fontSize: "15px", fontWeight: 700, color: "var(--heading-color)", margin: 0 }}>
                   Lançar Resultado do Reteste
                 </h3>
-                <p className="text-xs text-muted-foreground">{selectedIntervention.title}</p>
+                <p style={{ fontSize: "12px", color: "var(--chumbo)", marginTop: "3px", marginBottom: 0 }}>
+                  {selectedIntervention.title}
+                </p>
               </div>
               <button
                 onClick={() => setIsUpdatingRetest(false)}
-                className="text-muted-foreground hover:text-foreground text-sm p-1"
+                style={{
+                  width: "28px",
+                  height: "28px",
+                  borderRadius: "8px",
+                  border: "1px solid var(--card-border)",
+                  background: "var(--input-bg)",
+                  color: "var(--chumbo)",
+                  fontSize: "13px",
+                  fontWeight: 700,
+                  cursor: "pointer",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  flexShrink: 0,
+                }}
               >
                 ✕
               </button>
             </div>
 
-            <div className="space-y-3 text-xs">
+            <div style={{ display: "flex", flexDirection: "column", gap: "14px", fontSize: "12px" }}>
               <div>
-                <label className="font-semibold text-foreground block mb-1">
+                <label style={{ fontWeight: 600, color: "var(--heading-color)", display: "block", marginBottom: "6px" }}>
                   Status da Intervenção:
                 </label>
                 <select
                   value={updateStatus}
                   onChange={(e) => setUpdateStatus(e.target.value as InterventionStatus)}
-                  className="w-full rounded-lg border border-border bg-background p-2 text-xs font-medium"
+                  style={{
+                    width: "100%",
+                    borderRadius: "10px",
+                    border: "1px solid var(--card-border)",
+                    background: "var(--input-bg)",
+                    color: "var(--heading-color)",
+                    padding: "9px 12px",
+                    fontSize: "12px",
+                    fontWeight: 600,
+                  }}
                 >
                   <option value="em_andamento">Em andamento</option>
                   <option value="concluida">Concluída (Reteste realizado)</option>
@@ -1058,7 +1564,7 @@ export function IntervencoesClient({
               </div>
 
               <div>
-                <label className="font-semibold text-foreground block mb-1">
+                <label style={{ fontWeight: 600, color: "var(--heading-color)", display: "block", marginBottom: "6px" }}>
                   Nota Verificada no Reteste da Turma (%):
                 </label>
                 <input
@@ -1067,16 +1573,24 @@ export function IntervencoesClient({
                   value={updateAfterScore}
                   onChange={(e) => setUpdateAfterScore(e.target.value)}
                   placeholder="Ex: 68.2"
-                  className="w-full rounded-lg border border-border bg-background p-2 text-xs"
+                  style={{
+                    width: "100%",
+                    borderRadius: "10px",
+                    border: "1px solid var(--card-border)",
+                    background: "var(--input-bg)",
+                    color: "var(--heading-color)",
+                    padding: "9px 12px",
+                    fontSize: "12px",
+                  }}
                 />
-                <span className="text-[10px] text-muted-foreground mt-0.5 block">
+                <span style={{ fontSize: "11px", color: "var(--chumbo)", marginTop: "4px", display: "block" }}>
                   Nota anterior antes da ação: {selectedIntervention.beforeScore.toFixed(1)}%
                 </span>
               </div>
 
               {selectedIntervention.parallelClassGroupId && (
                 <div>
-                  <label className="font-semibold text-foreground block mb-1">
+                  <label style={{ fontWeight: 600, color: "var(--heading-color)", display: "block", marginBottom: "6px" }}>
                     Nota do Reteste na Turma Paralela (%):
                   </label>
                   <input
@@ -1085,17 +1599,42 @@ export function IntervencoesClient({
                     value={updateParallelAfterScore}
                     onChange={(e) => setUpdateParallelAfterScore(e.target.value)}
                     placeholder="Ex: 54.0"
-                    className="w-full rounded-lg border border-border bg-background p-2 text-xs"
+                    style={{
+                      width: "100%",
+                      borderRadius: "10px",
+                      border: "1px solid var(--card-border)",
+                      background: "var(--input-bg)",
+                      color: "var(--heading-color)",
+                      padding: "9px 12px",
+                      fontSize: "12px",
+                    }}
                   />
                 </div>
               )}
             </div>
 
-            <div className="flex justify-end gap-2 pt-3 border-t border-border">
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "flex-end",
+                gap: "8px",
+                paddingTop: "14px",
+                borderTop: "1px solid var(--card-border)",
+              }}
+            >
               <button
                 type="button"
                 onClick={() => setIsUpdatingRetest(false)}
-                className="rounded-lg border border-border px-3 py-1.5 text-xs font-medium hover:bg-muted"
+                style={{
+                  borderRadius: "10px",
+                  border: "1px solid var(--card-border)",
+                  background: "var(--input-bg)",
+                  color: "var(--heading-color)",
+                  padding: "8px 14px",
+                  fontSize: "12px",
+                  fontWeight: 500,
+                  cursor: "pointer",
+                }}
               >
                 Cancelar
               </button>
@@ -1103,7 +1642,17 @@ export function IntervencoesClient({
                 type="button"
                 disabled={isPending}
                 onClick={handleUpdateRetest}
-                className="rounded-lg bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                style={{
+                  borderRadius: "10px",
+                  border: "none",
+                  background: "var(--pulso)",
+                  padding: "8px 16px",
+                  fontSize: "12px",
+                  fontWeight: 600,
+                  color: "#FFFFFF",
+                  cursor: isPending ? "not-allowed" : "pointer",
+                  opacity: isPending ? 0.6 : 1,
+                }}
               >
                 {isPending ? "Salvando..." : "Salvar Reteste"}
               </button>
@@ -1112,16 +1661,32 @@ export function IntervencoesClient({
         </div>
       )}
       {/* Rodapé Padronizado Base / Período / Fonte */}
-      <div className="mt-6 p-4 rounded-xl border border-border bg-card text-xs text-muted-foreground flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-sm">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+      <div
+        style={{
+          marginTop: "24px",
+          padding: "14px 18px",
+          borderRadius: "12px",
+          border: "1px solid var(--card-border)",
+          background: "var(--card-bg)",
+          boxShadow: "var(--card-shadow)",
+          fontSize: "12px",
+          color: "var(--chumbo)",
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: "10px",
+        }}
+      >
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "10px" }}>
           <span><strong>Base:</strong> {interventions.length} intervenções registradas ({classGroups.length} turmas monitoradas)</span>
-          <span className="hidden sm:inline">·</span>
+          <span>·</span>
           <span><strong>Período:</strong> 2026.1</span>
-          <span className="hidden sm:inline">·</span>
+          <span>·</span>
           <span><strong>Fonte:</strong> Listas de exercícios no Praticar e Provas Pré/Pós-aula</span>
         </div>
         <div>
-          Régua de corte configurada: <strong>60%</strong>
+          Régua de corte configurada: <strong style={{ color: "var(--heading-color)" }}>60%</strong>
         </div>
       </div>
     </div>
