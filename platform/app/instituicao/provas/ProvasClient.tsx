@@ -599,15 +599,50 @@ export default function ProvasClient({
       {/* MODAL 1: ASSISTENTE DE NOVA PROVA EM 4 PASSOS (WIZARD)                 */}
       {/* ────────────────────────────────────────────────────────────────────── */}
       {isWizardOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-card border border-border rounded-xl shadow-xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 50,
+            background: "rgba(10, 14, 24, 0.65)",
+            backdropFilter: "blur(4px)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "16px",
+          }}
+        >
+          <div
+            style={{
+              background: "var(--card-bg)",
+              border: "1px solid var(--card-border)",
+              borderRadius: "16px",
+              boxShadow: "0 24px 60px rgba(0, 0, 0, 0.28)",
+              width: "100%",
+              maxWidth: "880px",
+              maxHeight: "90vh",
+              display: "flex",
+              flexDirection: "column",
+              overflow: "hidden",
+            }}
+          >
             {/* Topo do Wizard com Navegação em 4 Passos */}
-            <div className="p-4 border-b border-border bg-muted/40 flex items-center justify-between">
+            <div
+              style={{
+                padding: "18px 24px",
+                borderBottom: "1px solid var(--card-border)",
+                background: "var(--input-bg)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: "12px",
+              }}
+            >
               <div>
-                <h2 className="text-base font-bold text-foreground">
+                <h2 style={{ fontSize: "16px", fontWeight: 700, color: "var(--heading-color)", margin: 0 }}>
                   Assistente de Nova Prova — Passo {wizardStep} de 4
                 </h2>
-                <p className="text-xs text-muted-foreground mt-0.5">
+                <p style={{ fontSize: "12px", color: "var(--chumbo)", marginTop: "4px", marginBottom: 0 }}>
                   {wizardStep === 1 && "Definição: parâmetros gerais, turmas e coautores"}
                   {wizardStep === 2 && "Matriz: distribuição por área, dificuldade e cota de imagem"}
                   {wizardStep === 3 && "Seleção assistida: composição inteligente e checagem de reuso"}
@@ -616,43 +651,73 @@ export default function ProvasClient({
               </div>
               <button
                 onClick={() => setIsWizardOpen(false)}
-                className="text-muted-foreground hover:text-foreground text-sm font-bold p-1"
+                style={{
+                  width: "30px",
+                  height: "30px",
+                  borderRadius: "8px",
+                  border: "1px solid var(--card-border)",
+                  background: "var(--card-bg)",
+                  color: "var(--chumbo)",
+                  fontSize: "13px",
+                  fontWeight: 700,
+                  cursor: "pointer",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  flexShrink: 0,
+                }}
               >
                 ✕
               </button>
             </div>
 
             {/* Stepper Visual */}
-            <div className="grid grid-cols-4 border-b border-border text-center text-xs font-medium">
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
+                borderBottom: "1px solid var(--card-border)",
+                textAlign: "center",
+                fontSize: "12px",
+              }}
+            >
               {[
                 { step: 1, label: "1. Definição" },
                 { step: 2, label: "2. Matriz" },
                 { step: 3, label: "3. Seleção" },
                 { step: 4, label: "4. Revisão" },
-              ].map((s) => (
-                <div
-                  key={s.step}
-                  className={`py-2 border-b-2 transition-colors ${
-                    wizardStep === s.step
-                      ? "border-primary text-primary font-bold bg-primary/5"
-                      : wizardStep > s.step
-                      ? "border-emerald-500 text-emerald-600 font-semibold"
-                      : "border-transparent text-muted-foreground"
-                  }`}
-                >
-                  {s.label}
-                </div>
-              ))}
+              ].map((s) => {
+                const isActive = wizardStep === s.step;
+                const isDone = wizardStep > s.step;
+                return (
+                  <div
+                    key={s.step}
+                    style={{
+                      padding: "10px 8px",
+                      borderBottom: isActive
+                        ? "2px solid var(--pulso)"
+                        : isDone
+                        ? "2px solid #10B981"
+                        : "2px solid transparent",
+                      background: isActive ? "var(--pulso-dim)" : "transparent",
+                      color: isActive ? "var(--pulso)" : isDone ? "#059669" : "var(--chumbo)",
+                      fontWeight: isActive ? 700 : isDone ? 600 : 500,
+                    }}
+                  >
+                    {s.label}
+                  </div>
+                );
+              })}
             </div>
 
             {/* Conteúdo do Passo */}
-            <div className="p-5 flex-1 overflow-y-auto space-y-4">
+            <div style={{ padding: "22px 24px", flex: 1, overflowY: "auto", display: "flex", flexDirection: "column", gap: "18px" }}>
               {/* PASSO 1: DEFINIÇÃO */}
               {wizardStep === 1 && (
-                <div className="space-y-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
+                  <div className="grid grid-cols-1 md:grid-cols-2" style={{ gap: "16px" }}>
                     <div>
-                      <label className="text-xs font-semibold text-foreground block mb-1">
+                      <label style={{ fontSize: "12px", fontWeight: 600, color: "var(--heading-color)", display: "block", marginBottom: "6px" }}>
                         Título da Avaliação *
                       </label>
                       <input
@@ -660,18 +725,34 @@ export default function ProvasClient({
                         value={title}
                         onChange={(e) => setTitle(e.target.value)}
                         placeholder="Ex: Simulado Integrado ENAMED — 8º Período"
-                        className="w-full px-3 py-2 text-xs rounded-lg border border-input bg-background text-foreground focus:outline-none"
+                        style={{
+                          width: "100%",
+                          padding: "9px 12px",
+                          fontSize: "12px",
+                          borderRadius: "10px",
+                          border: "1px solid var(--card-border)",
+                          background: "var(--input-bg)",
+                          color: "var(--heading-color)",
+                        }}
                       />
                     </div>
 
                     <div>
-                      <label className="text-xs font-semibold text-foreground block mb-1">
+                      <label style={{ fontSize: "12px", fontWeight: 600, color: "var(--heading-color)", display: "block", marginBottom: "6px" }}>
                         Tipo de Avaliação *
                       </label>
                       <select
                         value={examType}
                         onChange={(e) => setExamType(e.target.value)}
-                        className="w-full px-3 py-2 text-xs rounded-lg border border-input bg-background text-foreground focus:outline-none"
+                        style={{
+                          width: "100%",
+                          padding: "9px 12px",
+                          fontSize: "12px",
+                          borderRadius: "10px",
+                          border: "1px solid var(--card-border)",
+                          background: "var(--input-bg)",
+                          color: "var(--heading-color)",
+                        }}
                       >
                         <option value="prova_regular">Prova regular</option>
                         <option value="simulado_enamed_4">Simulado ENAMED 4º Período</option>
@@ -683,15 +764,23 @@ export default function ProvasClient({
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-3" style={{ gap: "16px" }}>
                     <div>
-                      <label className="text-xs font-semibold text-foreground block mb-1">
+                      <label style={{ fontSize: "12px", fontWeight: 600, color: "var(--heading-color)", display: "block", marginBottom: "6px" }}>
                         Modalidade *
                       </label>
                       <select
                         value={modality}
                         onChange={(e) => setModality(e.target.value)}
-                        className="w-full px-3 py-2 text-xs rounded-lg border border-input bg-background text-foreground focus:outline-none"
+                        style={{
+                          width: "100%",
+                          padding: "9px 12px",
+                          fontSize: "12px",
+                          borderRadius: "10px",
+                          border: "1px solid var(--card-border)",
+                          background: "var(--input-bg)",
+                          color: "var(--heading-color)",
+                        }}
                       >
                         <option value="online">100% Online (com tempo por item)</option>
                         <option value="papel">Papel (folha de respostas com QR code)</option>
@@ -700,40 +789,74 @@ export default function ProvasClient({
                     </div>
 
                     <div>
-                      <label className="text-xs font-semibold text-foreground block mb-1">
+                      <label style={{ fontSize: "12px", fontWeight: 600, color: "var(--heading-color)", display: "block", marginBottom: "6px" }}>
                         Duração (minutos)
                       </label>
                       <input
                         type="number"
                         value={durationMinutes}
                         onChange={(e) => setDurationMinutes(Number(e.target.value))}
-                        className="w-full px-3 py-2 text-xs rounded-lg border border-input bg-background text-foreground focus:outline-none"
+                        style={{
+                          width: "100%",
+                          padding: "9px 12px",
+                          fontSize: "12px",
+                          borderRadius: "10px",
+                          border: "1px solid var(--card-border)",
+                          background: "var(--input-bg)",
+                          color: "var(--heading-color)",
+                        }}
                       />
                     </div>
 
                     <div>
-                      <label className="text-xs font-semibold text-foreground block mb-1">
+                      <label style={{ fontSize: "12px", fontWeight: 600, color: "var(--heading-color)", display: "block", marginBottom: "6px" }}>
                         Janela de Aplicação (Início)
                       </label>
                       <input
                         type="datetime-local"
                         value={startsAt}
                         onChange={(e) => setStartsAt(e.target.value)}
-                        className="w-full px-3 py-2 text-xs rounded-lg border border-input bg-background text-foreground focus:outline-none"
+                        style={{
+                          width: "100%",
+                          padding: "9px 12px",
+                          fontSize: "12px",
+                          borderRadius: "10px",
+                          border: "1px solid var(--card-border)",
+                          background: "var(--input-bg)",
+                          color: "var(--heading-color)",
+                        }}
                       />
                     </div>
                   </div>
 
                   {/* Turmas Convocadas */}
                   <div>
-                    <label className="text-xs font-semibold text-foreground block mb-1.5">
+                    <label style={{ fontSize: "12px", fontWeight: 600, color: "var(--heading-color)", display: "block", marginBottom: "8px" }}>
                       Turmas Convocadas
                     </label>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 border border-border p-3 rounded-lg max-h-36 overflow-y-auto">
+                    <div
+                      className="grid grid-cols-2 sm:grid-cols-3"
+                      style={{
+                        gap: "10px",
+                        border: "1px solid var(--card-border)",
+                        background: "var(--input-bg)",
+                        padding: "12px 14px",
+                        borderRadius: "10px",
+                        maxHeight: "150px",
+                        overflowY: "auto",
+                      }}
+                    >
                       {classGroups.map((cg) => (
                         <label
                           key={cg.id}
-                          className="flex items-center gap-2 text-xs text-foreground cursor-pointer"
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "8px",
+                            fontSize: "12px",
+                            color: "var(--heading-color)",
+                            cursor: "pointer",
+                          }}
                         >
                           <input
                             type="checkbox"
@@ -745,7 +868,6 @@ export default function ProvasClient({
                                 setSelectedClassGroups(selectedClassGroups.filter((id) => id !== cg.id));
                               }
                             }}
-                            className="rounded border-input text-primary focus:ring-primary"
                           />
                           <span>
                             {cg.label} ({cg.period}º P)
@@ -757,16 +879,34 @@ export default function ProvasClient({
 
                   {/* Edição Compartilhada (Coautores - Voto SPR 11) */}
                   <div>
-                    <label className="text-xs font-semibold text-foreground block mb-1.5">
+                    <label style={{ fontSize: "12px", fontWeight: 600, color: "var(--heading-color)", display: "block", marginBottom: "8px" }}>
                       Coautores (Edição Compartilhada entre Professores)
                     </label>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 border border-border p-3 rounded-lg max-h-32 overflow-y-auto">
+                    <div
+                      className="grid grid-cols-2 sm:grid-cols-3"
+                      style={{
+                        gap: "10px",
+                        border: "1px solid var(--card-border)",
+                        background: "var(--input-bg)",
+                        padding: "12px 14px",
+                        borderRadius: "10px",
+                        maxHeight: "135px",
+                        overflowY: "auto",
+                      }}
+                    >
                       {teachers
                         .filter((t) => t.userId !== context.userId)
                         .map((t) => (
                           <label
                             key={t.userId}
-                            className="flex items-center gap-2 text-xs text-foreground cursor-pointer"
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              gap: "8px",
+                              fontSize: "12px",
+                              color: "var(--heading-color)",
+                              cursor: "pointer",
+                            }}
                           >
                             <input
                               type="checkbox"
@@ -778,7 +918,6 @@ export default function ProvasClient({
                                   setCoauthors(coauthors.filter((id) => id !== t.userId));
                                 }
                               }}
-                              className="rounded border-input text-primary focus:ring-primary"
                             />
                             <span>{t.name}</span>
                           </label>
@@ -790,27 +929,48 @@ export default function ProvasClient({
 
               {/* PASSO 2: MATRIZ */}
               {wizardStep === 2 && (
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between p-3 rounded-lg bg-muted/40 border border-border">
+                <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      flexWrap: "wrap",
+                      gap: "12px",
+                      padding: "14px 16px",
+                      borderRadius: "12px",
+                      background: "var(--input-bg)",
+                      border: "1px solid var(--card-border)",
+                    }}
+                  >
                     <div>
-                      <span className="text-xs font-semibold text-foreground block">
+                      <span style={{ fontSize: "12px", fontWeight: 700, color: "var(--heading-color)", display: "block" }}>
                         Matriz de Referência do INEP (ENAMED)
                       </span>
-                      <span className="text-[11px] text-muted-foreground">
+                      <span style={{ fontSize: "11px", color: "var(--chumbo)", display: "block", marginTop: "2px" }}>
                         Carregue a distribuição oficial de 100 itens divididos nas 7 áreas canônicas.
                       </span>
                     </div>
                     <button
                       onClick={handleLoadInepMatrix}
-                      className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+                      style={{
+                        padding: "8px 14px",
+                        fontSize: "12px",
+                        fontWeight: 600,
+                        borderRadius: "10px",
+                        border: "none",
+                        background: "var(--pulso)",
+                        color: "#FFFFFF",
+                        cursor: "pointer",
+                      }}
                     >
                       Carregar Matriz Padrão INEP
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-3" style={{ gap: "16px" }}>
                     <div>
-                      <label className="text-xs font-semibold text-foreground block mb-1">
+                      <label style={{ fontSize: "12px", fontWeight: 600, color: "var(--heading-color)", display: "block", marginBottom: "6px" }}>
                         Total de Questões
                       </label>
                       <input
@@ -819,11 +979,19 @@ export default function ProvasClient({
                         onChange={(e) =>
                           setMatrix({ ...matrix, totalQuestions: Number(e.target.value) })
                         }
-                        className="w-full px-3 py-1.5 text-xs rounded-lg border border-input bg-background text-foreground focus:outline-none"
+                        style={{
+                          width: "100%",
+                          padding: "8px 12px",
+                          fontSize: "12px",
+                          borderRadius: "10px",
+                          border: "1px solid var(--card-border)",
+                          background: "var(--input-bg)",
+                          color: "var(--heading-color)",
+                        }}
                       />
                     </div>
                     <div>
-                      <label className="text-xs font-semibold text-foreground block mb-1">
+                      <label style={{ fontSize: "12px", fontWeight: 600, color: "var(--heading-color)", display: "block", marginBottom: "6px" }}>
                         Cota Mínima com Imagem
                       </label>
                       <input
@@ -832,14 +1000,22 @@ export default function ProvasClient({
                         onChange={(e) =>
                           setMatrix({ ...matrix, minImageQuota: Number(e.target.value) })
                         }
-                        className="w-full px-3 py-1.5 text-xs rounded-lg border border-input bg-background text-foreground focus:outline-none"
+                        style={{
+                          width: "100%",
+                          padding: "8px 12px",
+                          fontSize: "12px",
+                          borderRadius: "10px",
+                          border: "1px solid var(--card-border)",
+                          background: "var(--input-bg)",
+                          color: "var(--heading-color)",
+                        }}
                       />
                     </div>
                     <div>
-                      <label className="text-xs font-semibold text-foreground block mb-1">
+                      <label style={{ fontSize: "12px", fontWeight: 600, color: "var(--heading-color)", display: "block", marginBottom: "6px" }}>
                         Curva de Dificuldade (% Fácil / Média / Difícil)
                       </label>
-                      <div className="flex gap-2">
+                      <div style={{ display: "flex", gap: "8px" }}>
                         <input
                           type="number"
                           placeholder="Fácil"
@@ -853,7 +1029,16 @@ export default function ProvasClient({
                               },
                             })
                           }
-                          className="w-1/3 px-2 py-1.5 text-xs rounded-lg border border-input bg-background text-center focus:outline-none"
+                          style={{
+                            width: "33.33%",
+                            padding: "8px 6px",
+                            fontSize: "12px",
+                            borderRadius: "10px",
+                            border: "1px solid var(--card-border)",
+                            background: "var(--input-bg)",
+                            color: "var(--heading-color)",
+                            textAlign: "center",
+                          }}
                         />
                         <input
                           type="number"
@@ -868,7 +1053,16 @@ export default function ProvasClient({
                               },
                             })
                           }
-                          className="w-1/3 px-2 py-1.5 text-xs rounded-lg border border-input bg-background text-center focus:outline-none"
+                          style={{
+                            width: "33.33%",
+                            padding: "8px 6px",
+                            fontSize: "12px",
+                            borderRadius: "10px",
+                            border: "1px solid var(--card-border)",
+                            background: "var(--input-bg)",
+                            color: "var(--heading-color)",
+                            textAlign: "center",
+                          }}
                         />
                         <input
                           type="number"
@@ -883,7 +1077,16 @@ export default function ProvasClient({
                               },
                             })
                           }
-                          className="w-1/3 px-2 py-1.5 text-xs rounded-lg border border-input bg-background text-center focus:outline-none"
+                          style={{
+                            width: "33.33%",
+                            padding: "8px 6px",
+                            fontSize: "12px",
+                            borderRadius: "10px",
+                            border: "1px solid var(--card-border)",
+                            background: "var(--input-bg)",
+                            color: "var(--heading-color)",
+                            textAlign: "center",
+                          }}
                         />
                       </div>
                     </div>
@@ -891,18 +1094,26 @@ export default function ProvasClient({
 
                   {/* Distribuição por Área Canônica */}
                   <div>
-                    <label className="text-xs font-semibold text-foreground block mb-1.5">
+                    <label style={{ fontSize: "12px", fontWeight: 600, color: "var(--heading-color)", display: "block", marginBottom: "8px" }}>
                       Quantidade de Questões por Área
                     </label>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3" style={{ gap: "10px" }}>
                       {canonicalAreas.map((area) => {
                         const count = matrix.areas[area.name] || 0;
                         return (
                           <div
                             key={area.id}
-                            className="flex items-center justify-between p-2 rounded-lg border border-border bg-card"
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "space-between",
+                              padding: "10px 12px",
+                              borderRadius: "10px",
+                              border: "1px solid var(--card-border)",
+                              background: "var(--input-bg)",
+                            }}
                           >
-                            <span className="text-xs text-foreground font-medium truncate pr-2">
+                            <span style={{ fontSize: "12px", color: "var(--heading-color)", fontWeight: 500, paddingRight: "8px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                               {area.name}
                             </span>
                             <input
@@ -916,7 +1127,16 @@ export default function ProvasClient({
                                   areas: { ...matrix.areas, [area.name]: val },
                                 });
                               }}
-                              className="w-16 px-2 py-1 text-xs rounded border border-input bg-background text-center focus:outline-none"
+                              style={{
+                                width: "64px",
+                                padding: "5px 8px",
+                                fontSize: "12px",
+                                borderRadius: "8px",
+                                border: "1px solid var(--card-border)",
+                                background: "var(--card-bg)",
+                                color: "var(--heading-color)",
+                                textAlign: "center",
+                              }}
                             />
                           </div>
                         );
@@ -928,35 +1148,57 @@ export default function ProvasClient({
 
               {/* PASSO 3: SELEÇÃO ASSISTIDA */}
               {wizardStep === 3 && (
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between p-3.5 rounded-lg bg-primary/5 border border-primary/20">
+                <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      flexWrap: "wrap",
+                      gap: "12px",
+                      padding: "14px 16px",
+                      borderRadius: "12px",
+                      background: "var(--pulso-dim)",
+                      border: "1px solid rgba(0, 194, 168, 0.28)",
+                    }}
+                  >
                     <div>
-                      <span className="text-xs font-bold text-foreground block">
+                      <span style={{ fontSize: "12px", fontWeight: 700, color: "var(--heading-color)", display: "block" }}>
                         Montagem Assistida Inteligente
                       </span>
-                      <span className="text-[11px] text-muted-foreground">
+                      <span style={{ fontSize: "11px", color: "var(--chumbo)", display: "block", marginTop: "2px" }}>
                         A plataforma busca no acervo e propõe itens que cumprem exatamente sua matriz de áreas, dificuldades e cota de imagens.
                       </span>
                     </div>
                     <button
                       onClick={handleRunAutoSelection}
                       disabled={isAutoSelecting}
-                      className="px-4 py-2 text-xs font-bold rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-sm disabled:opacity-50"
+                      style={{
+                        padding: "9px 16px",
+                        fontSize: "12px",
+                        fontWeight: 700,
+                        borderRadius: "10px",
+                        border: "none",
+                        background: "var(--pulso)",
+                        color: "#FFFFFF",
+                        cursor: isAutoSelecting ? "not-allowed" : "pointer",
+                        opacity: isAutoSelecting ? 0.6 : 1,
+                      }}
                     >
                       {isAutoSelecting ? "Selecionando..." : "Executar Seleção Assistida"}
                     </button>
                   </div>
 
                   {/* Resumo da Matriz e Itens Selecionados */}
-                  <div className="flex items-center justify-between text-xs text-muted-foreground px-1">
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: "12px", color: "var(--chumbo)", padding: "0 4px" }}>
                     <span>
                       Total Selecionado:{" "}
-                      <strong className="text-foreground">{selectedItems.length}</strong> de{" "}
-                      <strong className="text-foreground">{matrix.totalQuestions}</strong> questões
+                      <strong style={{ color: "var(--heading-color)" }}>{selectedItems.length}</strong> de{" "}
+                      <strong style={{ color: "var(--heading-color)" }}>{matrix.totalQuestions}</strong> questões
                     </span>
                     <span>
                       Itens com imagem:{" "}
-                      <strong className="text-foreground">
+                      <strong style={{ color: "var(--heading-color)" }}>
                         {selectedItems.filter((i) => i.has_image).length}
                       </strong>{" "}
                       (mínimo: {matrix.minImageQuota})
@@ -964,36 +1206,53 @@ export default function ProvasClient({
                   </div>
 
                   {/* Lista de Itens com Badges e Avisos de Reuso */}
-                  <div className="border border-border rounded-lg divide-y divide-border/60 max-h-96 overflow-y-auto">
+                  <div
+                    style={{
+                      border: "1px solid var(--card-border)",
+                      borderRadius: "12px",
+                      maxHeight: "340px",
+                      overflowY: "auto",
+                      background: "var(--card-bg)",
+                    }}
+                  >
                     {selectedItems.length === 0 ? (
-                      <div className="p-8 text-center text-xs text-muted-foreground">
+                      <div style={{ padding: "32px 16px", textAlign: "center", fontSize: "12px", color: "var(--chumbo)" }}>
                         Nenhuma questão selecionada ainda. Clique no botão acima para montar o caderno assistido.
                       </div>
                     ) : (
                       selectedItems.map((item, idx) => (
-                        <div key={item.id} className="p-3 hover:bg-muted/30 transition-colors space-y-2">
-                          <div className="flex items-start justify-between gap-3">
-                            <div className="space-y-1">
-                              <div className="flex items-center gap-2 flex-wrap">
-                                <span className="font-bold text-xs text-foreground">
+                        <div
+                          key={item.id}
+                          style={{
+                            padding: "12px 14px",
+                            borderBottom: idx < selectedItems.length - 1 ? "1px solid var(--card-border)" : "none",
+                            display: "flex",
+                            flexDirection: "column",
+                            gap: "8px",
+                          }}
+                        >
+                          <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "12px" }}>
+                            <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+                              <div style={{ display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" }}>
+                                <span style={{ fontWeight: 700, fontSize: "12px", color: "var(--heading-color)" }}>
                                   #{idx + 1}
                                 </span>
-                                <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-muted text-foreground">
+                                <span style={{ padding: "2px 7px", borderRadius: "6px", fontSize: "10px", fontWeight: 600, background: "var(--input-bg)", border: "1px solid var(--card-border)", color: "var(--heading-color)" }}>
                                   {item.area_name}
                                 </span>
-                                <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 uppercase">
+                                <span style={{ padding: "2px 7px", borderRadius: "6px", fontSize: "10px", fontWeight: 600, background: "var(--input-bg)", color: "var(--chumbo)", textTransform: "uppercase" }}>
                                   {item.difficulty}
                                 </span>
                                 {item.has_image && (
-                                  <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300">
+                                  <span style={{ padding: "2px 7px", borderRadius: "6px", fontSize: "10px", fontWeight: 600, background: "rgba(59, 130, 246, 0.12)", color: "#2563EB" }}>
                                     Com Imagem
                                   </span>
                                 )}
-                                <span className="text-[10px] text-muted-foreground">
+                                <span style={{ fontSize: "10px", color: "var(--chumbo)" }}>
                                   Origem: {item.origin_label}
                                 </span>
                               </div>
-                              <p className="text-xs text-foreground line-clamp-2">
+                              <p className="line-clamp-2" style={{ fontSize: "12px", color: "var(--heading-color)", margin: 0, lineHeight: 1.45 }}>
                                 {item.statement}
                               </p>
                             </div>
@@ -1001,7 +1260,17 @@ export default function ProvasClient({
                               onClick={() =>
                                 setSelectedItems(selectedItems.filter((_, i) => i !== idx))
                               }
-                              className="text-muted-foreground hover:text-rose-600 text-xs p-1"
+                              style={{
+                                width: "26px",
+                                height: "26px",
+                                borderRadius: "6px",
+                                border: "1px solid var(--card-border)",
+                                background: "var(--input-bg)",
+                                color: "var(--chumbo)",
+                                fontSize: "12px",
+                                cursor: "pointer",
+                                flexShrink: 0,
+                              }}
                               title="Remover questão do caderno"
                             >
                               ✕
@@ -1010,7 +1279,20 @@ export default function ProvasClient({
 
                           {/* Aviso se já foi aplicada à mesma turma (PR-03) */}
                           {item.already_applied_warning && (
-                            <div className="p-2 rounded bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 text-[11px] text-amber-800 dark:text-amber-300 flex items-center gap-1.5 font-medium">
+                            <div
+                              style={{
+                                padding: "8px 10px",
+                                borderRadius: "8px",
+                                background: "rgba(245, 158, 11, 0.1)",
+                                border: "1px solid rgba(245, 158, 11, 0.35)",
+                                fontSize: "11px",
+                                color: "#B45309",
+                                display: "flex",
+                                alignItems: "center",
+                                gap: "6px",
+                                fontWeight: 500,
+                              }}
+                            >
                               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                 <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
                                 <line x1="12" y1="9" x2="12" y2="13" />
@@ -1028,35 +1310,45 @@ export default function ProvasClient({
 
               {/* PASSO 4: REVISÃO ÚNICA E PUBLICAÇÃO */}
               {wizardStep === 4 && (
-                <div className="space-y-4">
+                <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
                   {/* Checagens Automáticas Pré-Publicação */}
-                  <div className="p-4 rounded-lg border border-border bg-card space-y-3">
-                    <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">
+                  <div
+                    style={{
+                      padding: "16px",
+                      borderRadius: "12px",
+                      border: "1px solid var(--card-border)",
+                      background: "var(--input-bg)",
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: "12px",
+                    }}
+                  >
+                    <h3 style={{ fontSize: "11px", fontWeight: 700, color: "var(--heading-color)", textTransform: "uppercase", letterSpacing: "0.06em", margin: 0 }}>
                       Checagens Automáticas do Caderno
                     </h3>
-                    <div className="grid grid-cols-2 gap-3 text-xs">
-                      <div className="flex items-center gap-2">
-                        <span className={preChecks.matrixFulfilled ? "text-emerald-600" : "text-amber-600"}>
+                    <div className="grid grid-cols-1 sm:grid-cols-2" style={{ gap: "10px", fontSize: "12px", color: "var(--heading-color)" }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                        <span style={{ color: preChecks.matrixFulfilled ? "#059669" : "#D97706", fontWeight: 700 }}>
                           {preChecks.matrixFulfilled ? "✓" : "⚠"}
                         </span>
                         <span>
                           Matriz Cumprida: {preChecks.totalSelected} / {preChecks.totalPlanned}
                         </span>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <span className={preChecks.allKeysPresent ? "text-emerald-600" : "text-rose-600"}>
+                      <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                        <span style={{ color: preChecks.allKeysPresent ? "#059669" : "#E11D48", fontWeight: 700 }}>
                           {preChecks.allKeysPresent ? "✓" : "✗"}
                         </span>
                         <span>Gabaritos 100% Preenchidos</span>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <span className={preChecks.noDuplicates ? "text-emerald-600" : "text-rose-600"}>
+                      <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                        <span style={{ color: preChecks.noDuplicates ? "#059669" : "#E11D48", fontWeight: 700 }}>
                           {preChecks.noDuplicates ? "✓" : "✗"}
                         </span>
                         <span>Sem Questões Duplicadas</span>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <span className={preChecks.imageQuotaMet ? "text-emerald-600" : "text-amber-600"}>
+                      <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                        <span style={{ color: preChecks.imageQuotaMet ? "#059669" : "#D97706", fontWeight: 700 }}>
                           {preChecks.imageQuotaMet ? "✓" : "⚠"}
                         </span>
                         <span>Cota de Imagens Atendida</span>
@@ -1064,9 +1356,21 @@ export default function ProvasClient({
                     </div>
 
                     {preChecks.discrepancies.length > 0 && (
-                      <div className="p-3 rounded bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 text-xs text-amber-800 dark:text-amber-300 space-y-1">
-                        <div className="font-bold">Pontos de Atenção:</div>
-                        <ul className="list-disc pl-4 space-y-0.5">
+                      <div
+                        style={{
+                          padding: "12px",
+                          borderRadius: "10px",
+                          background: "rgba(245, 158, 11, 0.1)",
+                          border: "1px solid rgba(245, 158, 11, 0.35)",
+                          fontSize: "12px",
+                          color: "#B45309",
+                          display: "flex",
+                          flexDirection: "column",
+                          gap: "4px",
+                        }}
+                      >
+                        <div style={{ fontWeight: 700 }}>Pontos de Atenção:</div>
+                        <ul style={{ listStyleType: "disc", paddingLeft: "18px", margin: 0 }}>
                           {preChecks.discrepancies.map((d, i) => (
                             <li key={i}>{d}</li>
                           ))}
@@ -1076,19 +1380,37 @@ export default function ProvasClient({
                   </div>
 
                   {/* Revisor Designado (Revisão Única - PR-04 / PR-06) */}
-                  <div className="p-4 rounded-lg border border-border bg-card space-y-3">
-                    <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">
+                  <div
+                    style={{
+                      padding: "16px",
+                      borderRadius: "12px",
+                      border: "1px solid var(--card-border)",
+                      background: "var(--input-bg)",
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: "12px",
+                    }}
+                  >
+                    <h3 style={{ fontSize: "11px", fontWeight: 700, color: "var(--heading-color)", textTransform: "uppercase", letterSpacing: "0.06em", margin: 0 }}>
                       Revisão Única por Docente
                     </h3>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2" style={{ gap: "14px", alignItems: "end" }}>
                       <div>
-                        <label className="text-xs font-semibold text-foreground block mb-1">
+                        <label style={{ fontSize: "12px", fontWeight: 600, color: "var(--heading-color)", display: "block", marginBottom: "6px" }}>
                           Professor Revisor Designado
                         </label>
                         <select
                           value={reviewerId}
                           onChange={(e) => setReviewerId(e.target.value)}
-                          className="w-full px-3 py-2 text-xs rounded-lg border border-input bg-background text-foreground focus:outline-none"
+                          style={{
+                            width: "100%",
+                            padding: "9px 12px",
+                            fontSize: "12px",
+                            borderRadius: "10px",
+                            border: "1px solid var(--card-border)",
+                            background: "var(--card-bg)",
+                            color: "var(--heading-color)",
+                          }}
                         >
                           <option value="">Selecione um professor revisor...</option>
                           {teachers.map((t) => (
@@ -1099,15 +1421,14 @@ export default function ProvasClient({
                         </select>
                       </div>
 
-                      <div className="flex items-center gap-2 pt-6">
+                      <div style={{ display: "flex", alignItems: "center", gap: "8px", paddingBottom: "8px" }}>
                         <input
                           type="checkbox"
                           id="areaOnlyToggle"
                           checked={reviewerFilterAreaOnly}
                           onChange={(e) => setReviewerFilterAreaOnly(e.target.checked)}
-                          className="rounded border-input text-primary focus:ring-primary"
                         />
-                        <label htmlFor="areaOnlyToggle" className="text-xs text-foreground cursor-pointer">
+                        <label htmlFor="areaOnlyToggle" style={{ fontSize: "12px", color: "var(--heading-color)", cursor: "pointer" }}>
                           Permitir que o revisor veja apenas itens da sua área (PR-04)
                         </label>
                       </div>
@@ -1118,18 +1439,37 @@ export default function ProvasClient({
             </div>
 
             {/* Rodapé do Wizard com Navegação */}
-            <div className="p-4 border-t border-border bg-muted/20 flex items-center justify-between">
+            <div
+              style={{
+                padding: "16px 24px",
+                borderTop: "1px solid var(--card-border)",
+                background: "var(--input-bg)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: "12px",
+              }}
+            >
               <div>
                 {wizardStep > 1 && (
                   <button
                     onClick={() => setWizardStep((wizardStep - 1) as 1 | 2 | 3 | 4)}
-                    className="px-3.5 py-1.5 text-xs font-medium rounded-lg border border-border hover:bg-muted text-foreground transition-colors"
+                    style={{
+                      padding: "8px 14px",
+                      fontSize: "12px",
+                      fontWeight: 500,
+                      borderRadius: "10px",
+                      border: "1px solid var(--card-border)",
+                      background: "var(--card-bg)",
+                      color: "var(--heading-color)",
+                      cursor: "pointer",
+                    }}
                   >
                     ← Voltar
                   </button>
                 )}
               </div>
-              <div className="flex items-center gap-2">
+              <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
                 {wizardStep < 4 ? (
                   <button
                     onClick={() => {
@@ -1139,7 +1479,16 @@ export default function ProvasClient({
                       }
                       setWizardStep((wizardStep + 1) as 1 | 2 | 3 | 4);
                     }}
-                    className="px-4 py-1.5 text-xs font-semibold rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+                    style={{
+                      padding: "9px 18px",
+                      fontSize: "12px",
+                      fontWeight: 600,
+                      borderRadius: "10px",
+                      border: "none",
+                      background: "var(--pulso)",
+                      color: "#FFFFFF",
+                      cursor: "pointer",
+                    }}
                   >
                     Avançar →
                   </button>
@@ -1148,7 +1497,17 @@ export default function ProvasClient({
                     <button
                       onClick={() => handleSaveExam("save_draft")}
                       disabled={isPending}
-                      className="px-3.5 py-1.5 text-xs font-medium rounded-lg border border-border hover:bg-muted text-foreground transition-colors disabled:opacity-50"
+                      style={{
+                        padding: "8px 14px",
+                        fontSize: "12px",
+                        fontWeight: 500,
+                        borderRadius: "10px",
+                        border: "1px solid var(--card-border)",
+                        background: "var(--card-bg)",
+                        color: "var(--heading-color)",
+                        cursor: isPending ? "not-allowed" : "pointer",
+                        opacity: isPending ? 0.6 : 1,
+                      }}
                     >
                       Salvar Rascunho
                     </button>
@@ -1156,7 +1515,17 @@ export default function ProvasClient({
                       <button
                         onClick={() => handleSaveExam("send_to_review")}
                         disabled={isPending}
-                        className="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-amber-600 text-white hover:bg-amber-700 transition-colors disabled:opacity-50"
+                        style={{
+                          padding: "8px 14px",
+                          fontSize: "12px",
+                          fontWeight: 600,
+                          borderRadius: "10px",
+                          border: "none",
+                          background: "#D97706",
+                          color: "#FFFFFF",
+                          cursor: isPending ? "not-allowed" : "pointer",
+                          opacity: isPending ? 0.6 : 1,
+                        }}
                       >
                         Enviar para Revisão
                       </button>
@@ -1164,7 +1533,17 @@ export default function ProvasClient({
                     <button
                       onClick={() => handleSaveExam("publish_now")}
                       disabled={isPending || selectedItems.length === 0}
-                      className="px-4 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition-colors shadow-sm disabled:opacity-50"
+                      style={{
+                        padding: "9px 18px",
+                        fontSize: "12px",
+                        fontWeight: 700,
+                        borderRadius: "10px",
+                        border: "none",
+                        background: "#059669",
+                        color: "#FFFFFF",
+                        cursor: isPending || selectedItems.length === 0 ? "not-allowed" : "pointer",
+                        opacity: isPending || selectedItems.length === 0 ? 0.6 : 1,
+                      }}
                     >
                       Aprovar e Publicar Agora
                     </button>
@@ -1180,53 +1559,132 @@ export default function ProvasClient({
       {/* MODAL 2: CALENDÁRIO DE SIMULADOS PRONTOS DA MEDPLENI                   */}
       {/* ────────────────────────────────────────────────────────────────────── */}
       {isTemplatesModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-card border border-border rounded-xl shadow-xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
-            <div className="p-4 border-b border-border bg-muted/40 flex items-center justify-between">
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 50,
+            background: "rgba(10, 14, 24, 0.65)",
+            backdropFilter: "blur(4px)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "16px",
+          }}
+        >
+          <div
+            style={{
+              background: "var(--card-bg)",
+              border: "1px solid var(--card-border)",
+              borderRadius: "16px",
+              boxShadow: "0 24px 60px rgba(0, 0, 0, 0.28)",
+              width: "100%",
+              maxWidth: "680px",
+              maxHeight: "85vh",
+              display: "flex",
+              flexDirection: "column",
+              overflow: "hidden",
+            }}
+          >
+            <div
+              style={{
+                padding: "18px 24px",
+                borderBottom: "1px solid var(--card-border)",
+                background: "var(--input-bg)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: "12px",
+              }}
+            >
               <div>
-                <h2 className="text-base font-bold text-foreground">
+                <h2 style={{ fontSize: "16px", fontWeight: 700, color: "var(--heading-color)", margin: 0 }}>
                   Simulados Prontos da MedPleni (Calendário Nacional)
                 </h2>
-                <p className="text-xs text-muted-foreground mt-0.5">
+                <p style={{ fontSize: "12px", color: "var(--chumbo)", marginTop: "4px", marginBottom: 0 }}>
                   Simulados oficiais montados pela equipe pedagógica para adoção imediata com 1 clique
                 </p>
               </div>
               <button
                 onClick={() => setIsTemplatesModalOpen(false)}
-                className="text-muted-foreground hover:text-foreground text-sm font-bold p-1"
+                style={{
+                  width: "30px",
+                  height: "30px",
+                  borderRadius: "8px",
+                  border: "1px solid var(--card-border)",
+                  background: "var(--card-bg)",
+                  color: "var(--chumbo)",
+                  fontSize: "13px",
+                  fontWeight: 700,
+                  cursor: "pointer",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  flexShrink: 0,
+                }}
               >
                 ✕
               </button>
             </div>
 
-            <div className="p-5 flex-1 overflow-y-auto space-y-3">
+            <div style={{ padding: "20px 24px", flex: 1, overflowY: "auto", display: "flex", flexDirection: "column", gap: "12px" }}>
               {templates.length === 0 ? (
-                <div className="p-8 text-center text-xs text-muted-foreground">
+                <div style={{ padding: "32px 16px", textAlign: "center", fontSize: "12px", color: "var(--chumbo)" }}>
                   Nenhum modelo publicado pela MedPleni no momento.
                 </div>
               ) : (
                 templates.map((tpl) => (
                   <div
                     key={tpl.id}
-                    className="p-4 rounded-lg border border-border bg-card hover:border-primary/40 transition-colors flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+                    style={{
+                      padding: "16px",
+                      borderRadius: "12px",
+                      border: "1px solid var(--card-border)",
+                      background: "var(--input-bg)",
+                      display: "flex",
+                      flexWrap: "wrap",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: "12px",
+                    }}
                   >
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold text-xs text-foreground">
+                    <div style={{ flex: 1, minWidth: "220px" }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                        <span style={{ fontWeight: 700, fontSize: "13px", color: "var(--heading-color)" }}>
                           {tpl.title}
                         </span>
-                        <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-primary/10 text-primary">
+                        <span
+                          style={{
+                            padding: "2px 8px",
+                            borderRadius: "6px",
+                            fontSize: "10px",
+                            fontWeight: 700,
+                            background: "var(--pulso-dim)",
+                            color: "var(--pulso)",
+                          }}
+                        >
                           {tpl.template_month}
                         </span>
                       </div>
-                      <p className="text-xs text-muted-foreground mt-1">
+                      <p style={{ fontSize: "12px", color: "var(--chumbo)", marginTop: "4px", marginBottom: 0 }}>
                         100 questões inéditas e comentadas cobrindo as 7 áreas do INEP • Duração: 4h • Gabarito oficial congelado
                       </p>
                     </div>
                     <button
                       onClick={() => handleAdoptTemplate(tpl.id)}
                       disabled={isPending}
-                      className="px-3.5 py-2 text-xs font-bold rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-sm whitespace-nowrap self-start sm:self-auto disabled:opacity-50"
+                      style={{
+                        padding: "9px 14px",
+                        fontSize: "12px",
+                        fontWeight: 700,
+                        borderRadius: "10px",
+                        border: "none",
+                        background: "var(--pulso)",
+                        color: "#FFFFFF",
+                        cursor: isPending ? "not-allowed" : "pointer",
+                        opacity: isPending ? 0.6 : 1,
+                        whiteSpace: "nowrap",
+                      }}
                     >
                       Adotar com 1 Clique
                     </button>
@@ -1235,10 +1693,26 @@ export default function ProvasClient({
               )}
             </div>
 
-            <div className="p-4 border-t border-border bg-muted/20 text-right">
+            <div
+              style={{
+                padding: "14px 24px",
+                borderTop: "1px solid var(--card-border)",
+                background: "var(--input-bg)",
+                textAlign: "right",
+              }}
+            >
               <button
                 onClick={() => setIsTemplatesModalOpen(false)}
-                className="px-3.5 py-1.5 text-xs font-medium rounded-lg border border-border hover:bg-muted text-foreground transition-colors"
+                style={{
+                  padding: "8px 16px",
+                  fontSize: "12px",
+                  fontWeight: 500,
+                  borderRadius: "10px",
+                  border: "1px solid var(--card-border)",
+                  background: "var(--card-bg)",
+                  color: "var(--heading-color)",
+                  cursor: "pointer",
+                }}
               >
                 Fechar
               </button>
