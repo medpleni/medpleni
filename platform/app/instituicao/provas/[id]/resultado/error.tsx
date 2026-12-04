@@ -11,23 +11,51 @@ export default function ResultadoError({
   reset: () => void;
 }) {
   return (
-    <div className="max-w-2xl mx-auto my-12 p-6 bg-card border border-border rounded-xl space-y-4">
-      <h2 className="text-base font-bold text-foreground">
+    <div
+      style={{
+        maxWidth: "640px",
+        margin: "48px auto",
+        padding: "24px",
+        background: "var(--card-bg)",
+        border: "1px solid var(--card-border)",
+        borderRadius: "12px",
+        boxShadow: "var(--card-shadow)",
+      }}
+    >
+      <h2 style={{ fontSize: "16px", fontWeight: 700, color: "var(--heading-color)", margin: "0 0 8px" }}>
         Não foi possível carregar o resultado desta avaliação
       </h2>
-      <p className="text-xs text-muted-foreground">
+      <p style={{ fontSize: "12.5px", color: "var(--chumbo)", margin: "0 0 18px" }}>
         {error?.message || "Erro inesperado ao consultar os dados da prova."}
       </p>
-      <div className="flex items-center gap-3">
+      <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
         <button
           onClick={() => reset()}
-          className="px-4 py-2 text-xs font-semibold rounded-lg bg-primary text-primary-foreground hover:bg-primary/90"
+          style={{
+            padding: "8px 16px",
+            fontSize: "12px",
+            fontWeight: 600,
+            borderRadius: "8px",
+            border: "none",
+            background: "var(--pulso)",
+            color: "#FFFFFF",
+            cursor: "pointer",
+          }}
         >
           Tentar novamente
         </button>
         <Link
           href="/instituicao/provas"
-          className="px-4 py-2 text-xs font-semibold rounded-lg border border-border hover:bg-muted"
+          style={{
+            padding: "8px 16px",
+            fontSize: "12px",
+            fontWeight: 600,
+            borderRadius: "8px",
+            border: "1px solid var(--card-border)",
+            background: "var(--card-bg)",
+            color: "var(--heading-color)",
+            textDecoration: "none",
+          }}
         >
           Voltar para Provas
         </Link>
