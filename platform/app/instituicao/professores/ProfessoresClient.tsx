@@ -185,45 +185,79 @@ export default function ProfessoresClient({ summary }: ProfessoresClientProps) {
       </div>
 
       {/* Barra de Filtros e Busca */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-border bg-card p-3 shadow-sm">
-        <div className="flex items-center gap-1.5 flex-wrap">
+      <div
+        style={{
+          marginTop: "18px",
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: "12px",
+          borderRadius: "14px",
+          border: "1px solid var(--card-border)",
+          background: "var(--card-bg)",
+          padding: "14px 18px",
+          boxShadow: "var(--card-shadow)",
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
           <button
             onClick={() => setFilterStatus("todos")}
-            className={`rounded-md px-3 py-1 text-xs font-semibold transition-colors ${
-              filterStatus === "todos"
-                ? "bg-primary text-primary-foreground"
-                : "bg-muted text-muted-foreground hover:text-foreground"
-            }`}
+            style={{
+              borderRadius: "8px",
+              padding: "6px 12px",
+              fontSize: "12px",
+              fontWeight: 600,
+              border: filterStatus === "todos" ? "none" : "1px solid var(--card-border)",
+              background: filterStatus === "todos" ? "var(--pulso)" : "var(--input-bg)",
+              color: filterStatus === "todos" ? "#FFFFFF" : "var(--chumbo)",
+              cursor: "pointer",
+            }}
           >
             Todos ({summary.totalRegistered})
           </button>
           <button
             onClick={() => setFilterStatus("active")}
-            className={`rounded-md px-3 py-1 text-xs font-semibold transition-colors ${
-              filterStatus === "active"
-                ? "bg-emerald-600 text-white"
-                : "bg-muted text-muted-foreground hover:text-foreground"
-            }`}
+            style={{
+              borderRadius: "8px",
+              padding: "6px 12px",
+              fontSize: "12px",
+              fontWeight: 600,
+              border: filterStatus === "active" ? "none" : "1px solid var(--card-border)",
+              background: filterStatus === "active" ? "#059669" : "var(--input-bg)",
+              color: filterStatus === "active" ? "#FFFFFF" : "var(--chumbo)",
+              cursor: "pointer",
+            }}
           >
             Ativos ({summary.activeInPeriod})
           </button>
           <button
             onClick={() => setFilterStatus("inactive_30_days")}
-            className={`rounded-md px-3 py-1 text-xs font-semibold transition-colors ${
-              filterStatus === "inactive_30_days"
-                ? "bg-amber-600 text-white"
-                : "bg-muted text-muted-foreground hover:text-foreground"
-            }`}
+            style={{
+              borderRadius: "8px",
+              padding: "6px 12px",
+              fontSize: "12px",
+              fontWeight: 600,
+              border: filterStatus === "inactive_30_days" ? "none" : "1px solid var(--card-border)",
+              background: filterStatus === "inactive_30_days" ? "#D97706" : "var(--input-bg)",
+              color: filterStatus === "inactive_30_days" ? "#FFFFFF" : "var(--chumbo)",
+              cursor: "pointer",
+            }}
           >
             Sem Acesso 30+ Dias ({summary.inactiveOver30Days})
           </button>
           <button
             onClick={() => setFilterStatus("never_accessed")}
-            className={`rounded-md px-3 py-1 text-xs font-semibold transition-colors ${
-              filterStatus === "never_accessed"
-                ? "bg-rose-600 text-white"
-                : "bg-muted text-muted-foreground hover:text-foreground"
-            }`}
+            style={{
+              borderRadius: "8px",
+              padding: "6px 12px",
+              fontSize: "12px",
+              fontWeight: 600,
+              border: filterStatus === "never_accessed" ? "none" : "1px solid var(--card-border)",
+              background: filterStatus === "never_accessed" ? "#DC2626" : "var(--input-bg)",
+              color: filterStatus === "never_accessed" ? "#FFFFFF" : "var(--chumbo)",
+              cursor: "pointer",
+            }}
           >
             Nunca Acessaram ({summary.neverAccessed})
           </button>
@@ -234,67 +268,104 @@ export default function ProfessoresClient({ summary }: ProfessoresClientProps) {
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder="Buscar professor ou turma..."
-          className="rounded-lg border border-border bg-background px-3 py-1.5 text-xs text-foreground placeholder:text-muted-foreground w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-primary"
+          style={{
+            borderRadius: "10px",
+            border: "1px solid var(--card-border)",
+            background: "var(--input-bg)",
+            padding: "8px 12px",
+            fontSize: "12px",
+            color: "var(--heading-color)",
+            width: "260px",
+            maxWidth: "100%",
+          }}
         />
       </div>
 
       {/* Tabela de Professores */}
-      <div className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-xs text-left min-w-[850px]">
-            <thead className="bg-muted/50 text-muted-foreground border-b border-border">
+      <div
+        style={{
+          marginTop: "18px",
+          borderRadius: "16px",
+          border: "1px solid var(--card-border)",
+          background: "var(--card-bg)",
+          boxShadow: "var(--card-shadow)",
+          overflow: "hidden",
+        }}
+      >
+        <div style={{ overflowX: "auto" }}>
+          <table style={{ width: "100%", fontSize: "12px", textAlign: "left", minWidth: "850px", borderCollapse: "collapse" }}>
+            <thead
+              style={{
+                background: "var(--table-header-bg, var(--input-bg))",
+                color: "var(--chumbo)",
+                borderBottom: "1px solid var(--card-border)",
+              }}
+            >
               <tr>
-                <th className="py-3 px-4 font-semibold">Professor / E-mail</th>
-                <th className="py-3 px-3 font-semibold">Turmas Atribuídas</th>
-                <th className="py-3 px-3 font-semibold text-center">Último Acesso</th>
-                <th className="py-3 px-3 font-semibold text-center">Provas Criadas</th>
-                <th className="py-3 px-3 font-semibold text-center">Provas Aplicadas</th>
-                <th className="py-3 px-3 font-semibold text-center">Alunos Alcançados</th>
-                <th className="py-3 px-3 font-semibold text-center">Questões ao Banco</th>
-                <th className="py-3 px-4 font-semibold text-right">Situação</th>
+                <th style={{ padding: "12px 16px", fontWeight: 700 }}>Professor / E-mail</th>
+                <th style={{ padding: "12px 12px", fontWeight: 700 }}>Turmas Atribuídas</th>
+                <th style={{ padding: "12px 12px", fontWeight: 700, textAlign: "center" }}>Último Acesso</th>
+                <th style={{ padding: "12px 12px", fontWeight: 700, textAlign: "center" }}>Provas Criadas</th>
+                <th style={{ padding: "12px 12px", fontWeight: 700, textAlign: "center" }}>Provas Aplicadas</th>
+                <th style={{ padding: "12px 12px", fontWeight: 700, textAlign: "center" }}>Alunos Alcançados</th>
+                <th style={{ padding: "12px 12px", fontWeight: 700, textAlign: "center" }}>Questões ao Banco</th>
+                <th style={{ padding: "12px 16px", fontWeight: 700, textAlign: "right" }}>Situação</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border">
+            <tbody>
               {filteredTeachers.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-8 text-center text-muted-foreground text-xs">
+                  <td colSpan={8} style={{ padding: "32px 16px", textAlign: "center", color: "var(--chumbo)", fontSize: "12px" }}>
                     Nenhum docente encontrado com o filtro atual.
                   </td>
                 </tr>
               ) : (
-                filteredTeachers.map((t) => (
-                  <tr key={t.userId} className="hover:bg-muted/20 transition-colors">
-                    <td className="py-3 px-4 font-medium text-foreground">
-                      <span className="font-bold text-foreground block">{t.name}</span>
-                      <span className="text-[11px] text-muted-foreground font-normal">
+                filteredTeachers.map((t, idx) => (
+                  <tr
+                    key={t.userId}
+                    style={{
+                      borderTop: idx > 0 ? "1px solid var(--card-border)" : "none",
+                    }}
+                  >
+                    <td style={{ padding: "12px 16px", fontWeight: 600, color: "var(--heading-color)" }}>
+                      <span style={{ fontWeight: 700, color: "var(--heading-color)", display: "block" }}>{t.name}</span>
+                      <span style={{ fontSize: "11px", color: "var(--chumbo)", fontWeight: 400 }}>
                         {t.email}
                       </span>
                     </td>
 
-                    <td className="py-3 px-3">
+                    <td style={{ padding: "12px 12px" }}>
                       {t.assignedClasses.length > 0 ? (
-                        <div className="flex flex-wrap gap-1">
-                          {t.assignedClasses.map((cls, idx) => (
+                        <div style={{ display: "flex", flexWrap: "wrap", gap: "4px" }}>
+                          {t.assignedClasses.map((cls, cIdx) => (
                             <span
-                              key={idx}
-                              className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground"
+                              key={cIdx}
+                              style={{
+                                borderRadius: "6px",
+                                background: "var(--input-bg)",
+                                border: "1px solid var(--card-border)",
+                                padding: "2px 8px",
+                                fontSize: "10px",
+                                fontWeight: 600,
+                                color: "var(--heading-color)",
+                              }}
                             >
                               {cls}
                             </span>
                           ))}
                         </div>
                       ) : (
-                        <span className="text-muted-foreground italic text-[11px]">
+                        <span style={{ color: "var(--chumbo)", fontStyle: "italic", fontSize: "11px" }}>
                           Sem turmas atribuídas
                         </span>
                       )}
                     </td>
 
-                    <td className="py-3 px-3 text-center text-muted-foreground">
+                    <td style={{ padding: "12px 12px", textAlign: "center", color: "var(--chumbo)" }}>
                       {t.lastSignInAt ? (
                         <span>
                           {new Date(t.lastSignInAt).toLocaleDateString("pt-BR")}{" "}
-                          <span className="text-[10px] block opacity-75">
+                          <span style={{ fontSize: "10px", display: "block", opacity: 0.75 }}>
                             {new Date(t.lastSignInAt).toLocaleTimeString("pt-BR", {
                               hour: "2-digit",
                               minute: "2-digit",
@@ -302,37 +373,49 @@ export default function ProfessoresClient({ summary }: ProfessoresClientProps) {
                           </span>
                         </span>
                       ) : (
-                        <span className="text-rose-600 dark:text-rose-400 font-semibold text-[11px]">
+                        <span style={{ color: "#E11D48", fontWeight: 600, fontSize: "11px" }}>
                           Nunca acessou
                         </span>
                       )}
                     </td>
 
-                    <td className="py-3 px-3 text-center font-bold text-foreground">
+                    <td style={{ padding: "12px 12px", textAlign: "center", fontWeight: 700, color: "var(--heading-color)" }}>
                       {t.examsCreatedCount}
                     </td>
 
-                    <td className="py-3 px-3 text-center font-bold text-foreground">
+                    <td style={{ padding: "12px 12px", textAlign: "center", fontWeight: 700, color: "var(--heading-color)" }}>
                       {t.examsAppliedCount}
                     </td>
 
-                    <td className="py-3 px-3 text-center font-bold text-foreground">
+                    <td style={{ padding: "12px 12px", textAlign: "center", fontWeight: 700, color: "var(--heading-color)" }}>
                       {t.studentsReachedCount}
                     </td>
 
-                    <td className="py-3 px-3 text-center font-bold text-foreground">
+                    <td style={{ padding: "12px 12px", textAlign: "center", fontWeight: 700, color: "var(--heading-color)" }}>
                       {t.questionsSubmittedCount}
                     </td>
 
-                    <td className="py-3 px-4 text-right">
+                    <td style={{ padding: "12px 16px", textAlign: "right" }}>
                       <span
-                        className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                          t.activityStatus === "active"
-                            ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
-                            : t.activityStatus === "inactive_30_days"
-                            ? "bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300"
-                            : "bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300"
-                        }`}
+                        style={{
+                          display: "inline-block",
+                          padding: "3px 10px",
+                          borderRadius: "9999px",
+                          fontSize: "10px",
+                          fontWeight: 700,
+                          background:
+                            t.activityStatus === "active"
+                              ? "rgba(16, 185, 129, 0.12)"
+                              : t.activityStatus === "inactive_30_days"
+                              ? "rgba(245, 158, 11, 0.14)"
+                              : "rgba(244, 63, 94, 0.12)",
+                          color:
+                            t.activityStatus === "active"
+                              ? "#059669"
+                              : t.activityStatus === "inactive_30_days"
+                              ? "#B45309"
+                              : "#BE123C",
+                        }}
                       >
                         {t.activityStatus === "active"
                           ? "Ativo"
@@ -348,7 +431,7 @@ export default function ProfessoresClient({ summary }: ProfessoresClientProps) {
           </table>
         </div>
 
-        <div className="border-t border-border bg-muted/20 px-4 py-3">
+        <div style={{ borderTop: "1px solid var(--card-border)", background: "var(--input-bg)", padding: "12px 18px" }}>
           <IndicatorFootnote
             base="Membros com papel docente e escopos ativos"
             periodo="Semestre Letivo Atual"
