@@ -280,26 +280,57 @@ export default function ProntidaoClient({
       ) : (
         <>
           {/* ── 4. REGRAS ATIVAS ESCRITAS NA TELA (TRANSPARÊNCIA TOTAL) ── */}
-          <div className="p-4 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/70 dark:bg-gray-800/40 text-xs space-y-2">
-            <span className="font-bold text-gray-900 dark:text-white flex items-center gap-1.5">
+          <div
+            style={{
+              padding: "18px 20px",
+              borderRadius: "14px",
+              border: "1px solid var(--card-border)",
+              background: "var(--card-bg)",
+              boxShadow: "var(--card-shadow)",
+              fontSize: "12px",
+              display: "flex",
+              flexDirection: "column",
+              gap: "12px",
+            }}
+          >
+            <span style={{ fontWeight: 700, color: "var(--heading-color)", fontSize: "13px" }}>
               Regras Definidas pela Instituição para o Ciclo Atual:
             </span>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+            <div className="grid grid-cols-1 md:grid-cols-2" style={{ gap: "12px" }}>
               {config.volumeRuleEnabled && config.minQuestionsYear ? (
-                <div className="p-3 rounded-lg bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700/70 space-y-0.5">
-                  <div className="font-bold text-teal-800 dark:text-teal-300">
+                <div
+                  style={{
+                    padding: "14px 16px",
+                    borderRadius: "10px",
+                    background: "var(--input-bg)",
+                    border: "1px solid var(--card-border)",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "4px",
+                  }}
+                >
+                  <div style={{ fontWeight: 700, color: "var(--pulso)" }}>
                     1. Meta de Volume de Treino (Ativa)
                   </div>
-                  <div className="text-gray-600 dark:text-gray-400">
+                  <div style={{ color: "var(--chumbo)", lineHeight: 1.5 }}>
                     Aluno deve responder pelo menos{" "}
-                    <strong className="text-gray-900 dark:text-white">
+                    <strong style={{ color: "var(--heading-color)" }}>
                       {config.minQuestionsYear.toLocaleString("pt-BR")} questões
                     </strong>{" "}
                     no ano letivo (plataforma B2C + simulados B2B).
                   </div>
                 </div>
               ) : (
-                <div className="p-3 rounded-lg bg-gray-100 dark:bg-gray-800/50 border border-dashed border-gray-300 dark:border-gray-700 text-gray-400 italic">
+                <div
+                  style={{
+                    padding: "14px 16px",
+                    borderRadius: "10px",
+                    background: "var(--input-bg)",
+                    border: "1px dashed var(--card-border)",
+                    color: "var(--chumbo)",
+                    fontStyle: "italic",
+                  }}
+                >
                   1. Regra de Volume: Desligada ou sem meta definida
                 </div>
               )}
@@ -307,55 +338,104 @@ export default function ProntidaoClient({
               {config.consistencyRuleEnabled &&
               config.minScorePercent &&
               config.minExamsCount ? (
-                <div className="p-3 rounded-lg bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700/70 space-y-0.5">
-                  <div className="font-bold text-teal-800 dark:text-teal-300">
+                <div
+                  style={{
+                    padding: "14px 16px",
+                    borderRadius: "10px",
+                    background: "var(--input-bg)",
+                    border: "1px solid var(--card-border)",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "4px",
+                  }}
+                >
+                  <div style={{ fontWeight: 700, color: "var(--pulso)" }}>
                     2. Meta de Consistência em Simulados (Ativa)
                   </div>
-                  <div className="text-gray-600 dark:text-gray-400">
+                  <div style={{ color: "var(--chumbo)", lineHeight: 1.5 }}>
                     Aluno deve manter pelo menos{" "}
-                    <strong className="text-gray-900 dark:text-white">
+                    <strong style={{ color: "var(--heading-color)" }}>
                       {config.minScorePercent}% de acerto
                     </strong>{" "}
                     em pelo menos{" "}
-                    <strong className="text-gray-900 dark:text-white">
+                    <strong style={{ color: "var(--heading-color)" }}>
                       {config.minExamsCount} simulados
                     </strong>{" "}
                     aplicados no ano.
                   </div>
                 </div>
               ) : (
-                <div className="p-3 rounded-lg bg-gray-100 dark:bg-gray-800/50 border border-dashed border-gray-300 dark:border-gray-700 text-gray-400 italic">
+                <div
+                  style={{
+                    padding: "14px 16px",
+                    borderRadius: "10px",
+                    background: "var(--input-bg)",
+                    border: "1px dashed var(--card-border)",
+                    color: "var(--chumbo)",
+                    fontStyle: "italic",
+                  }}
+                >
                   2. Regra de Consistência: Desligada (em branco até a faculdade definir o cronograma)
                 </div>
               )}
             </div>
-            <div className="text-[11px] text-gray-500 pt-1">
+            <div style={{ fontSize: "11px", color: "var(--chumbo)" }}>
               Visibilidade para os estudantes:{" "}
-              <strong>
+              <strong style={{ color: "var(--heading-color)" }}>
                 {config.showToStudents ? "Habilitada (visível no portal do aluno)" : "Oculta (apenas gestão e docentes)"}
               </strong>
             </div>
           </div>
 
           {/* ── 5. DISTRIBUIÇÃO DA TURMA NOS 3 NÍVEIS ── */}
-          <div className="p-6 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm space-y-5">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 dark:border-gray-800 pb-3">
+          <div
+            style={{
+              marginTop: "18px",
+              padding: "20px 24px",
+              borderRadius: "16px",
+              border: "1px solid var(--card-border)",
+              background: "var(--card-bg)",
+              boxShadow: "var(--card-shadow)",
+              display: "flex",
+              flexDirection: "column",
+              gap: "18px",
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: "12px",
+                borderBottom: "1px solid var(--card-border)",
+                paddingBottom: "14px",
+              }}
+            >
               <div>
-                <h2 className="text-base font-bold text-gray-900 dark:text-white">
+                <h2 style={{ fontSize: "16px", fontWeight: 700, color: "var(--heading-color)", margin: 0 }}>
                   Distribuição de Prontidão: {activeDistribution.classGroupLabel}
                 </h2>
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                <p style={{ fontSize: "12px", color: "var(--chumbo)", marginTop: "4px", marginBottom: 0 }}>
                   Total de {activeDistribution.totalStudents} alunos avaliados no ciclo
                 </p>
               </div>
 
               {/* Seletor de Turma */}
-              <div className="flex items-center gap-2">
-                <label className="text-xs text-gray-500">Filtrar Turma:</label>
+              <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                <label style={{ fontSize: "12px", color: "var(--chumbo)", fontWeight: 500 }}>Filtrar Turma:</label>
                 <select
                   value={selectedClassId}
                   onChange={(e) => setSelectedClassId(e.target.value)}
-                  className="text-xs px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white font-medium"
+                  style={{
+                    fontSize: "12px",
+                    padding: "7px 12px",
+                    borderRadius: "10px",
+                    border: "1px solid var(--card-border)",
+                    background: "var(--input-bg)",
+                    color: "var(--heading-color)",
+                    fontWeight: 600,
+                  }}
                 >
                   <option value="todas">Todas as Turmas ({allStudents.length})</option>
                   {classes.map((c) => (
@@ -369,61 +449,101 @@ export default function ProntidaoClient({
 
             {/* 3 CARDS DE NÍVEIS NEUTROS */}
             {activeDistribution.totalStudents === 0 ? (
-              <div className="p-8 rounded-xl border border-dashed border-gray-300 dark:border-gray-700 text-center text-sm text-gray-500 dark:text-gray-400">
+              <div
+                style={{
+                  padding: "32px 16px",
+                  borderRadius: "12px",
+                  border: "1px dashed var(--card-border)",
+                  background: "var(--input-bg)",
+                  textAlign: "center",
+                  fontSize: "13px",
+                  color: "var(--chumbo)",
+                }}
+              >
                 Sem dados de alunos ou avaliações registradas para calcular a prontidão neste filtro.
               </div>
             ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3" style={{ gap: "14px" }}>
               {/* Nível Alto */}
-              <div className="p-4 rounded-xl border border-emerald-200 dark:border-emerald-900/50 bg-emerald-50/30 dark:bg-emerald-950/10 space-y-1">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-emerald-800 dark:text-emerald-300 uppercase tracking-wider">
+              <div
+                style={{
+                  padding: "16px",
+                  borderRadius: "12px",
+                  border: "1px solid rgba(16, 185, 129, 0.3)",
+                  background: "rgba(16, 185, 129, 0.06)",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "6px",
+                }}
+              >
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                  <span style={{ fontSize: "11px", fontWeight: 700, color: "#047857", textTransform: "uppercase", letterSpacing: "0.05em" }}>
                     {config.levelLabels.high || "No caminho"}
                   </span>
-                  <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400">
+                  <span style={{ fontSize: "12px", fontWeight: 700, color: "#059669" }}>
                     {activeDistribution.highPercent}%
                   </span>
                 </div>
-                <div className="text-2xl font-bold text-emerald-900 dark:text-emerald-200">
+                <div style={{ fontSize: "24px", fontWeight: 800, color: "#065F46" }}>
                   {activeDistribution.highCount} alunos
                 </div>
-                <p className="text-[11px] text-emerald-700/80 dark:text-emerald-400/80">
+                <p style={{ fontSize: "11px", color: "#047857", margin: 0 }}>
                   Cumpre integralmente as regras ativas de prontidão.
                 </p>
               </div>
 
               {/* Nível Médio */}
-              <div className="p-4 rounded-xl border border-amber-200 dark:border-amber-900/50 bg-amber-50/30 dark:bg-amber-950/10 space-y-1">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-amber-800 dark:text-amber-300 uppercase tracking-wider">
+              <div
+                style={{
+                  padding: "16px",
+                  borderRadius: "12px",
+                  border: "1px solid rgba(245, 158, 11, 0.35)",
+                  background: "rgba(245, 158, 11, 0.08)",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "6px",
+                }}
+              >
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                  <span style={{ fontSize: "11px", fontWeight: 700, color: "#B45309", textTransform: "uppercase", letterSpacing: "0.05em" }}>
                     {config.levelLabels.medium || "Em atenção"}
                   </span>
-                  <span className="text-xs font-bold text-amber-700 dark:text-amber-400">
+                  <span style={{ fontSize: "12px", fontWeight: 700, color: "#D97706" }}>
                     {activeDistribution.mediumPercent}%
                   </span>
                 </div>
-                <div className="text-2xl font-bold text-amber-900 dark:text-amber-200">
+                <div style={{ fontSize: "24px", fontWeight: 800, color: "#92400E" }}>
                   {activeDistribution.mediumCount} alunos
                 </div>
-                <p className="text-[11px] text-amber-700/80 dark:text-amber-400/80">
+                <p style={{ fontSize: "11px", color: "#B45309", margin: 0 }}>
                   Cumpre parcialmente (volume atingido ou simulados parciais).
                 </p>
               </div>
 
               {/* Nível Baixo */}
-              <div className="p-4 rounded-xl border border-rose-200 dark:border-rose-900/50 bg-rose-50/30 dark:bg-rose-950/10 space-y-1">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-rose-800 dark:text-rose-300 uppercase tracking-wider">
+              <div
+                style={{
+                  padding: "16px",
+                  borderRadius: "12px",
+                  border: "1px solid rgba(244, 63, 94, 0.3)",
+                  background: "rgba(244, 63, 94, 0.06)",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "6px",
+                }}
+              >
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                  <span style={{ fontSize: "11px", fontWeight: 700, color: "#BE123C", textTransform: "uppercase", letterSpacing: "0.05em" }}>
                     {config.levelLabels.low || "Distante"}
                   </span>
-                  <span className="text-xs font-bold text-rose-700 dark:text-rose-400">
+                  <span style={{ fontSize: "12px", fontWeight: 700, color: "#E11D48" }}>
                     {activeDistribution.lowPercent}%
                   </span>
                 </div>
-                <div className="text-2xl font-bold text-rose-900 dark:text-rose-200">
+                <div style={{ fontSize: "24px", fontWeight: 800, color: "#9F1239" }}>
                   {activeDistribution.lowCount} alunos
                 </div>
-                <p className="text-[11px] text-rose-700/80 dark:text-rose-400/80">
+                <p style={{ fontSize: "11px", color: "#BE123C", margin: 0 }}>
                   Abaixo das metas de esforço e consistência acordadas.
                 </p>
               </div>
@@ -431,21 +551,28 @@ export default function ProntidaoClient({
             )}
 
             {/* BARRA TRICOLOR DE DISTRIBUIÇÃO */}
-            <div className="space-y-1.5 pt-1">
-              <div className="w-full h-3 rounded-full bg-gray-100 dark:bg-gray-800 flex overflow-hidden">
+            <div style={{ paddingTop: "4px" }}>
+              <div
+                style={{
+                  width: "100%",
+                  height: "12px",
+                  borderRadius: "9999px",
+                  background: "var(--input-bg)",
+                  border: "1px solid var(--card-border)",
+                  display: "flex",
+                  overflow: "hidden",
+                }}
+              >
                 <div
-                  className="bg-emerald-600 transition-all duration-300"
-                  style={{ width: `${activeDistribution.highPercent}%` }}
+                  style={{ width: `${activeDistribution.highPercent}%`, background: "#059669" }}
                   title={`${config.levelLabels.high}: ${activeDistribution.highPercent}%`}
                 />
                 <div
-                  className="bg-amber-500 transition-all duration-300"
-                  style={{ width: `${activeDistribution.mediumPercent}%` }}
+                  style={{ width: `${activeDistribution.mediumPercent}%`, background: "#F59E0B" }}
                   title={`${config.levelLabels.medium}: ${activeDistribution.mediumPercent}%`}
                 />
                 <div
-                  className="bg-rose-500 transition-all duration-300"
-                  style={{ width: `${activeDistribution.lowPercent}%` }}
+                  style={{ width: `${activeDistribution.lowPercent}%`, background: "#F43F5E" }}
                   title={`${config.levelLabels.low}: ${activeDistribution.lowPercent}%`}
                 />
               </div>
@@ -453,14 +580,35 @@ export default function ProntidaoClient({
           </div>
 
           {/* ── 6. LISTA INDIVIDUAL DE ESTUDANTES E METAS ABERTAS ── */}
-          <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm overflow-hidden space-y-3 p-5">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-2">
+          <div
+            style={{
+              marginTop: "18px",
+              borderRadius: "16px",
+              border: "1px solid var(--card-border)",
+              background: "var(--card-bg)",
+              boxShadow: "var(--card-shadow)",
+              overflow: "hidden",
+              display: "flex",
+              flexDirection: "column",
+              gap: "14px",
+              padding: "20px 24px",
+            }}
+          >
+            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "12px" }}>
+              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "10px" }}>
                 {/* Filtro de Nível */}
                 <select
                   value={selectedLevel}
                   onChange={(e) => setSelectedLevel(e.target.value)}
-                  className="text-xs px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 font-medium"
+                  style={{
+                    fontSize: "12px",
+                    padding: "8px 12px",
+                    borderRadius: "10px",
+                    border: "1px solid var(--card-border)",
+                    background: "var(--input-bg)",
+                    color: "var(--heading-color)",
+                    fontWeight: 600,
+                  }}
                 >
                   <option value="todos">Todos os Níveis ({activeDistribution.students.length})</option>
                   <option value="alto">{config.levelLabels.high} ({activeDistribution.highCount})</option>
@@ -474,104 +622,141 @@ export default function ProntidaoClient({
                   placeholder="Buscar estudante ou RA..."
                   value={searchStudent}
                   onChange={(e) => setSearchStudent(e.target.value)}
-                  className="text-xs px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 placeholder-gray-400"
+                  style={{
+                    fontSize: "12px",
+                    padding: "8px 12px",
+                    borderRadius: "10px",
+                    border: "1px solid var(--card-border)",
+                    background: "var(--input-bg)",
+                    color: "var(--heading-color)",
+                    width: "240px",
+                    maxWidth: "100%",
+                  }}
                 />
               </div>
 
-              <div className="text-xs text-gray-500">
-                Mostrando <strong>{filteredStudents.length}</strong> de{" "}
+              <div style={{ fontSize: "12px", color: "var(--chumbo)" }}>
+                Mostrando <strong style={{ color: "var(--heading-color)" }}>{filteredStudents.length}</strong> de{" "}
                 {activeDistribution.students.length} estudantes
               </div>
             </div>
 
-            <div className="overflow-x-auto pt-2">
-              <table className="w-full text-left border-collapse text-xs">
+            <div style={{ overflowX: "auto", border: "1px solid var(--card-border)", borderRadius: "12px" }}>
+              <table style={{ width: "100%", textAlign: "left", borderCollapse: "collapse", fontSize: "12px" }}>
                 <thead>
-                  <tr className="bg-gray-50/80 dark:bg-gray-800/60 border-b border-gray-200 dark:border-gray-800 text-gray-500 font-semibold">
-                    <th className="py-3 px-3">Estudante</th>
-                    <th className="py-3 px-2">Turma</th>
-                    <th className="py-3 px-3 text-center">Nível Atual</th>
-                    <th className="py-3 px-3 text-center">Volume no Ano</th>
-                    <th className="py-3 px-3 text-center">Simulados Qualificados</th>
-                    <th className="py-3 px-4">O que Cumpre & Quanto Falta</th>
+                  <tr
+                    style={{
+                      background: "var(--table-header-bg, var(--input-bg))",
+                      borderBottom: "1px solid var(--card-border)",
+                      color: "var(--chumbo)",
+                      fontWeight: 700,
+                    }}
+                  >
+                    <th style={{ padding: "12px 14px" }}>Estudante</th>
+                    <th style={{ padding: "12px 10px" }}>Turma</th>
+                    <th style={{ padding: "12px 12px", textAlign: "center" }}>Nível Atual</th>
+                    <th style={{ padding: "12px 12px", textAlign: "center" }}>Volume no Ano</th>
+                    <th style={{ padding: "12px 12px", textAlign: "center" }}>Simulados Qualificados</th>
+                    <th style={{ padding: "12px 14px" }}>O que Cumpre &amp; Quanto Falta</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+                <tbody>
                   {filteredStudents.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="py-8 text-center text-gray-400">
+                      <td colSpan={6} style={{ padding: "32px 16px", textAlign: "center", color: "var(--chumbo)" }}>
                         Nenhum estudante encontrado para os filtros selecionados (sem dados).
                       </td>
                     </tr>
                   ) : (
-                    filteredStudents.map((st) => {
-                      let badgeClass =
-                        "bg-rose-100 text-rose-900 dark:bg-rose-950/60 dark:text-rose-300";
-                      if (st.level === "alto") {
-                        badgeClass =
-                          "bg-emerald-100 text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300";
-                      } else if (st.level === "medio") {
-                        badgeClass =
-                          "bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-300";
-                      }
+                    filteredStudents.map((st, idx) => {
+                      const badgeBg =
+                        st.level === "alto"
+                          ? "rgba(16, 185, 129, 0.14)"
+                          : st.level === "medio"
+                          ? "rgba(245, 158, 11, 0.16)"
+                          : "rgba(244, 63, 94, 0.14)";
+                      const badgeColor =
+                        st.level === "alto"
+                          ? "#059669"
+                          : st.level === "medio"
+                          ? "#B45309"
+                          : "#BE123C";
 
                       return (
                         <tr
                           key={st.studentUserId}
-                          className="hover:bg-gray-50/50 dark:hover:bg-gray-800/40 transition-colors"
+                          style={{ borderTop: idx > 0 ? "1px solid var(--card-border)" : "none" }}
                         >
-                          <td className="py-3 px-3 font-semibold text-gray-900 dark:text-white">
+                          <td style={{ padding: "12px 14px", fontWeight: 600, color: "var(--heading-color)" }}>
                             <button
                               onClick={() => setDetailStudent(st)}
-                              className="hover:underline text-left"
+                              style={{
+                                background: "transparent",
+                                border: "none",
+                                padding: 0,
+                                fontWeight: 700,
+                                color: "var(--heading-color)",
+                                textAlign: "left",
+                                cursor: "pointer",
+                                fontSize: "12px",
+                              }}
                             >
                               {st.studentName}
                             </button>
-                            <div className="text-[10px] text-gray-400 font-normal">
+                            <div style={{ fontSize: "10px", color: "var(--chumbo)", fontWeight: 400 }}>
                               RA: {st.registration}
                             </div>
                           </td>
-                          <td className="py-3 px-2 text-gray-600 dark:text-gray-400 whitespace-nowrap">
+                          <td style={{ padding: "12px 10px", color: "var(--chumbo)", whiteSpace: "nowrap" }}>
                             {st.classGroupLabel}
                           </td>
-                          <td className="py-3 px-3 text-center whitespace-nowrap">
-                            <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${badgeClass}`}>
+                          <td style={{ padding: "12px 12px", textAlign: "center", whiteSpace: "nowrap" }}>
+                            <span
+                              style={{
+                                padding: "4px 10px",
+                                borderRadius: "9999px",
+                                fontSize: "11px",
+                                fontWeight: 700,
+                                background: badgeBg,
+                                color: badgeColor,
+                              }}
+                            >
                               {st.levelLabel}
                             </span>
                           </td>
-                          <td className="py-3 px-3 text-center">
+                          <td style={{ padding: "12px 12px", textAlign: "center" }}>
                             {st.volumeRuleActive && st.volumeTarget ? (
                               <div>
-                                <span className="font-bold text-gray-900 dark:text-white">
+                                <span style={{ fontWeight: 700, color: "var(--heading-color)" }}>
                                   {st.questionsAnswered.toLocaleString("pt-BR")}
                                 </span>
-                                <span className="text-[10px] text-gray-400 block">
+                                <span style={{ fontSize: "10px", color: "var(--chumbo)", display: "block" }}>
                                   Meta: {st.volumeTarget.toLocaleString("pt-BR")} ({st.volumeProgressPercent}%)
                                 </span>
                               </div>
                             ) : (
-                              <span className="text-gray-400">—</span>
+                              <span style={{ color: "var(--chumbo)" }}>—</span>
                             )}
                           </td>
-                          <td className="py-3 px-3 text-center">
+                          <td style={{ padding: "12px 12px", textAlign: "center" }}>
                             {st.consistencyRuleActive && st.consistencyTargetExams ? (
                               <div>
-                                <span className="font-bold text-gray-900 dark:text-white">
+                                <span style={{ fontWeight: 700, color: "var(--heading-color)" }}>
                                   {st.qualifyingExamsCount} de {st.consistencyTargetExams}
                                 </span>
-                                <span className="text-[10px] text-gray-400 block">
+                                <span style={{ fontSize: "10px", color: "var(--chumbo)", display: "block" }}>
                                   com nota ≥ {st.consistencyTargetScore}%
                                 </span>
                               </div>
                             ) : (
-                              <span className="text-gray-400">—</span>
+                              <span style={{ color: "var(--chumbo)" }}>—</span>
                             )}
                           </td>
-                          <td className="py-3 px-4">
-                            <div className="text-[11px] font-medium text-gray-800 dark:text-gray-200">
+                          <td style={{ padding: "12px 14px" }}>
+                            <div style={{ fontSize: "11px", fontWeight: 600, color: "var(--heading-color)" }}>
                               {st.rulesFulfilledSummary}
                             </div>
-                            <div className="text-[10px] text-teal-700 dark:text-teal-400 pt-0.5">
+                            <div style={{ fontSize: "10px", color: "var(--pulso)", paddingTop: "2px", fontWeight: 500 }}>
                               {st.missingRequirementsText}
                             </div>
                           </td>
@@ -588,64 +773,134 @@ export default function ProntidaoClient({
 
       {/* ── 7. MODAL DE DETALHE INDIVIDUAL DO ALUNO ── */}
       {detailStudent && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 backdrop-blur-sm">
-          <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl shadow-2xl max-w-lg w-full overflow-hidden">
-            <div className="p-4 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between">
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 50,
+            background: "rgba(10, 14, 24, 0.65)",
+            backdropFilter: "blur(4px)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "16px",
+          }}
+        >
+          <div
+            style={{
+              background: "var(--card-bg)",
+              border: "1px solid var(--card-border)",
+              borderRadius: "16px",
+              boxShadow: "0 24px 60px rgba(0, 0, 0, 0.28)",
+              maxWidth: "540px",
+              width: "100%",
+              overflow: "hidden",
+            }}
+          >
+            <div
+              style={{
+                padding: "16px 22px",
+                borderBottom: "1px solid var(--card-border)",
+                background: "var(--input-bg)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: "12px",
+              }}
+            >
               <div>
-                <h3 className="text-sm font-bold text-gray-900 dark:text-white">
+                <h3 style={{ fontSize: "15px", fontWeight: 700, color: "var(--heading-color)", margin: 0 }}>
                   Prontidão Acadêmica: {detailStudent.studentName}
                 </h3>
-                <p className="text-[11px] text-gray-500 mt-0.5">
+                <p style={{ fontSize: "11px", color: "var(--chumbo)", marginTop: "3px", marginBottom: 0 }}>
                   {detailStudent.classGroupLabel} · RA: {detailStudent.registration}
                 </p>
               </div>
               <button
                 onClick={() => setDetailStudent(null)}
-                className="text-gray-400 hover:text-gray-600 text-base"
+                style={{
+                  width: "28px",
+                  height: "28px",
+                  borderRadius: "8px",
+                  border: "1px solid var(--card-border)",
+                  background: "var(--card-bg)",
+                  color: "var(--chumbo)",
+                  fontSize: "13px",
+                  fontWeight: 700,
+                  cursor: "pointer",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  flexShrink: 0,
+                }}
               >
                 ✕
               </button>
             </div>
 
-            <div className="p-5 space-y-4 text-xs">
-              <div className="p-3.5 rounded-lg border bg-gray-50 dark:bg-gray-800/40 border-gray-200 dark:border-gray-700 flex items-center justify-between">
+            <div style={{ padding: "20px 22px", display: "flex", flexDirection: "column", gap: "14px", fontSize: "12px" }}>
+              <div
+                style={{
+                  padding: "14px 16px",
+                  borderRadius: "12px",
+                  border: "1px solid var(--card-border)",
+                  background: "var(--input-bg)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: "12px",
+                }}
+              >
                 <div>
-                  <span className="text-gray-400 text-[10px] block uppercase tracking-wider font-semibold">
+                  <span style={{ color: "var(--chumbo)", fontSize: "10px", display: "block", textTransform: "uppercase", letterSpacing: "0.05em", fontWeight: 700 }}>
                     Classificação Atual
                   </span>
-                  <span className="text-base font-bold text-gray-900 dark:text-white">
+                  <span style={{ fontSize: "16px", fontWeight: 800, color: "var(--heading-color)", display: "block", marginTop: "2px" }}>
                     {detailStudent.levelLabel}
                   </span>
                 </div>
-                <span className="text-xs text-teal-700 dark:text-teal-300 font-medium">
+                <span style={{ fontSize: "12px", color: "var(--pulso)", fontWeight: 600 }}>
                   {detailStudent.rulesFulfilledSummary}
                 </span>
               </div>
 
               {/* Critério 1: Volume */}
               {detailStudent.volumeRuleActive && (
-                <div className="p-3.5 rounded-lg border border-gray-200 dark:border-gray-800 space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-gray-800 dark:text-gray-200">
+                <div
+                  style={{
+                    padding: "14px 16px",
+                    borderRadius: "12px",
+                    border: "1px solid var(--card-border)",
+                    background: "var(--card-bg)",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "6px",
+                  }}
+                >
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                    <span style={{ fontWeight: 700, color: "var(--heading-color)" }}>
                       1. Critério de Volume de Treino
                     </span>
                     <span
-                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                        detailStudent.volumeFulfilled
-                          ? "bg-emerald-100 text-emerald-800"
-                          : "bg-amber-100 text-amber-800"
-                      }`}
+                      style={{
+                        fontSize: "10px",
+                        fontWeight: 700,
+                        padding: "3px 9px",
+                        borderRadius: "9999px",
+                        background: detailStudent.volumeFulfilled ? "rgba(16, 185, 129, 0.14)" : "rgba(245, 158, 11, 0.16)",
+                        color: detailStudent.volumeFulfilled ? "#059669" : "#B45309",
+                      }}
                     >
                       {detailStudent.volumeFulfilled ? "Cumprido" : "Pendente"}
                     </span>
                   </div>
-                  <div className="text-gray-600 dark:text-gray-400">
+                  <div style={{ color: "var(--chumbo)" }}>
                     {detailStudent.questionsAnswered.toLocaleString("pt-BR")} de{" "}
                     {detailStudent.volumeTarget?.toLocaleString("pt-BR")} questões respondidas (
                     {detailStudent.volumeProgressPercent}%)
                   </div>
                   {!detailStudent.volumeFulfilled && (
-                    <div className="text-[11px] text-amber-700 dark:text-amber-400 font-medium">
+                    <div style={{ fontSize: "11px", color: "#B45309", fontWeight: 600 }}>
                       Faltam {detailStudent.volumeRemaining.toLocaleString("pt-BR")} questões para a meta anual.
                     </div>
                   )}
@@ -654,43 +909,83 @@ export default function ProntidaoClient({
 
               {/* Critério 2: Consistência em Simulados */}
               {detailStudent.consistencyRuleActive && (
-                <div className="p-3.5 rounded-lg border border-gray-200 dark:border-gray-800 space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-gray-800 dark:text-gray-200">
+                <div
+                  style={{
+                    padding: "14px 16px",
+                    borderRadius: "12px",
+                    border: "1px solid var(--card-border)",
+                    background: "var(--card-bg)",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "6px",
+                  }}
+                >
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                    <span style={{ fontWeight: 700, color: "var(--heading-color)" }}>
                       2. Critério de Consistência em Simulados
                     </span>
                     <span
-                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                        detailStudent.consistencyFulfilled
-                          ? "bg-emerald-100 text-emerald-800"
-                          : "bg-amber-100 text-amber-800"
-                      }`}
+                      style={{
+                        fontSize: "10px",
+                        fontWeight: 700,
+                        padding: "3px 9px",
+                        borderRadius: "9999px",
+                        background: detailStudent.consistencyFulfilled ? "rgba(16, 185, 129, 0.14)" : "rgba(245, 158, 11, 0.16)",
+                        color: detailStudent.consistencyFulfilled ? "#059669" : "#B45309",
+                      }}
                     >
                       {detailStudent.consistencyFulfilled ? "Cumprido" : "Pendente"}
                     </span>
                   </div>
-                  <div className="text-gray-600 dark:text-gray-400">
+                  <div style={{ color: "var(--chumbo)" }}>
                     {detailStudent.qualifyingExamsCount} simulado(s) com nota ≥{" "}
                     {detailStudent.consistencyTargetScore}% (Meta:{" "}
                     {detailStudent.consistencyTargetExams} simulados).
                   </div>
                   {!detailStudent.consistencyFulfilled && (
-                    <div className="text-[11px] text-amber-700 dark:text-amber-400 font-medium">
+                    <div style={{ fontSize: "11px", color: "#B45309", fontWeight: 600 }}>
                       Falta(m) {detailStudent.consistencyRemaining} simulado(s) com aproveitamento mínimo.
                     </div>
                   )}
                 </div>
               )}
 
-              <div className="p-3 rounded-lg bg-blue-50/60 dark:bg-blue-950/20 text-blue-900 dark:text-blue-200 text-[11px] leading-relaxed">
+              <div
+                style={{
+                  padding: "12px 14px",
+                  borderRadius: "10px",
+                  background: "rgba(37, 99, 235, 0.08)",
+                  border: "1px solid rgba(37, 99, 235, 0.22)",
+                  color: "var(--heading-color)",
+                  fontSize: "11px",
+                  lineHeight: 1.55,
+                }}
+              >
                 {READINESS_DISCLAIMER_TEXT}
               </div>
             </div>
 
-            <div className="p-3.5 border-t border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/50 flex justify-end">
+            <div
+              style={{
+                padding: "14px 22px",
+                borderTop: "1px solid var(--card-border)",
+                background: "var(--input-bg)",
+                display: "flex",
+                justifyContent: "flex-end",
+              }}
+            >
               <button
                 onClick={() => setDetailStudent(null)}
-                className="px-4 py-1.5 rounded-lg bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 font-medium text-xs"
+                style={{
+                  padding: "8px 16px",
+                  borderRadius: "10px",
+                  border: "none",
+                  background: "var(--pulso)",
+                  color: "#FFFFFF",
+                  fontWeight: 600,
+                  fontSize: "12px",
+                  cursor: "pointer",
+                }}
               >
                 Fechar
               </button>
@@ -701,43 +996,98 @@ export default function ProntidaoClient({
 
       {/* ── 8. MODAL DE CONFIGURAÇÃO DE REGRAS E METAS ── */}
       {isConfigModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 backdrop-blur-sm">
-          <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl shadow-2xl max-w-lg w-full overflow-hidden">
-            <div className="p-4 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between">
-              <h3 className="text-sm font-bold text-gray-900 dark:text-white">
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 50,
+            background: "rgba(10, 14, 24, 0.65)",
+            backdropFilter: "blur(4px)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "16px",
+          }}
+        >
+          <div
+            style={{
+              background: "var(--card-bg)",
+              border: "1px solid var(--card-border)",
+              borderRadius: "16px",
+              boxShadow: "0 24px 60px rgba(0, 0, 0, 0.28)",
+              maxWidth: "560px",
+              width: "100%",
+              overflow: "hidden",
+              display: "flex",
+              flexDirection: "column",
+            }}
+          >
+            <div
+              style={{
+                padding: "18px 22px",
+                borderBottom: "1px solid var(--card-border)",
+                background: "var(--input-bg)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: "12px",
+              }}
+            >
+              <h3 style={{ fontSize: "15px", fontWeight: 700, color: "var(--heading-color)", margin: 0 }}>
                 Configurar Parâmetros de Prontidão
               </h3>
               <button
                 onClick={() => setIsConfigModalOpen(false)}
-                className="text-gray-400 hover:text-gray-600 text-base"
+                style={{
+                  width: "28px",
+                  height: "28px",
+                  borderRadius: "8px",
+                  border: "1px solid var(--card-border)",
+                  background: "var(--card-bg)",
+                  color: "var(--chumbo)",
+                  fontSize: "13px",
+                  fontWeight: 700,
+                  cursor: "pointer",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  flexShrink: 0,
+                }}
               >
                 ✕
               </button>
             </div>
 
-            <div className="p-5 space-y-4 text-xs max-h-[75vh] overflow-y-auto">
+            <div style={{ padding: "20px 22px", display: "flex", flexDirection: "column", gap: "14px", fontSize: "12px", maxHeight: "75vh", overflowY: "auto" }}>
               {/* Regra 1: Volume */}
-              <div className="p-3.5 rounded-lg border border-gray-200 dark:border-gray-800 space-y-3">
-                <div className="flex items-center justify-between">
-                  <label className="font-bold text-gray-900 dark:text-white flex items-center gap-2 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={tempConfig.volumeRuleEnabled}
-                      onChange={(e) =>
-                        setTempConfig({
-                          ...tempConfig,
-                          volumeRuleEnabled: e.target.checked,
-                        })
-                      }
-                      className="rounded text-teal-600 focus:ring-teal-500"
-                    />
-                    <span>Habilitar Regra de Volume (Questões no Ano)</span>
-                  </label>
-                </div>
+              <div
+                style={{
+                  padding: "14px 16px",
+                  borderRadius: "12px",
+                  border: "1px solid var(--card-border)",
+                  background: "var(--input-bg)",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "10px",
+                }}
+              >
+                <label style={{ fontWeight: 700, color: "var(--heading-color)", display: "flex", alignItems: "center", gap: "8px", cursor: "pointer" }}>
+                  <input
+                    type="checkbox"
+                    checked={tempConfig.volumeRuleEnabled}
+                    onChange={(e) =>
+                      setTempConfig({
+                        ...tempConfig,
+                        volumeRuleEnabled: e.target.checked,
+                      })
+                    }
+                  />
+                  <span>Habilitar Regra de Volume (Questões no Ano)</span>
+                </label>
 
                 {tempConfig.volumeRuleEnabled && (
-                  <div className="space-y-1 pl-6">
-                    <label className="text-[11px] text-gray-500">
+                  <div style={{ display: "flex", flexDirection: "column", gap: "6px", paddingLeft: "22px" }}>
+                    <label style={{ fontSize: "11px", color: "var(--chumbo)" }}>
                       N · Meta de Questões Respondidas no Ano Letivo:
                     </label>
                     <input
@@ -751,9 +1101,18 @@ export default function ProntidaoClient({
                           minQuestionsYear: e.target.value ? Number(e.target.value) : null,
                         })
                       }
-                      className="w-full px-3 py-1.5 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 font-semibold"
+                      style={{
+                        width: "100%",
+                        padding: "8px 12px",
+                        border: "1px solid var(--card-border)",
+                        borderRadius: "10px",
+                        background: "var(--card-bg)",
+                        color: "var(--heading-color)",
+                        fontWeight: 600,
+                        fontSize: "12px",
+                      }}
                     />
-                    <span className="text-[10px] text-gray-400">
+                    <span style={{ fontSize: "10px", color: "var(--chumbo)" }}>
                       Referência proposta pelo Dr. Filipe: 12.000 questões
                     </span>
                   </div>
@@ -761,28 +1120,35 @@ export default function ProntidaoClient({
               </div>
 
               {/* Regra 2: Consistência */}
-              <div className="p-3.5 rounded-lg border border-gray-200 dark:border-gray-800 space-y-3">
-                <div className="flex items-center justify-between">
-                  <label className="font-bold text-gray-900 dark:text-white flex items-center gap-2 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={tempConfig.consistencyRuleEnabled}
-                      onChange={(e) =>
-                        setTempConfig({
-                          ...tempConfig,
-                          consistencyRuleEnabled: e.target.checked,
-                        })
-                      }
-                      className="rounded text-teal-600 focus:ring-teal-500"
-                    />
-                    <span>Habilitar Regra de Consistência em Simulados</span>
-                  </label>
-                </div>
+              <div
+                style={{
+                  padding: "14px 16px",
+                  borderRadius: "12px",
+                  border: "1px solid var(--card-border)",
+                  background: "var(--input-bg)",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "10px",
+                }}
+              >
+                <label style={{ fontWeight: 700, color: "var(--heading-color)", display: "flex", alignItems: "center", gap: "8px", cursor: "pointer" }}>
+                  <input
+                    type="checkbox"
+                    checked={tempConfig.consistencyRuleEnabled}
+                    onChange={(e) =>
+                      setTempConfig({
+                        ...tempConfig,
+                        consistencyRuleEnabled: e.target.checked,
+                      })
+                    }
+                  />
+                  <span>Habilitar Regra de Consistência em Simulados</span>
+                </label>
 
                 {tempConfig.consistencyRuleEnabled && (
-                  <div className="grid grid-cols-2 gap-3 pl-6">
-                    <div className="space-y-1">
-                      <label className="text-[11px] text-gray-500">X · Nota Mínima (%):</label>
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "10px", paddingLeft: "22px" }}>
+                    <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+                      <label style={{ fontSize: "11px", color: "var(--chumbo)" }}>X · Nota Mínima (%):</label>
                       <input
                         type="number"
                         step="0.5"
@@ -794,11 +1160,20 @@ export default function ProntidaoClient({
                             minScorePercent: e.target.value ? Number(e.target.value) : null,
                           })
                         }
-                        className="w-full px-3 py-1.5 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 font-semibold"
+                        style={{
+                          width: "100%",
+                          padding: "8px 12px",
+                          border: "1px solid var(--card-border)",
+                          borderRadius: "10px",
+                          background: "var(--card-bg)",
+                          color: "var(--heading-color)",
+                          fontWeight: 600,
+                          fontSize: "12px",
+                        }}
                       />
                     </div>
-                    <div className="space-y-1">
-                      <label className="text-[11px] text-gray-500">Y · Qtd de Simulados:</label>
+                    <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+                      <label style={{ fontSize: "11px", color: "var(--chumbo)" }}>Y · Qtd de Simulados:</label>
                       <input
                         type="number"
                         min="1"
@@ -810,7 +1185,16 @@ export default function ProntidaoClient({
                             minExamsCount: e.target.value ? Number(e.target.value) : null,
                           })
                         }
-                        className="w-full px-3 py-1.5 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 font-semibold"
+                        style={{
+                          width: "100%",
+                          padding: "8px 12px",
+                          border: "1px solid var(--card-border)",
+                          borderRadius: "10px",
+                          background: "var(--card-bg)",
+                          color: "var(--heading-color)",
+                          fontWeight: 600,
+                          fontSize: "12px",
+                        }}
                       />
                     </div>
                   </div>
@@ -818,13 +1202,23 @@ export default function ProntidaoClient({
               </div>
 
               {/* Rótulos dos 3 Níveis Neutros */}
-              <div className="p-3.5 rounded-lg border border-gray-200 dark:border-gray-800 space-y-2">
-                <span className="font-bold text-gray-900 dark:text-white block">
+              <div
+                style={{
+                  padding: "14px 16px",
+                  borderRadius: "12px",
+                  border: "1px solid var(--card-border)",
+                  background: "var(--input-bg)",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "10px",
+                }}
+              >
+                <span style={{ fontWeight: 700, color: "var(--heading-color)", display: "block" }}>
                   Rótulos Neutros dos 3 Níveis (Escolha Médica)
                 </span>
-                <div className="grid grid-cols-3 gap-2">
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "8px" }}>
                   <div>
-                    <label className="text-[10px] text-emerald-700 font-semibold">Nível Alto:</label>
+                    <label style={{ fontSize: "10px", color: "#059669", fontWeight: 700, display: "block", marginBottom: "4px" }}>Nível Alto:</label>
                     <input
                       type="text"
                       value={tempConfig.levelLabels.high}
@@ -834,11 +1228,19 @@ export default function ProntidaoClient({
                           levelLabels: { ...tempConfig.levelLabels, high: e.target.value },
                         })
                       }
-                      className="w-full px-2.5 py-1 border border-gray-300 dark:border-gray-700 rounded bg-white dark:bg-gray-800"
+                      style={{
+                        width: "100%",
+                        padding: "7px 10px",
+                        border: "1px solid var(--card-border)",
+                        borderRadius: "8px",
+                        background: "var(--card-bg)",
+                        color: "var(--heading-color)",
+                        fontSize: "12px",
+                      }}
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] text-amber-700 font-semibold">Nível Médio:</label>
+                    <label style={{ fontSize: "10px", color: "#D97706", fontWeight: 700, display: "block", marginBottom: "4px" }}>Nível Médio:</label>
                     <input
                       type="text"
                       value={tempConfig.levelLabels.medium}
@@ -848,11 +1250,19 @@ export default function ProntidaoClient({
                           levelLabels: { ...tempConfig.levelLabels, medium: e.target.value },
                         })
                       }
-                      className="w-full px-2.5 py-1 border border-gray-300 dark:border-gray-700 rounded bg-white dark:bg-gray-800"
+                      style={{
+                        width: "100%",
+                        padding: "7px 10px",
+                        border: "1px solid var(--card-border)",
+                        borderRadius: "8px",
+                        background: "var(--card-bg)",
+                        color: "var(--heading-color)",
+                        fontSize: "12px",
+                      }}
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] text-rose-700 font-semibold">Nível Baixo:</label>
+                    <label style={{ fontSize: "10px", color: "#E11D48", fontWeight: 700, display: "block", marginBottom: "4px" }}>Nível Baixo:</label>
                     <input
                       type="text"
                       value={tempConfig.levelLabels.low}
@@ -862,15 +1272,30 @@ export default function ProntidaoClient({
                           levelLabels: { ...tempConfig.levelLabels, low: e.target.value },
                         })
                       }
-                      className="w-full px-2.5 py-1 border border-gray-300 dark:border-gray-700 rounded bg-white dark:bg-gray-800"
+                      style={{
+                        width: "100%",
+                        padding: "7px 10px",
+                        border: "1px solid var(--card-border)",
+                        borderRadius: "8px",
+                        background: "var(--card-bg)",
+                        color: "var(--heading-color)",
+                        fontSize: "12px",
+                      }}
                     />
                   </div>
                 </div>
               </div>
 
               {/* Opção de Exibir para o Aluno */}
-              <div className="p-3.5 rounded-lg border border-gray-200 dark:border-gray-800">
-                <label className="flex items-center gap-2 cursor-pointer font-semibold text-gray-800 dark:text-gray-200">
+              <div
+                style={{
+                  padding: "14px 16px",
+                  borderRadius: "12px",
+                  border: "1px solid var(--card-border)",
+                  background: "var(--input-bg)",
+                }}
+              >
+                <label style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer", fontWeight: 600, color: "var(--heading-color)" }}>
                   <input
                     type="checkbox"
                     checked={tempConfig.showToStudents}
@@ -880,27 +1305,54 @@ export default function ProntidaoClient({
                         showToStudents: e.target.checked,
                       })
                     }
-                    className="rounded text-teal-600 focus:ring-teal-500"
                   />
                   <span>Exibir Indicador de Prontidão no Portal do Estudante</span>
                 </label>
-                <p className="text-[10px] text-gray-500 pl-6 mt-0.5">
+                <p style={{ fontSize: "10px", color: "var(--chumbo)", paddingLeft: "22px", marginTop: "4px", marginBottom: 0 }}>
                   Se desmarcado, apenas a Direção, Coordenação e Docentes visualizam a prontidão.
                 </p>
               </div>
             </div>
 
-            <div className="p-3.5 border-t border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/50 flex justify-end gap-2">
+            <div
+              style={{
+                padding: "14px 22px",
+                borderTop: "1px solid var(--card-border)",
+                background: "var(--input-bg)",
+                display: "flex",
+                justifyContent: "flex-end",
+                gap: "8px",
+              }}
+            >
               <button
                 onClick={() => setIsConfigModalOpen(false)}
-                className="px-3.5 py-1.5 rounded-lg bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 font-medium text-xs"
+                style={{
+                  padding: "8px 14px",
+                  borderRadius: "10px",
+                  border: "1px solid var(--card-border)",
+                  background: "var(--card-bg)",
+                  color: "var(--heading-color)",
+                  fontWeight: 500,
+                  fontSize: "12px",
+                  cursor: "pointer",
+                }}
               >
                 Cancelar
               </button>
               <button
                 onClick={handleSaveConfig}
                 disabled={isPendingConfig}
-                className="px-4 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-medium text-xs shadow-sm transition-colors"
+                style={{
+                  padding: "8px 16px",
+                  borderRadius: "10px",
+                  border: "none",
+                  background: "var(--pulso)",
+                  color: "#FFFFFF",
+                  fontWeight: 600,
+                  fontSize: "12px",
+                  cursor: isPendingConfig ? "not-allowed" : "pointer",
+                  opacity: isPendingConfig ? 0.6 : 1,
+                }}
               >
                 {isPendingConfig ? "Salvando..." : "Salvar e Recalcular"}
               </button>
@@ -910,13 +1362,29 @@ export default function ProntidaoClient({
       )}
 
       {/* ── 9. RODAPÉ PADRONIZADO BASE / PERÍODO / FONTE ── */}
-      <div className="p-3.5 rounded-lg border border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-900 text-[11px] text-gray-500 dark:text-gray-400 flex flex-wrap items-center justify-between gap-3">
+      <div
+        style={{
+          marginTop: "18px",
+          padding: "14px 18px",
+          borderRadius: "12px",
+          border: "1px solid var(--card-border)",
+          background: "var(--card-bg)",
+          boxShadow: "var(--card-shadow)",
+          fontSize: "11px",
+          color: "var(--chumbo)",
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: "10px",
+        }}
+      >
         <div>
           <strong>Base:</strong> Histórico de treino e simulados institucionais ·{" "}
           <strong>Período:</strong> Ciclo letivo 2026 ·{" "}
           <strong>Fonte:</strong> MedPleni Prontidão Pedagógica (Voto Dr. Filipe)
         </div>
-        <div className="text-gray-400 dark:text-gray-500">
+        <div>
           Calibração com dados reais do ENAMED no encerramento do ciclo
         </div>
       </div>
