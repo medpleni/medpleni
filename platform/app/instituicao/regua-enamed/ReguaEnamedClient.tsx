@@ -254,7 +254,7 @@ export function ReguaEnamedClient({ overview, userRole = "coordenador" }: ReguaE
       </div>
 
       {/* Conteúdo Detalhado da Etapa */}
-      <div className="space-y-6">
+      <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
           {/* Seção 1: Simulados da Etapa */}
           <div
             style={{
@@ -463,20 +463,70 @@ export function ReguaEnamedClient({ overview, userRole = "coordenador" }: ReguaE
 
       {/* Modal de Marco Regulatório Oficial */}
       {showRegulatoryModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-          <div className="bg-card border border-border rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-border pb-3">
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 50,
+            background: "rgba(10, 14, 24, 0.65)",
+            backdropFilter: "blur(4px)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "16px",
+          }}
+        >
+          <div
+            style={{
+              background: "var(--card-bg)",
+              border: "1px solid var(--card-border)",
+              borderRadius: "16px",
+              maxWidth: "680px",
+              width: "100%",
+              padding: "24px",
+              boxShadow: "0 24px 60px rgba(0, 0, 0, 0.28)",
+              display: "flex",
+              flexDirection: "column",
+              gap: "16px",
+              maxHeight: "90vh",
+              overflowY: "auto",
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                borderBottom: "1px solid var(--card-border)",
+                paddingBottom: "14px",
+                gap: "12px",
+              }}
+            >
               <div>
-                <h3 className="text-lg font-bold text-foreground">Marco Regulatório do ENAMED</h3>
-                <p className="text-xs text-muted-foreground">
+                <h3 style={{ fontSize: "17px", fontWeight: 700, color: "var(--heading-color)", margin: 0 }}>
+                  Marco Regulatório do ENAMED
+                </h3>
+                <p style={{ fontSize: "12px", color: "var(--chumbo)", marginTop: "3px", marginBottom: 0 }}>
                   Informações regulatórias e normativas oficiais por etapa
                 </p>
               </div>
               <button
                 onClick={() => setShowRegulatoryModal(false)}
-                className="text-muted-foreground hover:text-foreground p-1 rounded-lg"
+                style={{
+                  width: "30px",
+                  height: "30px",
+                  borderRadius: "8px",
+                  border: "1px solid var(--card-border)",
+                  background: "var(--input-bg)",
+                  color: "var(--chumbo)",
+                  cursor: "pointer",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  flexShrink: 0,
+                }}
               >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <line x1="18" y1="6" x2="6" y2="18" />
                   <line x1="6" y1="6" x2="18" y2="18" />
                 </svg>
@@ -484,27 +534,37 @@ export function ReguaEnamedClient({ overview, userRole = "coordenador" }: ReguaE
             </div>
 
             {/* Aviso Obrigatório: Conteúdo a preencher pelo Mario */}
-            <div className="bg-muted/50 border border-border rounded-lg p-3 text-xs text-muted-foreground">
-              <span className="font-semibold text-foreground">Nota de Governança Institucional:</span> Os dados
+            <div
+              style={{
+                background: "var(--input-bg)",
+                border: "1px solid var(--card-border)",
+                borderRadius: "10px",
+                padding: "12px 14px",
+                fontSize: "12px",
+                color: "var(--chumbo)",
+                lineHeight: 1.55,
+              }}
+            >
+              <span style={{ fontWeight: 700, color: "var(--heading-color)" }}>Nota de Governança Institucional:</span> Os dados
               normativos e marcos legais abaixo devem ser revisados e validados pelo coordenador geral de produto
               (Mario Lopes) com base nas fontes e editais oficiais do INEP e MEC.
             </div>
 
             {/* Tabela do Marco Geral */}
-            <div className="space-y-3">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-primary">
+            <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+              <h4 style={{ fontSize: "11px", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--pulso)", margin: 0 }}>
                 Diretrizes Gerais do Exame
               </h4>
-              <div className="grid grid-cols-2 gap-2 text-xs">
-                <div className="p-2.5 rounded border border-border bg-muted/20">
-                  <div className="text-[10px] text-muted-foreground">Lei Federal de Criação</div>
-                  <div className="font-mono text-xs text-foreground mt-0.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2" style={{ gap: "10px", fontSize: "12px" }}>
+                <div style={{ padding: "12px", borderRadius: "10px", border: "1px solid var(--card-border)", background: "var(--input-bg)" }}>
+                  <div style={{ fontSize: "10px", color: "var(--chumbo)" }}>Lei Federal de Criação</div>
+                  <div style={{ fontFamily: "monospace", fontSize: "12px", color: "var(--heading-color)", marginTop: "4px", fontWeight: 600 }}>
                     {REGUA_ENAMED_CONTENT.generalFramework.governingLaw}
                   </div>
                 </div>
-                <div className="p-2.5 rounded border border-border bg-muted/20">
-                  <div className="text-[10px] text-muted-foreground">Portaria Normativa MEC/INEP</div>
-                  <div className="font-mono text-xs text-foreground mt-0.5">
+                <div style={{ padding: "12px", borderRadius: "10px", border: "1px solid var(--card-border)", background: "var(--input-bg)" }}>
+                  <div style={{ fontSize: "10px", color: "var(--chumbo)" }}>Portaria Normativa MEC/INEP</div>
+                  <div style={{ fontFamily: "monospace", fontSize: "12px", color: "var(--heading-color)", marginTop: "4px", fontWeight: 600 }}>
                     {REGUA_ENAMED_CONTENT.generalFramework.decreeOrdinance}
                   </div>
                 </div>
@@ -512,42 +572,51 @@ export function ReguaEnamedClient({ overview, userRole = "coordenador" }: ReguaE
             </div>
 
             {/* Parâmetros Específicos por Etapa */}
-            <div className="space-y-3 pt-2">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-primary">
+            <div style={{ display: "flex", flexDirection: "column", gap: "10px", paddingTop: "4px" }}>
+              <h4 style={{ fontSize: "11px", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--pulso)", margin: 0 }}>
                 Parâmetros Específicos da {stageData.regulatory.title}
               </h4>
-              <div className="space-y-2 text-xs">
-                <div className="flex justify-between p-2.5 rounded border border-border bg-muted/10">
-                  <span className="text-muted-foreground">Edital INEP Específico:</span>
-                  <span className="font-mono text-foreground">
+              <div style={{ display: "flex", flexDirection: "column", gap: "8px", fontSize: "12px" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", padding: "10px 12px", borderRadius: "10px", border: "1px solid var(--card-border)", background: "var(--input-bg)" }}>
+                  <span style={{ color: "var(--chumbo)" }}>Edital INEP Específico:</span>
+                  <span style={{ fontFamily: "monospace", color: "var(--heading-color)", fontWeight: 600 }}>
                     {stageData.regulatory.officialFramework.inepNotice}
                   </span>
                 </div>
-                <div className="flex justify-between p-2.5 rounded border border-border bg-muted/10">
-                  <span className="text-muted-foreground">Data de Publicação / Vigência:</span>
-                  <span className="font-mono text-foreground">
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", padding: "10px 12px", borderRadius: "10px", border: "1px solid var(--card-border)", background: "var(--input-bg)" }}>
+                  <span style={{ color: "var(--chumbo)" }}>Data de Publicação / Vigência:</span>
+                  <span style={{ fontFamily: "monospace", color: "var(--heading-color)", fontWeight: 600 }}>
                     {stageData.regulatory.officialFramework.publicationDate}
                   </span>
                 </div>
-                <div className="flex justify-between p-2.5 rounded border border-border bg-muted/10">
-                  <span className="text-muted-foreground">Peso no Escore Final:</span>
-                  <span className="font-mono text-foreground">
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", padding: "10px 12px", borderRadius: "10px", border: "1px solid var(--card-border)", background: "var(--input-bg)" }}>
+                  <span style={{ color: "var(--chumbo)" }}>Peso no Escore Final:</span>
+                  <span style={{ fontFamily: "monospace", color: "var(--heading-color)", fontWeight: 600 }}>
                     {stageData.regulatory.officialFramework.stageWeight}
                   </span>
                 </div>
-                <div className="flex justify-between p-2.5 rounded border border-border bg-muted/10">
-                  <span className="text-muted-foreground">Linha de Corte da Plataforma:</span>
-                  <span className="font-semibold text-foreground">
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", padding: "10px 12px", borderRadius: "10px", border: "1px solid var(--card-border)", background: "var(--input-bg)" }}>
+                  <span style={{ color: "var(--chumbo)" }}>Linha de Corte da Plataforma:</span>
+                  <span style={{ fontWeight: 700, color: "var(--heading-color)" }}>
                     {stageData.regulatory.officialFramework.minimumThreshold}
                   </span>
                 </div>
               </div>
             </div>
 
-            <div className="flex justify-end pt-3 border-t border-border">
+            <div style={{ display: "flex", justifyContent: "flex-end", paddingTop: "12px", borderTop: "1px solid var(--card-border)" }}>
               <button
                 onClick={() => setShowRegulatoryModal(false)}
-                className="px-4 py-2 text-xs font-semibold rounded-lg bg-secondary text-secondary-foreground hover:bg-secondary/80 transition"
+                style={{
+                  padding: "8px 16px",
+                  fontSize: "12px",
+                  fontWeight: 600,
+                  borderRadius: "10px",
+                  border: "none",
+                  background: "var(--pulso)",
+                  color: "#FFFFFF",
+                  cursor: "pointer",
+                }}
               >
                 Fechar
               </button>
