@@ -52,7 +52,9 @@ export default function GovernancaClient({
   const [isArchiveModalOpen, setIsArchiveModalOpen] = useState(false);
 
   // Modal de Dicionário de Dados Exportado
-  const [exportedDict, setExportedDict] = useState<any[] | null>(null);
+  const [exportedDict, setExportedDict] = useState<
+    Array<{ fieldName: string; dataType: string; description: string; legalBase: string }> | null
+  >(null);
 
   // Filtro de logs de auditoria
   const filteredAuditLogs = selectedEventType === "todos"
@@ -218,7 +220,7 @@ export default function GovernancaClient({
         ].map((tab) => (
           <button
             key={tab.id}
-            onClick={() => setActiveTab(tab.id as any)}
+            onClick={() => setActiveTab(tab.id as "acessos" | "auditoria" | "privacidade" | "retencao")}
             style={{
               padding: "10px 4px",
               fontSize: "13px",
@@ -251,30 +253,64 @@ export default function GovernancaClient({
 
       {/* ── ABA 1: CONSULTA AO REGISTRO DE ACESSO A DADOS INDIVIDUAIS ── */}
       {activeTab === "acessos" && (
-        <div className="bg-card border border-border rounded-xl p-5 shadow-sm space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div
+          style={{
+            background: "var(--card-bg)",
+            border: "1px solid var(--card-border)",
+            borderRadius: "16px",
+            padding: "20px 24px",
+            boxShadow: "var(--card-shadow)",
+            display: "flex",
+            flexDirection: "column",
+            gap: "16px",
+          }}
+        >
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "12px" }}>
             <div>
-              <h2 className="text-base font-bold text-foreground">
+              <h2 style={{ fontSize: "16px", fontWeight: 700, color: "var(--heading-color)", margin: 0 }}>
                 Registro de Acessos a Perfis Individuais
               </h2>
-              <p className="text-xs text-muted-foreground">
+              <p style={{ fontSize: "12px", color: "var(--chumbo)", marginTop: "3px", marginBottom: 0 }}>
                 Histórico auditado de todas as visualizações a dados sensíveis de discentes por docentes e gestores
               </p>
             </div>
-            <div className="flex items-center gap-2">
+            <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
               <input
                 type="text"
                 placeholder="Buscar por discente ou autor..."
                 value={accessSearch}
                 onChange={(e) => setAccessSearch(e.target.value)}
-                className="px-3 py-1.5 rounded-lg border border-border bg-background text-xs w-56"
+                style={{
+                  padding: "8px 12px",
+                  borderRadius: "10px",
+                  border: "1px solid var(--card-border)",
+                  background: "var(--input-bg)",
+                  color: "var(--heading-color)",
+                  fontSize: "12px",
+                  width: "224px",
+                  maxWidth: "100%",
+                }}
               />
               <button
                 onClick={handleExportAccessLogs}
                 disabled={isPending}
-                className="px-3 py-1.5 rounded-lg bg-primary text-primary-foreground font-semibold text-xs hover:bg-primary/90 transition shadow-sm flex items-center gap-1.5 shrink-0"
+                style={{
+                  padding: "8px 14px",
+                  borderRadius: "10px",
+                  border: "none",
+                  background: "var(--pulso)",
+                  color: "#FFFFFF",
+                  fontWeight: 600,
+                  fontSize: "12px",
+                  cursor: isPending ? "not-allowed" : "pointer",
+                  opacity: isPending ? 0.6 : 1,
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  flexShrink: 0,
+                }}
               >
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                   <polyline points="7 10 12 15 17 10" />
                   <line x1="12" y1="15" x2="12" y2="3" />
@@ -284,46 +320,66 @@ export default function GovernancaClient({
             </div>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-muted/50 text-muted-foreground uppercase text-[10px] tracking-wider border-b border-border">
+          <div style={{ overflowX: "auto", border: "1px solid var(--card-border)", borderRadius: "12px" }}>
+            <table style={{ width: "100%", textAlign: "left", fontSize: "12px", borderCollapse: "collapse" }}>
+              <thead
+                style={{
+                  background: "var(--table-header-bg, var(--input-bg))",
+                  color: "var(--chumbo)",
+                  textTransform: "uppercase",
+                  fontSize: "10px",
+                  letterSpacing: "0.05em",
+                  borderBottom: "1px solid var(--card-border)",
+                }}
+              >
                 <tr>
-                  <th className="py-2.5 px-3">Data / Hora</th>
-                  <th className="py-2.5 px-3">Autor do Acesso</th>
-                  <th className="py-2.5 px-3">Papel</th>
-                  <th className="py-2.5 px-3">Estudante Acessado</th>
-                  <th className="py-2.5 px-3">Contexto</th>
-                  <th className="py-2.5 px-3">Justificativa Acadêmica</th>
+                  <th style={{ padding: "11px 12px", fontWeight: 700 }}>Data / Hora</th>
+                  <th style={{ padding: "11px 12px", fontWeight: 700 }}>Autor do Acesso</th>
+                  <th style={{ padding: "11px 12px", fontWeight: 700 }}>Papel</th>
+                  <th style={{ padding: "11px 12px", fontWeight: 700 }}>Estudante Acessado</th>
+                  <th style={{ padding: "11px 12px", fontWeight: 700 }}>Contexto</th>
+                  <th style={{ padding: "11px 12px", fontWeight: 700 }}>Justificativa Acadêmica</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border">
+              <tbody>
                 {filteredAccessLogs.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-8 text-center text-muted-foreground text-xs">
+                    <td colSpan={6} style={{ padding: "32px 16px", textAlign: "center", color: "var(--chumbo)", fontSize: "12px" }}>
                       Nenhum registro de acesso individual localizado para os critérios informados.
                     </td>
                   </tr>
                 ) : (
-                  filteredAccessLogs.map((log) => (
-                    <tr key={log.id} className="hover:bg-muted/30">
-                      <td className="py-3 px-3 text-muted-foreground font-mono whitespace-nowrap">
+                  filteredAccessLogs.map((log, idx) => (
+                    <tr key={log.id} style={{ borderTop: idx > 0 ? "1px solid var(--card-border)" : "none" }}>
+                      <td style={{ padding: "12px", color: "var(--chumbo)", fontFamily: "monospace", whiteSpace: "nowrap" }}>
                         {new Date(log.createdAt).toLocaleString("pt-BR")}
                       </td>
-                      <td className="py-3 px-3 font-semibold text-foreground">
+                      <td style={{ padding: "12px", fontWeight: 600, color: "var(--heading-color)" }}>
                         {log.accessedByName}
                       </td>
-                      <td className="py-3 px-3">
-                        <span className="px-2 py-0.5 rounded text-[10px] uppercase font-bold bg-muted text-muted-foreground">
+                      <td style={{ padding: "12px" }}>
+                        <span
+                          style={{
+                            padding: "3px 8px",
+                            borderRadius: "6px",
+                            fontSize: "10px",
+                            textTransform: "uppercase",
+                            fontWeight: 700,
+                            background: "var(--input-bg)",
+                            border: "1px solid var(--card-border)",
+                            color: "var(--heading-color)",
+                          }}
+                        >
                           {log.accessedByRole}
                         </span>
                       </td>
-                      <td className="py-3 px-3 font-medium text-foreground">
+                      <td style={{ padding: "12px", fontWeight: 600, color: "var(--heading-color)" }}>
                         {log.studentName || log.studentUserId}
                       </td>
-                      <td className="py-3 px-3 text-muted-foreground">
+                      <td style={{ padding: "12px", color: "var(--chumbo)" }}>
                         {log.context}
                       </td>
-                      <td className="py-3 px-3 text-muted-foreground italic">
+                      <td style={{ padding: "12px", color: "var(--chumbo)", fontStyle: "italic" }}>
                         {log.justification || "Acompanhamento formativo"}
                       </td>
                     </tr>
@@ -337,23 +393,42 @@ export default function GovernancaClient({
 
       {/* ── ABA 2: TRILHA DE AUDITORIA IMUTÁVEL ── */}
       {activeTab === "auditoria" && (
-        <div className="bg-card border border-border rounded-xl p-5 shadow-sm space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div
+          style={{
+            background: "var(--card-bg)",
+            border: "1px solid var(--card-border)",
+            borderRadius: "16px",
+            padding: "20px 24px",
+            boxShadow: "var(--card-shadow)",
+            display: "flex",
+            flexDirection: "column",
+            gap: "16px",
+          }}
+        >
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "12px" }}>
             <div>
-              <h2 className="text-base font-bold text-foreground">
+              <h2 style={{ fontSize: "16px", fontWeight: 700, color: "var(--heading-color)", margin: 0 }}>
                 Trilha de Auditoria Imutável do Sistema
               </h2>
-              <p className="text-xs text-muted-foreground">
+              <p style={{ fontSize: "12px", color: "var(--chumbo)", marginTop: "3px", marginBottom: 0 }}>
                 Eventos críticos protegidos por trigger no banco contra alteração ou exclusão
               </p>
             </div>
 
-            <div className="flex items-center gap-2">
-              <span className="text-xs text-muted-foreground">Filtrar por Evento:</span>
+            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+              <span style={{ fontSize: "12px", color: "var(--chumbo)", fontWeight: 500 }}>Filtrar por Evento:</span>
               <select
                 value={selectedEventType}
                 onChange={(e) => setSelectedEventType(e.target.value)}
-                className="px-2.5 py-1.5 rounded-lg border border-border bg-background text-xs font-semibold"
+                style={{
+                  padding: "8px 12px",
+                  borderRadius: "10px",
+                  border: "1px solid var(--card-border)",
+                  background: "var(--input-bg)",
+                  color: "var(--heading-color)",
+                  fontSize: "12px",
+                  fontWeight: 600,
+                }}
               >
                 <option value="todos">Todos os Eventos ({auditLogs.length})</option>
                 {Object.entries(AUDIT_EVENT_LABELS).map(([key, item]) => (
@@ -365,53 +440,75 @@ export default function GovernancaClient({
             </div>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-muted/50 text-muted-foreground uppercase text-[10px] tracking-wider border-b border-border">
+          <div style={{ overflowX: "auto", border: "1px solid var(--card-border)", borderRadius: "12px" }}>
+            <table style={{ width: "100%", textAlign: "left", fontSize: "12px", borderCollapse: "collapse" }}>
+              <thead
+                style={{
+                  background: "var(--table-header-bg, var(--input-bg))",
+                  color: "var(--chumbo)",
+                  textTransform: "uppercase",
+                  fontSize: "10px",
+                  letterSpacing: "0.05em",
+                  borderBottom: "1px solid var(--card-border)",
+                }}
+              >
                 <tr>
-                  <th className="py-2.5 px-3">Data / Hora</th>
-                  <th className="py-2.5 px-3">Evento Auditado</th>
-                  <th className="py-2.5 px-3">Responsável</th>
-                  <th className="py-2.5 px-3">Alvo da Ação</th>
-                  <th className="py-2.5 px-3">Detalhes e Parâmetros</th>
+                  <th style={{ padding: "11px 12px", fontWeight: 700 }}>Data / Hora</th>
+                  <th style={{ padding: "11px 12px", fontWeight: 700 }}>Evento Auditado</th>
+                  <th style={{ padding: "11px 12px", fontWeight: 700 }}>Responsável</th>
+                  <th style={{ padding: "11px 12px", fontWeight: 700 }}>Alvo da Ação</th>
+                  <th style={{ padding: "11px 12px", fontWeight: 700 }}>Detalhes e Parâmetros</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border">
+              <tbody>
                 {filteredAuditLogs.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-8 text-center text-muted-foreground text-xs">
+                    <td colSpan={5} style={{ padding: "32px 16px", textAlign: "center", color: "var(--chumbo)", fontSize: "12px" }}>
                       Nenhum evento registrado para o filtro selecionado.
                     </td>
                   </tr>
                 ) : (
-                  filteredAuditLogs.map((log) => {
+                  filteredAuditLogs.map((log, idx) => {
                     const eventMeta = AUDIT_EVENT_LABELS[log.eventType] || { label: log.eventType, severity: "info" };
+                    const sevBg =
+                      eventMeta.severity === "critical"
+                        ? "rgba(244, 63, 94, 0.12)"
+                        : eventMeta.severity === "warning"
+                        ? "rgba(245, 158, 11, 0.14)"
+                        : "rgba(37, 99, 235, 0.12)";
+                    const sevColor =
+                      eventMeta.severity === "critical"
+                        ? "#BE123C"
+                        : eventMeta.severity === "warning"
+                        ? "#B45309"
+                        : "#2563EB";
                     return (
-                      <tr key={log.id} className="hover:bg-muted/30">
-                        <td className="py-3 px-3 text-muted-foreground font-mono whitespace-nowrap">
+                      <tr key={log.id} style={{ borderTop: idx > 0 ? "1px solid var(--card-border)" : "none" }}>
+                        <td style={{ padding: "12px", color: "var(--chumbo)", fontFamily: "monospace", whiteSpace: "nowrap" }}>
                           {new Date(log.createdAt).toLocaleString("pt-BR")}
                         </td>
-                        <td className="py-3 px-3">
+                        <td style={{ padding: "12px" }}>
                           <span
-                            className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                              eventMeta.severity === "critical"
-                                ? "bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-500/20"
-                                : eventMeta.severity === "warning"
-                                ? "bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20"
-                                : "bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-500/20"
-                            }`}
+                            style={{
+                              padding: "3px 8px",
+                              borderRadius: "6px",
+                              fontSize: "10px",
+                              fontWeight: 700,
+                              background: sevBg,
+                              color: sevColor,
+                            }}
                           >
                             {eventMeta.label}
                           </span>
                         </td>
-                        <td className="py-3 px-3">
-                          <div className="font-semibold text-foreground">{log.performedByName}</div>
-                          <div className="text-[10px] text-muted-foreground uppercase">{log.performedByRole}</div>
+                        <td style={{ padding: "12px" }}>
+                          <div style={{ fontWeight: 600, color: "var(--heading-color)" }}>{log.performedByName}</div>
+                          <div style={{ fontSize: "10px", color: "var(--chumbo)", textTransform: "uppercase" }}>{log.performedByRole}</div>
                         </td>
-                        <td className="py-3 px-3 font-medium text-foreground">
+                        <td style={{ padding: "12px", fontWeight: 600, color: "var(--heading-color)" }}>
                           {log.targetLabel || log.targetId || "Institucional"}
                         </td>
-                        <td className="py-3 px-3 font-mono text-[11px] text-muted-foreground max-w-xs truncate">
+                        <td className="max-w-xs truncate" style={{ padding: "12px", fontFamily: "monospace", fontSize: "11px", color: "var(--chumbo)" }}>
                           {JSON.stringify(log.details)}
                         </td>
                       </tr>
@@ -426,26 +523,61 @@ export default function GovernancaClient({
 
       {/* ── ABA 3: POLÍTICA DE PRIVACIDADE E DADOS (TEXTO EDITÁVEL) ── */}
       {activeTab === "privacidade" && (
-        <div className="bg-card border border-border rounded-xl p-6 shadow-sm space-y-6">
-          <div className="border-b border-border pb-4">
-            <h2 className="text-base font-bold text-foreground">
+        <div
+          style={{
+            background: "var(--card-bg)",
+            border: "1px solid var(--card-border)",
+            borderRadius: "16px",
+            padding: "22px 24px",
+            boxShadow: "var(--card-shadow)",
+            display: "flex",
+            flexDirection: "column",
+            gap: "18px",
+          }}
+        >
+          <div style={{ borderBottom: "1px solid var(--card-border)", paddingBottom: "14px" }}>
+            <h2 style={{ fontSize: "16px", fontWeight: 700, color: "var(--heading-color)", margin: 0 }}>
               Política de Privacidade e Governança de Dados da Instituição
             </h2>
-            <p className="text-xs text-muted-foreground mt-0.5">
+            <p style={{ fontSize: "12px", color: "var(--chumbo)", marginTop: "4px", marginBottom: 0 }}>
               Transparência pública sobre a coleta, finalidades educacionais, permissões e diretrizes de sigilo
             </p>
           </div>
 
-          <div className="space-y-6">
+          <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
             {PRIVACY_AND_DATA_POLICY_SECTIONS.map((sec) => (
-              <div key={sec.id} className="p-4 border border-border rounded-xl bg-muted/10 space-y-2">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-bold text-foreground">{sec.title}</h3>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-500/20">
+              <div
+                key={sec.id}
+                style={{
+                  padding: "16px 18px",
+                  border: "1px solid var(--card-border)",
+                  borderRadius: "12px",
+                  background: "var(--input-bg)",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "8px",
+                }}
+              >
+                <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
+                  <h3 style={{ fontSize: "14px", fontWeight: 700, color: "var(--heading-color)", margin: 0 }}>
+                    {sec.title}
+                  </h3>
+                  <span
+                    style={{
+                      fontSize: "10px",
+                      fontFamily: "monospace",
+                      fontWeight: 700,
+                      padding: "3px 8px",
+                      borderRadius: "6px",
+                      background: "rgba(245, 158, 11, 0.14)",
+                      color: "#B45309",
+                      border: "1px solid rgba(245, 158, 11, 0.3)",
+                    }}
+                  >
                     {sec.responsibleLegalNote}
                   </span>
                 </div>
-                <p className="text-xs text-muted-foreground leading-relaxed">
+                <p style={{ fontSize: "12px", color: "var(--chumbo)", lineHeight: 1.6, margin: 0 }}>
                   {sec.content}
                 </p>
               </div>
@@ -456,95 +588,194 @@ export default function GovernancaClient({
 
       {/* ── ABA 4: RETENÇÃO, ANONIMIZAÇÃO E ENCERRAMENTO ── */}
       {activeTab === "retencao" && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2" style={{ gap: "20px" }}>
           {/* Card 1: Anonimização de Estudante */}
-          <div className="bg-card border border-border rounded-xl p-6 shadow-sm space-y-4">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center font-bold">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                  <circle cx="12" cy="7" r="4" />
-                </svg>
+          <div
+            style={{
+              background: "var(--card-bg)",
+              border: "1px solid var(--card-border)",
+              borderRadius: "16px",
+              padding: "22px 24px",
+              boxShadow: "var(--card-shadow)",
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "space-between",
+              gap: "16px",
+            }}
+          >
+            <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+                <div
+                  style={{
+                    width: "36px",
+                    height: "36px",
+                    borderRadius: "10px",
+                    background: "var(--pulso-dim)",
+                    color: "var(--pulso)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    flexShrink: 0,
+                  }}
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
+                  </svg>
+                </div>
+                <div>
+                  <h3 style={{ fontSize: "14px", fontWeight: 700, color: "var(--heading-color)", margin: 0 }}>
+                    Anonimização a Pedido (LGPD Art. 18)
+                  </h3>
+                  <p style={{ fontSize: "12px", color: "var(--chumbo)", marginTop: "2px", marginBottom: 0 }}>
+                    Desidentificação permanente dos dados pessoais de um discente
+                  </p>
+                </div>
               </div>
-              <div>
-                <h3 className="text-sm font-bold text-foreground">
-                  Anonimização a Pedido (LGPD Art. 18)
-                </h3>
-                <p className="text-xs text-muted-foreground">
-                  Desidentificação permanente dos dados pessoais de um discente
-                </p>
-              </div>
+
+              <p style={{ fontSize: "12px", color: "var(--chumbo)", lineHeight: 1.6, margin: 0 }}>
+                Esta ação desassocia de forma irreversível o nome, e-mail e RA do estudante da base de dados.
+                Os registros de respostas e médias numéricas são mantidos anonimizados para preservar o
+                histórico psicométrico e a curva de notas da turma.
+              </p>
             </div>
 
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              Esta ação desassocia de forma irreversível o nome, e-mail e RA do estudante da base de dados.
-              Os registros de respostas e médias numéricas são mantidos anonimizados para preservar o
-              histórico psicométrico e a curva de notas da turma.
-            </p>
-
-            <button
-              onClick={() => setIsAnonModalOpen(true)}
-              className="px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs transition shadow-sm"
-            >
-              Iniciar Anonimização de Estudante
-            </button>
+            <div>
+              <button
+                onClick={() => setIsAnonModalOpen(true)}
+                style={{
+                  padding: "9px 16px",
+                  borderRadius: "10px",
+                  border: "none",
+                  background: "#D97706",
+                  color: "#FFFFFF",
+                  fontWeight: 600,
+                  fontSize: "12px",
+                  cursor: "pointer",
+                }}
+              >
+                Iniciar Anonimização de Estudante
+              </button>
+            </div>
           </div>
 
           {/* Card 2: Encerramento de Instituição */}
-          <div className="bg-card border border-border rounded-xl p-6 shadow-sm space-y-4">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-rose-500/10 text-rose-600 flex items-center justify-center font-bold">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <rect x="3" y="3" width="18" height="18" rx="2" />
-                  <line x1="9" y1="9" x2="15" y2="15" />
-                  <line x1="15" y1="9" x2="9" y2="15" />
-                </svg>
+          <div
+            style={{
+              background: "var(--card-bg)",
+              border: "1px solid var(--card-border)",
+              borderRadius: "16px",
+              padding: "22px 24px",
+              boxShadow: "var(--card-shadow)",
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "space-between",
+              gap: "16px",
+            }}
+          >
+            <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+                <div
+                  style={{
+                    width: "36px",
+                    height: "36px",
+                    borderRadius: "10px",
+                    background: "rgba(244, 63, 94, 0.12)",
+                    color: "#E11D48",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    flexShrink: 0,
+                  }}
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <line x1="9" y1="9" x2="15" y2="15" />
+                    <line x1="15" y1="9" x2="9" y2="15" />
+                  </svg>
+                </div>
+                <div>
+                  <h3 style={{ fontSize: "14px", fontWeight: 700, color: "var(--heading-color)", margin: 0 }}>
+                    Encerramento e Arquivamento Institucional
+                  </h3>
+                  <p style={{ fontSize: "12px", color: "var(--chumbo)", marginTop: "2px", marginBottom: 0 }}>
+                    Inativação de contrato com exportação integral do acervo
+                  </p>
+                </div>
               </div>
-              <div>
-                <h3 className="text-sm font-bold text-foreground">
-                  Encerramento e Arquivamento Institucional
-                </h3>
-                <p className="text-xs text-muted-foreground">
-                  Inativação de contrato com exportação integral do acervo
-                </p>
-              </div>
+
+              <p style={{ fontSize: "12px", color: "var(--chumbo)", lineHeight: 1.6, margin: 0 }}>
+                Gera o manifesto completo de auditoria e exporta todas as avaliações, folhas corrigidas e
+                provas geradas em arquivo criptografado para custódia da instituição, inativando o acesso
+                operacional da faculdade na plataforma.
+              </p>
             </div>
 
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              Gera o manifesto completo de auditoria e exporta todas as avaliações, folhas corrigidas e
-              provas geradas em arquivo criptografado para custódia da instituição, inativando o acesso
-              operacional da faculdade na plataforma.
-            </p>
-
-            <button
-              onClick={() => setIsArchiveModalOpen(true)}
-              className="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs transition shadow-sm"
-            >
-              Exportar Acervo e Encerrar Instituição
-            </button>
+            <div>
+              <button
+                onClick={() => setIsArchiveModalOpen(true)}
+                style={{
+                  padding: "9px 16px",
+                  borderRadius: "10px",
+                  border: "none",
+                  background: "#E11D48",
+                  color: "#FFFFFF",
+                  fontWeight: 600,
+                  fontSize: "12px",
+                  cursor: "pointer",
+                }}
+              >
+                Exportar Acervo e Encerrar Instituição
+              </button>
+            </div>
           </div>
         </div>
       )}
 
       {/* ── MODAL DE ANONIMIZAÇÃO ── */}
       {isAnonModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-          <div className="bg-card border border-border rounded-xl max-w-md w-full p-6 shadow-xl space-y-4">
-            <h3 className="text-base font-bold text-foreground">
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 50,
+            background: "rgba(10, 14, 24, 0.65)",
+            backdropFilter: "blur(4px)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "16px",
+          }}
+        >
+          <div
+            style={{
+              background: "var(--card-bg)",
+              border: "1px solid var(--card-border)",
+              borderRadius: "16px",
+              maxWidth: "460px",
+              width: "100%",
+              padding: "24px",
+              boxShadow: "0 24px 60px rgba(0, 0, 0, 0.28)",
+              display: "flex",
+              flexDirection: "column",
+              gap: "14px",
+            }}
+          >
+            <h3 style={{ fontSize: "16px", fontWeight: 700, color: "var(--heading-color)", margin: 0 }}>
               Confirmar Anonimização de Estudante
             </h3>
-            <p className="text-xs text-muted-foreground leading-relaxed">
+            <p style={{ fontSize: "12px", color: "var(--chumbo)", lineHeight: 1.55, margin: 0 }}>
               Selecione o estudante que formalizou o pedido de anonimização com base na LGPD.
             </p>
 
             <div>
-              <label className="text-xs font-semibold text-foreground block mb-1">
+              <label style={{ fontSize: "12px", fontWeight: 600, color: "var(--heading-color)", display: "block", marginBottom: "6px" }}>
                 Selecione o Estudante:
               </label>
               <select
                 value={selectedStudentForAnon}
                 onChange={(e) => setSelectedStudentForAnon(e.target.value)}
-                className="w-full p-2 border border-border rounded-lg bg-background text-xs"
+                style={{ width: "100%", padding: "9px 12px", border: "1px solid var(--card-border)", borderRadius: "10px", background: "var(--input-bg)", fontSize: "12px", color: "var(--heading-color)" }}
               >
                 <option value="">Selecione...</option>
                 {studentsList.map((s) => (
@@ -556,22 +787,31 @@ export default function GovernancaClient({
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-foreground block mb-1">
+              <label style={{ fontSize: "12px", fontWeight: 600, color: "var(--heading-color)", display: "block", marginBottom: "6px" }}>
                 Justificativa / Protocolo Formal:
               </label>
               <textarea
                 rows={2}
                 value={anonReason}
                 onChange={(e) => setAnonReason(e.target.value)}
-                className="w-full p-2 border border-border rounded-lg bg-background text-xs"
+                style={{ width: "100%", padding: "9px 12px", border: "1px solid var(--card-border)", borderRadius: "10px", background: "var(--input-bg)", fontSize: "12px", color: "var(--heading-color)" }}
               />
             </div>
 
-            <div className="flex justify-end gap-2 pt-3 border-t border-border">
+            <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px", paddingTop: "12px", borderTop: "1px solid var(--card-border)" }}>
               <button
                 type="button"
                 onClick={() => setIsAnonModalOpen(false)}
-                className="px-3 py-1.5 border border-border rounded-lg text-xs font-medium hover:bg-muted"
+                style={{
+                  padding: "8px 14px",
+                  border: "1px solid var(--card-border)",
+                  borderRadius: "10px",
+                  background: "var(--input-bg)",
+                  color: "var(--heading-color)",
+                  fontSize: "12px",
+                  fontWeight: 500,
+                  cursor: "pointer",
+                }}
               >
                 Cancelar
               </button>
@@ -579,7 +819,17 @@ export default function GovernancaClient({
                 type="button"
                 disabled={!selectedStudentForAnon || isPending}
                 onClick={handleConfirmAnon}
-                className="px-4 py-1.5 bg-amber-600 text-white rounded-lg text-xs font-semibold hover:bg-amber-700 disabled:opacity-50"
+                style={{
+                  padding: "8px 16px",
+                  background: "#D97706",
+                  color: "#FFFFFF",
+                  borderRadius: "10px",
+                  border: "none",
+                  fontSize: "12px",
+                  fontWeight: 600,
+                  cursor: !selectedStudentForAnon || isPending ? "not-allowed" : "pointer",
+                  opacity: !selectedStudentForAnon || isPending ? 0.55 : 1,
+                }}
               >
                 {isPending ? "Processando..." : "Confirmar e Anonimizar"}
               </button>
@@ -590,32 +840,66 @@ export default function GovernancaClient({
 
       {/* ── MODAL DE ENCERRAMENTO ── */}
       {isArchiveModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-          <div className="bg-card border border-border rounded-xl max-w-md w-full p-6 shadow-xl space-y-4">
-            <h3 className="text-base font-bold text-foreground">
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 50,
+            background: "rgba(10, 14, 24, 0.65)",
+            backdropFilter: "blur(4px)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "16px",
+          }}
+        >
+          <div
+            style={{
+              background: "var(--card-bg)",
+              border: "1px solid var(--card-border)",
+              borderRadius: "16px",
+              maxWidth: "460px",
+              width: "100%",
+              padding: "24px",
+              boxShadow: "0 24px 60px rgba(0, 0, 0, 0.28)",
+              display: "flex",
+              flexDirection: "column",
+              gap: "14px",
+            }}
+          >
+            <h3 style={{ fontSize: "16px", fontWeight: 700, color: "var(--heading-color)", margin: 0 }}>
               Encerrar Instituição e Custodiar Acervo
             </h3>
-            <p className="text-xs text-muted-foreground leading-relaxed">
+            <p style={{ fontSize: "12px", color: "var(--chumbo)", lineHeight: 1.55, margin: 0 }}>
               O encerramento gerará o arquivo com todo o histórico avaliativo e marcará a instituição como inativa.
             </p>
 
             <div>
-              <label className="text-xs font-semibold text-foreground block mb-1">
+              <label style={{ fontSize: "12px", fontWeight: 600, color: "var(--heading-color)", display: "block", marginBottom: "6px" }}>
                 Motivo do Encerramento:
               </label>
               <textarea
                 rows={2}
                 value={archiveReason}
                 onChange={(e) => setArchiveReason(e.target.value)}
-                className="w-full p-2 border border-border rounded-lg bg-background text-xs"
+                style={{ width: "100%", padding: "9px 12px", border: "1px solid var(--card-border)", borderRadius: "10px", background: "var(--input-bg)", fontSize: "12px", color: "var(--heading-color)" }}
               />
             </div>
 
-            <div className="flex justify-end gap-2 pt-3 border-t border-border">
+            <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px", paddingTop: "12px", borderTop: "1px solid var(--card-border)" }}>
               <button
                 type="button"
                 onClick={() => setIsArchiveModalOpen(false)}
-                className="px-3 py-1.5 border border-border rounded-lg text-xs font-medium hover:bg-muted"
+                style={{
+                  padding: "8px 14px",
+                  border: "1px solid var(--card-border)",
+                  borderRadius: "10px",
+                  background: "var(--input-bg)",
+                  color: "var(--heading-color)",
+                  fontSize: "12px",
+                  fontWeight: 500,
+                  cursor: "pointer",
+                }}
               >
                 Cancelar
               </button>
@@ -623,7 +907,17 @@ export default function GovernancaClient({
                 type="button"
                 disabled={isPending}
                 onClick={handleConfirmArchive}
-                className="px-4 py-1.5 bg-rose-600 text-white rounded-lg text-xs font-semibold hover:bg-rose-700 disabled:opacity-50"
+                style={{
+                  padding: "8px 16px",
+                  background: "#E11D48",
+                  color: "#FFFFFF",
+                  borderRadius: "10px",
+                  border: "none",
+                  fontSize: "12px",
+                  fontWeight: 600,
+                  cursor: isPending ? "not-allowed" : "pointer",
+                  opacity: isPending ? 0.55 : 1,
+                }}
               >
                 {isPending ? "Exportando..." : "Confirmar Encerramento"}
               </button>
@@ -634,39 +928,106 @@ export default function GovernancaClient({
 
       {/* ── MODAL DO DICIONÁRIO DE DADOS EXPORTADO ── */}
       {exportedDict && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-          <div className="bg-card border border-border rounded-xl max-w-xl w-full p-6 shadow-xl space-y-4 max-h-[85vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-border pb-3">
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 50,
+            background: "rgba(10, 14, 24, 0.65)",
+            backdropFilter: "blur(4px)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "16px",
+          }}
+        >
+          <div
+            style={{
+              background: "var(--card-bg)",
+              border: "1px solid var(--card-border)",
+              borderRadius: "16px",
+              maxWidth: "580px",
+              width: "100%",
+              padding: "24px",
+              boxShadow: "0 24px 60px rgba(0, 0, 0, 0.28)",
+              display: "flex",
+              flexDirection: "column",
+              gap: "16px",
+              maxHeight: "85vh",
+              overflowY: "auto",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", borderBottom: "1px solid var(--card-border)", paddingBottom: "14px", gap: "12px" }}>
               <div>
-                <h3 className="text-base font-bold text-foreground">Dicionário de Dados da Exportação</h3>
-                <p className="text-xs text-muted-foreground">
+                <h3 style={{ fontSize: "16px", fontWeight: 700, color: "var(--heading-color)", margin: 0 }}>
+                  Dicionário de Dados da Exportação
+                </h3>
+                <p style={{ fontSize: "12px", color: "var(--chumbo)", marginTop: "3px", marginBottom: 0 }}>
                   Estrutura técnica e base legal dos campos exportados
                 </p>
               </div>
-              <button onClick={() => setExportedDict(null)} className="text-muted-foreground hover:text-foreground">
+              <button
+                onClick={() => setExportedDict(null)}
+                style={{
+                  width: "28px",
+                  height: "28px",
+                  borderRadius: "8px",
+                  border: "1px solid var(--card-border)",
+                  background: "var(--input-bg)",
+                  color: "var(--chumbo)",
+                  fontSize: "13px",
+                  fontWeight: 700,
+                  cursor: "pointer",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  flexShrink: 0,
+                }}
+              >
                 ✕
               </button>
             </div>
 
-            <div className="space-y-3">
+            <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
               {exportedDict.map((item, idx) => (
-                <div key={idx} className="p-3 border border-border rounded-lg bg-muted/20 text-xs space-y-1">
-                  <div className="flex items-center justify-between font-mono font-bold text-foreground">
+                <div
+                  key={idx}
+                  style={{
+                    padding: "12px 14px",
+                    border: "1px solid var(--card-border)",
+                    borderRadius: "10px",
+                    background: "var(--input-bg)",
+                    fontSize: "12px",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "4px",
+                  }}
+                >
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontFamily: "monospace", fontWeight: 700, color: "var(--heading-color)" }}>
                     <span>{item.fieldName}</span>
-                    <span className="text-[10px] text-muted-foreground">{item.dataType}</span>
+                    <span style={{ fontSize: "10px", color: "var(--chumbo)" }}>{item.dataType}</span>
                   </div>
-                  <p className="text-muted-foreground">{item.description}</p>
-                  <div className="text-[10px] text-primary pt-0.5">
+                  <p style={{ color: "var(--chumbo)", margin: 0, lineHeight: 1.45 }}>{item.description}</p>
+                  <div style={{ fontSize: "10px", color: "var(--pulso)", paddingTop: "2px" }}>
                     <strong>Base Legal:</strong> {item.legalBase}
                   </div>
                 </div>
               ))}
             </div>
 
-            <div className="flex justify-end pt-2 border-t border-border">
+            <div style={{ display: "flex", justifyContent: "flex-end", paddingTop: "12px", borderTop: "1px solid var(--card-border)" }}>
               <button
                 onClick={() => setExportedDict(null)}
-                className="px-4 py-2 bg-secondary text-secondary-foreground text-xs font-semibold rounded-lg hover:bg-secondary/80"
+                style={{
+                  padding: "8px 16px",
+                  background: "var(--pulso)",
+                  color: "#FFFFFF",
+                  fontSize: "12px",
+                  fontWeight: 600,
+                  borderRadius: "10px",
+                  border: "none",
+                  cursor: "pointer",
+                }}
               >
                 Fechar
               </button>
@@ -676,12 +1037,28 @@ export default function GovernancaClient({
       )}
 
       {/* ── RODAPÉ PADRONIZADO BASE / PERÍODO / FONTE ── */}
-      <div className="bg-card border border-border rounded-xl p-4 text-xs text-muted-foreground flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-sm">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+      <div
+        style={{
+          marginTop: "20px",
+          background: "var(--card-bg)",
+          border: "1px solid var(--card-border)",
+          borderRadius: "12px",
+          padding: "14px 18px",
+          fontSize: "12px",
+          color: "var(--chumbo)",
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: "10px",
+          boxShadow: "var(--card-shadow)",
+        }}
+      >
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "10px" }}>
           <span><strong>Base:</strong> Auditoria integral de governança ({accessLogs.length} acessos individuais monitorados)</span>
-          <span className="hidden sm:inline">·</span>
+          <span>·</span>
           <span><strong>Período:</strong> Semestre Letivo 2026.1</span>
-          <span className="hidden sm:inline">·</span>
+          <span>·</span>
           <span><strong>Fonte:</strong> Tabelas imutáveis b2b_governance_audit_logs e individual_access_log</span>
         </div>
         <div>
