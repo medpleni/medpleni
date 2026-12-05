@@ -113,13 +113,25 @@ export default function ConfiguracoesClient({
   const [inviteStatusMsg, setInviteStatusMsg] = useState<string | null>(null);
 
   // Estados de Parâmetros
-  const settings = context.institution.settings || { alerts: {}, readiness: {} };
+  const settings = (context.institution.settings || { alerts: {}, readiness: {} }) as {
+    alerts?: Record<string, boolean>;
+    readiness?: Record<string, unknown>;
+    decision_zone_min?: number;
+    decision_zone_max?: number;
+    weekly_target?: { enabled?: boolean; questions?: number };
+    atypical_config?: {
+      minQuestionsThreshold?: number;
+      chute?: { maxAverageSeconds?: number; maxAccuracyPercentage?: number };
+      refazendo?: { minRepeatedRatio?: number; minAccuracyPercentage?: number };
+      consultaExterna?: { minAccuracyPercentage?: number; maxAverageSeconds?: number; maxStdDevSeconds?: number };
+    };
+  };
   const [cutScore, setCutScore] = useState(context.institution.cut_score || 60);
   const [decisionZoneMin, setDecisionZoneMin] = useState(
-    Number((settings as any).decision_zone_min ?? 51)
+    Number(settings.decision_zone_min ?? 51)
   );
   const [decisionZoneMax, setDecisionZoneMax] = useState(
-    Number((settings as any).decision_zone_max ?? 63)
+    Number(settings.decision_zone_max ?? 63)
   );
   const [logoUrl, setLogoUrl] = useState(context.institution.logo_url || "");
   const [alerts, setAlerts] = useState({
@@ -129,14 +141,14 @@ export default function ConfiguracoesClient({
     pace_drop: settings.alerts?.pace_drop ?? false,
   });
   const [weeklyTargetEnabled, setWeeklyTargetEnabled] = useState(
-    Boolean((settings as any).weekly_target?.enabled)
+    Boolean(settings.weekly_target?.enabled)
   );
   const [weeklyTargetQuestions, setWeeklyTargetQuestions] = useState(
-    (settings as any).weekly_target?.questions || 50
+    settings.weekly_target?.questions || 50
   );
 
   // Parâmetros de Sessões Atípicas (Voto SPR nº 9 / Seção 4.10)
-  const initialAtypical = (settings as any).atypical_config || {};
+  const initialAtypical = settings.atypical_config || {};
   const [atypicalMinQuestions, setAtypicalMinQuestions] = useState(
     initialAtypical.minQuestionsThreshold ?? 20
   );
@@ -264,8 +276,9 @@ export default function ConfiguracoesClient({
       setInvalidRows([]);
       setCsvFile(null);
       router.refresh();
-    } catch (err: any) {
-      setImportFeedback(`Erro: ${err.message}`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Erro ao importar matrículas.";
+      setImportFeedback(`Erro: ${msg}`);
     } finally {
       setIsImporting(false);
     }
@@ -301,8 +314,9 @@ export default function ConfiguracoesClient({
           setInviteStatusMsg(null);
           router.refresh();
         }, 1200);
-      } catch (err: any) {
-        setInviteStatusMsg(`Erro: ${err.message}`);
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : "Erro ao enviar convite.";
+        setInviteStatusMsg(`Erro: ${msg}`);
       }
     });
   };
@@ -343,8 +357,9 @@ export default function ConfiguracoesClient({
         });
         setParamFeedback("Parâmetros da instituição salvos com sucesso.");
         setTimeout(() => setParamFeedback(null), 3000);
-      } catch (err: any) {
-        setParamFeedback(`Erro: ${err.message}`);
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : "Erro ao salvar parâmetros.";
+        setParamFeedback(`Erro: ${msg}`);
       }
     });
   };
@@ -393,16 +408,30 @@ export default function ConfiguracoesClient({
       {/* ABA 1: ESTRUTURA (CURSOS, TERMOS, TURMAS) */}
       {/* ────────────────────────────────────────────────────────────────────── */}
       {activeTab === "estrutura" && (
-        <div className="space-y-6">
+        <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
           {/* Sub-bloco A: Cursos e Termos */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2" style={{ gap: "20px" }}>
             {/* Cursos */}
-            <div className="bg-card border border-border rounded-xl p-5 shadow-xs flex flex-col justify-between">
+            <div
+              style={{
+                background: "var(--card-bg)",
+                border: "1px solid var(--card-border)",
+                borderRadius: "16px",
+                padding: "20px 24px",
+                boxShadow: "var(--card-shadow)",
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "space-between",
+                gap: "16px",
+              }}
+            >
               <div>
-                <div className="flex items-center justify-between mb-4">
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "16px", gap: "12px" }}>
                   <div>
-                    <h3 className="font-semibold text-foreground text-base">Cursos</h3>
-                    <p className="text-xs text-muted-foreground">Graduações ativas vinculadas à instituição</p>
+                    <h3 style={{ fontWeight: 700, color: "var(--heading-color)", fontSize: "16px", margin: 0 }}>Cursos</h3>
+                    <p style={{ fontSize: "12px", color: "var(--chumbo)", marginTop: "3px", marginBottom: 0 }}>
+                      Graduações ativas vinculadas à instituição
+                    </p>
                   </div>
                   {canManageStructure && (
                     <button
@@ -411,7 +440,17 @@ export default function ConfiguracoesClient({
                         setCourseName("");
                         setCourseModalOpen(true);
                       }}
-                      className="text-xs px-3 py-1.5 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 font-medium"
+                      style={{
+                        fontSize: "12px",
+                        padding: "7px 14px",
+                        background: "var(--pulso)",
+                        color: "#FFFFFF",
+                        borderRadius: "10px",
+                        border: "none",
+                        fontWeight: 600,
+                        cursor: "pointer",
+                        whiteSpace: "nowrap",
+                      }}
                     >
                       + Novo Curso
                     </button>
@@ -421,24 +460,48 @@ export default function ConfiguracoesClient({
                 {initialCourses.length === 0 ? (
                   <EmptyState title="Nenhum curso cadastrado" description="Cadastre ao menos o curso de Medicina." />
                 ) : (
-                  <div className="divide-y divide-border">
-                    {initialCourses.map((c) => (
-                      <div key={c.id} className="py-2.5 flex items-center justify-between text-sm">
-                        <div className="flex items-center gap-2">
-                          <span className={`w-2 h-2 rounded-full ${c.is_active ? "bg-emerald-500" : "bg-muted-foreground"}`} />
-                          <span className={`font-medium ${!c.is_active && "line-through text-muted-foreground"}`}>
+                  <div style={{ display: "flex", flexDirection: "column" }}>
+                    {initialCourses.map((c, idx) => (
+                      <div
+                        key={c.id}
+                        style={{
+                          padding: "10px 0",
+                          borderTop: idx > 0 ? "1px solid var(--card-border)" : "none",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                          fontSize: "13px",
+                          gap: "12px",
+                        }}
+                      >
+                        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                          <span
+                            style={{
+                              width: "8px",
+                              height: "8px",
+                              borderRadius: "9999px",
+                              background: c.is_active ? "#10B981" : "var(--chumbo)",
+                            }}
+                          />
+                          <span
+                            style={{
+                              fontWeight: 600,
+                              color: c.is_active ? "var(--heading-color)" : "var(--chumbo)",
+                              textDecoration: c.is_active ? "none" : "line-through",
+                            }}
+                          >
                             {c.name}
                           </span>
                         </div>
                         {canManageStructure && c.is_active && (
-                          <div className="flex items-center gap-2">
+                          <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
                             <button
                               onClick={() => {
                                 setEditingCourse(c);
                                 setCourseName(c.name);
                                 setCourseModalOpen(true);
                               }}
-                              className="text-xs text-muted-foreground hover:text-foreground"
+                              style={{ fontSize: "12px", color: "var(--chumbo)", background: "transparent", border: "none", fontWeight: 500, cursor: "pointer" }}
                             >
                               Editar
                             </button>
@@ -448,7 +511,7 @@ export default function ConfiguracoesClient({
                                   archiveCourse(context.institution.id, c.id);
                                 }
                               }}
-                              className="text-xs text-rose-600 hover:text-rose-700"
+                              style={{ fontSize: "12px", color: "#E11D48", background: "transparent", border: "none", fontWeight: 500, cursor: "pointer" }}
                             >
                               Arquivar
                             </button>
@@ -463,12 +526,26 @@ export default function ConfiguracoesClient({
             </div>
 
             {/* Termos Letivos */}
-            <div className="bg-card border border-border rounded-xl p-5 shadow-xs flex flex-col justify-between">
+            <div
+              style={{
+                background: "var(--card-bg)",
+                border: "1px solid var(--card-border)",
+                borderRadius: "16px",
+                padding: "20px 24px",
+                boxShadow: "var(--card-shadow)",
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "space-between",
+                gap: "16px",
+              }}
+            >
               <div>
-                <div className="flex items-center justify-between mb-4">
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "16px", gap: "12px" }}>
                   <div>
-                    <h3 className="font-semibold text-foreground text-base">Termos Letivos</h3>
-                    <p className="text-xs text-muted-foreground">Ciclos acadêmicos (ex: 2027.1, 2027.2)</p>
+                    <h3 style={{ fontWeight: 700, color: "var(--heading-color)", fontSize: "16px", margin: 0 }}>Termos Letivos</h3>
+                    <p style={{ fontSize: "12px", color: "var(--chumbo)", marginTop: "3px", marginBottom: 0 }}>
+                      Ciclos acadêmicos (ex: 2027.1, 2027.2)
+                    </p>
                   </div>
                   {canManageStructure && (
                     <button
@@ -479,7 +556,17 @@ export default function ConfiguracoesClient({
                         setTermEndDate("");
                         setTermModalOpen(true);
                       }}
-                      className="text-xs px-3 py-1.5 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 font-medium"
+                      style={{
+                        fontSize: "12px",
+                        padding: "7px 14px",
+                        background: "var(--pulso)",
+                        color: "#FFFFFF",
+                        borderRadius: "10px",
+                        border: "none",
+                        fontWeight: 600,
+                        cursor: "pointer",
+                        whiteSpace: "nowrap",
+                      }}
                     >
                       + Novo Termo
                     </button>
@@ -489,19 +576,30 @@ export default function ConfiguracoesClient({
                 {initialTerms.length === 0 ? (
                   <EmptyState title="Nenhum termo ativo" description="Crie o período letivo para vincular às turmas." />
                 ) : (
-                  <div className="divide-y divide-border">
-                    {initialTerms.map((t) => (
-                      <div key={t.id} className="py-2.5 flex items-center justify-between text-sm">
+                  <div style={{ display: "flex", flexDirection: "column" }}>
+                    {initialTerms.map((t, idx) => (
+                      <div
+                        key={t.id}
+                        style={{
+                          padding: "10px 0",
+                          borderTop: idx > 0 ? "1px solid var(--card-border)" : "none",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                          fontSize: "13px",
+                          gap: "12px",
+                        }}
+                      >
                         <div>
-                          <span className="font-medium">{t.label}</span>
+                          <span style={{ fontWeight: 600, color: "var(--heading-color)" }}>{t.label}</span>
                           {(t.start_date || t.end_date) && (
-                            <span className="text-xs text-muted-foreground ml-2">
+                            <span style={{ fontSize: "12px", color: "var(--chumbo)", marginLeft: "8px" }}>
                               ({t.start_date || "?"} a {t.end_date || "?"})
                             </span>
                           )}
                         </div>
                         {canManageStructure && t.is_active && (
-                          <div className="flex items-center gap-2">
+                          <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
                             <button
                               onClick={() => {
                                 setEditingTerm(t);
@@ -510,7 +608,7 @@ export default function ConfiguracoesClient({
                                 setTermEndDate(t.end_date || "");
                                 setTermModalOpen(true);
                               }}
-                              className="text-xs text-muted-foreground hover:text-foreground"
+                              style={{ fontSize: "12px", color: "var(--chumbo)", background: "transparent", border: "none", fontWeight: 500, cursor: "pointer" }}
                             >
                               Editar
                             </button>
@@ -520,7 +618,7 @@ export default function ConfiguracoesClient({
                                   archiveAcademicTerm(context.institution.id, t.id);
                                 }
                               }}
-                              className="text-xs text-rose-600 hover:text-rose-700"
+                              style={{ fontSize: "12px", color: "#E11D48", background: "transparent", border: "none", fontWeight: 500, cursor: "pointer" }}
                             >
                               Arquivar
                             </button>
@@ -536,11 +634,26 @@ export default function ConfiguracoesClient({
           </div>
 
           {/* Sub-bloco B: Turmas (class_groups) */}
-          <div className="bg-card border border-border rounded-xl p-5 shadow-xs">
-            <div className="flex items-center justify-between mb-4">
+          <div
+            style={{
+              background: "var(--card-bg)",
+              border: "1px solid var(--card-border)",
+              borderRadius: "16px",
+              padding: "20px 24px",
+              boxShadow: "var(--card-shadow)",
+              display: "flex",
+              flexDirection: "column",
+              gap: "16px",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px" }}>
               <div>
-                <h3 className="font-semibold text-foreground text-base">Turmas dos Períodos Acadêmicos</h3>
-                <p className="text-xs text-muted-foreground">Turmas do 1º ao 12º período do curso de Medicina</p>
+                <h3 style={{ fontWeight: 700, color: "var(--heading-color)", fontSize: "16px", margin: 0 }}>
+                  Turmas dos Períodos Acadêmicos
+                </h3>
+                <p style={{ fontSize: "12px", color: "var(--chumbo)", marginTop: "3px", marginBottom: 0 }}>
+                  Turmas do 1º ao 12º período do curso de Medicina
+                </p>
               </div>
               {canManageStructure && (
                 <button
@@ -552,7 +665,17 @@ export default function ConfiguracoesClient({
                     setClassLabel("");
                     setClassModalOpen(true);
                   }}
-                  className="text-xs px-3 py-1.5 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 font-medium"
+                  style={{
+                    fontSize: "12px",
+                    padding: "7px 14px",
+                    background: "var(--pulso)",
+                    color: "#FFFFFF",
+                    borderRadius: "10px",
+                    border: "none",
+                    fontWeight: 600,
+                    cursor: "pointer",
+                    whiteSpace: "nowrap",
+                  }}
                 >
                   + Nova Turma
                 </button>
@@ -567,7 +690,19 @@ export default function ConfiguracoesClient({
                   key: "period",
                   header: "Período",
                   render: (cg) => (
-                    <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-muted text-foreground">
+                    <span
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        padding: "3px 8px",
+                        borderRadius: "6px",
+                        fontSize: "11px",
+                        fontWeight: 700,
+                        background: "var(--input-bg)",
+                        border: "1px solid var(--card-border)",
+                        color: "var(--heading-color)",
+                      }}
+                    >
                       {cg.period}º Período
                     </span>
                   ),
@@ -575,26 +710,31 @@ export default function ConfiguracoesClient({
                 {
                   key: "label",
                   header: "Rótulo da Turma",
-                  render: (cg) => <span className="font-medium text-foreground">{cg.label}</span>,
+                  render: (cg) => <span style={{ fontWeight: 600, color: "var(--heading-color)" }}>{cg.label}</span>,
                 },
                 {
                   key: "courseName",
                   header: "Curso",
-                  render: (cg) => <span className="text-muted-foreground">{cg.courseName || "Medicina"}</span>,
+                  render: (cg) => <span style={{ color: "var(--chumbo)" }}>{cg.courseName || "Medicina"}</span>,
                 },
                 {
                   key: "termLabel",
                   header: "Termo Letivo",
-                  render: (cg) => <span className="text-muted-foreground">{cg.termLabel || "-"}</span>,
+                  render: (cg) => <span style={{ color: "var(--chumbo)" }}>{cg.termLabel || "-"}</span>,
                 },
                 {
                   key: "status",
                   header: "Status",
                   render: (cg) => (
                     <span
-                      className={`text-xs px-2 py-0.5 rounded-full font-medium ${
-                        cg.is_active ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" : "bg-muted text-muted-foreground"
-                      }`}
+                      style={{
+                        fontSize: "11px",
+                        padding: "3px 9px",
+                        borderRadius: "9999px",
+                        fontWeight: 600,
+                        background: cg.is_active ? "rgba(16, 185, 129, 0.12)" : "var(--input-bg)",
+                        color: cg.is_active ? "#059669" : "var(--chumbo)",
+                      }}
                     >
                       {cg.is_active ? "Ativa" : "Arquivada"}
                     </span>
@@ -605,7 +745,7 @@ export default function ConfiguracoesClient({
                   header: "Ações",
                   render: (cg) =>
                     canManageStructure && (
-                      <div className="flex items-center gap-3">
+                      <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
                         <button
                           onClick={() => {
                             setEditingClass(cg);
@@ -615,7 +755,7 @@ export default function ConfiguracoesClient({
                             setClassLabel(cg.label);
                             setClassModalOpen(true);
                           }}
-                          className="text-xs text-primary hover:underline"
+                          style={{ fontSize: "12px", color: "var(--pulso)", background: "transparent", border: "none", fontWeight: 600, cursor: "pointer" }}
                         >
                           Editar
                         </button>
@@ -626,7 +766,7 @@ export default function ConfiguracoesClient({
                                 archiveClassGroup(context.institution.id, cg.id);
                               }
                             }}
-                            className="text-xs text-rose-600 hover:underline"
+                            style={{ fontSize: "12px", color: "#E11D48", background: "transparent", border: "none", fontWeight: 500, cursor: "pointer" }}
                           >
                             Arquivar
                           </button>
@@ -645,27 +785,58 @@ export default function ConfiguracoesClient({
       {/* ABA 2: MATRÍCULAS (IMPORTAÇÃO CSV) */}
       {/* ────────────────────────────────────────────────────────────────────── */}
       {activeTab === "matriculas" && (
-        <div className="space-y-6">
+        <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
           {/* Bloco 1: Upload e Orientações */}
-          <div className="bg-card border border-border rounded-xl p-5 shadow-xs">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+          <div
+            style={{
+              background: "var(--card-bg)",
+              border: "1px solid var(--card-border)",
+              borderRadius: "16px",
+              padding: "20px 24px",
+              boxShadow: "var(--card-shadow)",
+              display: "flex",
+              flexDirection: "column",
+              gap: "16px",
+            }}
+          >
+            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "12px" }}>
               <div>
-                <h3 className="font-semibold text-foreground text-base">Importação em Lote de Matrículas</h3>
-                <p className="text-xs text-muted-foreground">
-                  Arquivo CSV com cabeçalhos: <code className="text-primary font-mono">Nome, Email, RA, Turma</code>.
+                <h3 style={{ fontWeight: 700, color: "var(--heading-color)", fontSize: "16px", margin: 0 }}>
+                  Importação em Lote de Matrículas
+                </h3>
+                <p style={{ fontSize: "12px", color: "var(--chumbo)", marginTop: "4px", marginBottom: 0 }}>
+                  Arquivo CSV com cabeçalhos: <code style={{ color: "var(--pulso)", fontFamily: "monospace", fontWeight: 700 }}>Nome, Email, RA, Turma</code>.
                   Suporta mais de 200 alunos em poucos segundos com validação linha a linha.
                 </p>
               </div>
               <button
                 onClick={downloadTemplateCSV}
-                className="text-xs px-3 py-1.5 border border-border rounded-lg hover:bg-muted font-medium text-foreground self-start md:self-auto"
+                style={{
+                  fontSize: "12px",
+                  padding: "8px 14px",
+                  border: "1px solid var(--card-border)",
+                  borderRadius: "10px",
+                  background: "var(--input-bg)",
+                  fontWeight: 600,
+                  color: "var(--heading-color)",
+                  cursor: "pointer",
+                  whiteSpace: "nowrap",
+                }}
               >
                 Baixar Modelo CSV
               </button>
             </div>
 
             {/* Input de Arquivo */}
-            <div className="border-2 border-dashed border-border rounded-xl p-6 text-center hover:border-primary/50 transition-colors">
+            <div
+              style={{
+                border: "2px dashed var(--card-border)",
+                borderRadius: "14px",
+                background: "var(--input-bg)",
+                padding: "28px 20px",
+                textAlign: "center",
+              }}
+            >
               <input
                 type="file"
                 accept=".csv,text/csv"
@@ -673,14 +844,27 @@ export default function ConfiguracoesClient({
                 id="csv-file-input"
                 className="hidden"
               />
-              <label htmlFor="csv-file-input" className="cursor-pointer block space-y-2">
-                <div className="w-10 h-10 rounded-full bg-primary/10 text-primary mx-auto flex items-center justify-center font-bold">
+              <label htmlFor="csv-file-input" style={{ cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: "8px" }}>
+                <div
+                  style={{
+                    width: "44px",
+                    height: "44px",
+                    borderRadius: "9999px",
+                    background: "var(--pulso-dim)",
+                    color: "var(--pulso)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    fontWeight: 800,
+                    fontSize: "12px",
+                  }}
+                >
                   CSV
                 </div>
-                <div className="text-sm font-medium text-foreground">
+                <div style={{ fontSize: "13px", fontWeight: 600, color: "var(--heading-color)" }}>
                   {csvFile ? csvFile.name : "Clique para selecionar o arquivo CSV de alunos"}
                 </div>
-                <p className="text-xs text-muted-foreground">
+                <p style={{ fontSize: "12px", color: "var(--chumbo)", margin: 0 }}>
                   Delimitadores aceitos: vírgula (,) ou ponto-e-vírgula (;). Reimportações não duplicam matrículas.
                 </p>
               </label>
@@ -688,11 +872,15 @@ export default function ConfiguracoesClient({
 
             {importFeedback && (
               <div
-                className={`mt-4 p-3 rounded-lg text-xs font-medium ${
-                  importFeedback.startsWith("Sucesso")
-                    ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
-                    : "bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20"
-                }`}
+                style={{
+                  padding: "12px 14px",
+                  borderRadius: "10px",
+                  fontSize: "12px",
+                  fontWeight: 600,
+                  background: importFeedback.startsWith("Sucesso") ? "rgba(16, 185, 129, 0.1)" : "rgba(244, 63, 94, 0.1)",
+                  color: importFeedback.startsWith("Sucesso") ? "#059669" : "#BE123C",
+                  border: importFeedback.startsWith("Sucesso") ? "1px solid rgba(16, 185, 129, 0.3)" : "1px solid rgba(244, 63, 94, 0.3)",
+                }}
               >
                 {importFeedback}
               </div>
@@ -701,27 +889,47 @@ export default function ConfiguracoesClient({
 
           {/* Bloco 2: Resumo e Pré-visualização */}
           {(validRows.length > 0 || invalidRows.length > 0) && (
-            <div className="bg-card border border-border rounded-xl p-5 shadow-xs space-y-4">
-              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                <div className="flex items-center gap-4 text-xs">
-                  <span className="font-semibold text-foreground">
+            <div
+              style={{
+                background: "var(--card-bg)",
+                border: "1px solid var(--card-border)",
+                borderRadius: "16px",
+                padding: "20px 24px",
+                boxShadow: "var(--card-shadow)",
+                display: "flex",
+                flexDirection: "column",
+                gap: "16px",
+              }}
+            >
+              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "12px" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: "14px", fontSize: "12px", flexWrap: "wrap" }}>
+                  <span style={{ fontWeight: 700, color: "var(--heading-color)" }}>
                     Total: {validRows.length + invalidRows.length} linhas
                   </span>
-                  <span className="text-emerald-600 dark:text-emerald-400 font-medium">
+                  <span style={{ color: "#059669", fontWeight: 600 }}>
                     ✓ {validRows.length} válidas para gravação
                   </span>
                   {invalidRows.length > 0 && (
-                    <span className="text-rose-600 dark:text-rose-400 font-medium">
+                    <span style={{ color: "#E11D48", fontWeight: 600 }}>
                       ✕ {invalidRows.length} com inconsistência
                     </span>
                   )}
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
                   {invalidRows.length > 0 && (
                     <button
                       onClick={downloadErrorReport}
-                      className="text-xs px-3 py-1.5 border border-rose-500/30 text-rose-600 dark:text-rose-400 rounded-lg hover:bg-rose-500/10 font-medium"
+                      style={{
+                        fontSize: "12px",
+                        padding: "8px 12px",
+                        border: "1px solid rgba(244, 63, 94, 0.35)",
+                        background: "rgba(244, 63, 94, 0.08)",
+                        color: "#BE123C",
+                        borderRadius: "10px",
+                        fontWeight: 600,
+                        cursor: "pointer",
+                      }}
                     >
                       Baixar Relatório de Erros ({invalidRows.length})
                     </button>
@@ -729,7 +937,17 @@ export default function ConfiguracoesClient({
                   <button
                     onClick={handleConfirmImport}
                     disabled={isImporting || validRows.length === 0}
-                    className="text-xs px-4 py-1.5 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 font-medium disabled:opacity-50"
+                    style={{
+                      fontSize: "12px",
+                      padding: "8px 16px",
+                      background: "var(--pulso)",
+                      color: "#FFFFFF",
+                      borderRadius: "10px",
+                      border: "none",
+                      fontWeight: 600,
+                      cursor: isImporting || validRows.length === 0 ? "not-allowed" : "pointer",
+                      opacity: isImporting || validRows.length === 0 ? 0.55 : 1,
+                    }}
                   >
                     {isImporting ? "Gravando no Banco..." : `Confirmar e Gravar ${validRows.length} Matrículas`}
                   </button>
@@ -737,38 +955,49 @@ export default function ConfiguracoesClient({
               </div>
 
               {/* Tabela de Amostra Pré-visualizada */}
-              <div className="border border-border rounded-lg overflow-hidden">
-                <div className="max-h-80 overflow-y-auto">
-                  <table className="w-full text-xs text-left">
-                    <thead className="bg-muted text-muted-foreground uppercase text-[10px] tracking-wider sticky top-0">
+              <div style={{ border: "1px solid var(--card-border)", borderRadius: "12px", overflow: "hidden" }}>
+                <div style={{ maxHeight: "320px", overflowY: "auto" }}>
+                  <table style={{ width: "100%", fontSize: "12px", textAlign: "left", borderCollapse: "collapse" }}>
+                    <thead
+                      style={{
+                        background: "var(--table-header-bg, var(--input-bg))",
+                        color: "var(--chumbo)",
+                        textTransform: "uppercase",
+                        fontSize: "10px",
+                        letterSpacing: "0.05em",
+                        position: "sticky",
+                        top: 0,
+                        borderBottom: "1px solid var(--card-border)",
+                      }}
+                    >
                       <tr>
-                        <th className="py-2 px-3">Linha</th>
-                        <th className="py-2 px-3">Nome</th>
-                        <th className="py-2 px-3">E-mail</th>
-                        <th className="py-2 px-3">RA</th>
-                        <th className="py-2 px-3">Turma Mapeada</th>
-                        <th className="py-2 px-3">Validação</th>
+                        <th style={{ padding: "10px 12px" }}>Linha</th>
+                        <th style={{ padding: "10px 12px" }}>Nome</th>
+                        <th style={{ padding: "10px 12px" }}>E-mail</th>
+                        <th style={{ padding: "10px 12px" }}>RA</th>
+                        <th style={{ padding: "10px 12px" }}>Turma Mapeada</th>
+                        <th style={{ padding: "10px 12px" }}>Validação</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-border">
-                      {validRows.slice(0, 15).map((r) => (
-                        <tr key={`valid-${r.rowNumber}`} className="hover:bg-muted/30">
-                          <td className="py-2 px-3 font-mono text-muted-foreground">{r.rowNumber}</td>
-                          <td className="py-2 px-3 font-medium text-foreground">{r.name}</td>
-                          <td className="py-2 px-3 text-muted-foreground">{r.email}</td>
-                          <td className="py-2 px-3 font-mono">{r.ra}</td>
-                          <td className="py-2 px-3">{r.classGroupLabel}</td>
-                          <td className="py-2 px-3 text-emerald-600 font-medium">✓ Válido</td>
+                    <tbody>
+                      {validRows.slice(0, 15).map((r, idx) => (
+                        <tr key={`valid-${r.rowNumber}`} style={{ borderTop: idx > 0 ? "1px solid var(--card-border)" : "none" }}>
+                          <td style={{ padding: "10px 12px", fontFamily: "monospace", color: "var(--chumbo)" }}>{r.rowNumber}</td>
+                          <td style={{ padding: "10px 12px", fontWeight: 600, color: "var(--heading-color)" }}>{r.name}</td>
+                          <td style={{ padding: "10px 12px", color: "var(--chumbo)" }}>{r.email}</td>
+                          <td style={{ padding: "10px 12px", fontFamily: "monospace", color: "var(--heading-color)" }}>{r.ra}</td>
+                          <td style={{ padding: "10px 12px", color: "var(--heading-color)" }}>{r.classGroupLabel}</td>
+                          <td style={{ padding: "10px 12px", color: "#059669", fontWeight: 600 }}>✓ Válido</td>
                         </tr>
                       ))}
                       {invalidRows.slice(0, 10).map((r) => (
-                        <tr key={`invalid-${r.rowNumber}`} className="bg-rose-500/5 hover:bg-rose-500/10">
-                          <td className="py-2 px-3 font-mono text-rose-500">{r.rowNumber}</td>
-                          <td className="py-2 px-3 text-foreground">{r.name || "-"}</td>
-                          <td className="py-2 px-3 text-muted-foreground">{r.email || "-"}</td>
-                          <td className="py-2 px-3 font-mono">{r.ra || "-"}</td>
-                          <td className="py-2 px-3">{r.turma || "-"}</td>
-                          <td className="py-2 px-3 text-rose-600 dark:text-rose-400 font-medium">✕ {r.reason}</td>
+                        <tr key={`invalid-${r.rowNumber}`} style={{ borderTop: "1px solid var(--card-border)", background: "rgba(244, 63, 94, 0.06)" }}>
+                          <td style={{ padding: "10px 12px", fontFamily: "monospace", color: "#E11D48" }}>{r.rowNumber}</td>
+                          <td style={{ padding: "10px 12px", color: "var(--heading-color)" }}>{r.name || "-"}</td>
+                          <td style={{ padding: "10px 12px", color: "var(--chumbo)" }}>{r.email || "-"}</td>
+                          <td style={{ padding: "10px 12px", fontFamily: "monospace", color: "var(--heading-color)" }}>{r.ra || "-"}</td>
+                          <td style={{ padding: "10px 12px", color: "var(--heading-color)" }}>{r.turma || "-"}</td>
+                          <td style={{ padding: "10px 12px", color: "#BE123C", fontWeight: 600 }}>✕ {r.reason}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -785,12 +1014,25 @@ export default function ConfiguracoesClient({
       {/* ABA 3: USUÁRIOS E PAPÉIS */}
       {/* ────────────────────────────────────────────────────────────────────── */}
       {activeTab === "usuarios" && (
-        <div className="space-y-6">
-          <div className="bg-card border border-border rounded-xl p-5 shadow-xs">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4">
+        <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
+          <div
+            style={{
+              background: "var(--card-bg)",
+              border: "1px solid var(--card-border)",
+              borderRadius: "16px",
+              padding: "20px 24px",
+              boxShadow: "var(--card-shadow)",
+              display: "flex",
+              flexDirection: "column",
+              gap: "16px",
+            }}
+          >
+            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "12px" }}>
               <div>
-                <h3 className="font-semibold text-foreground text-base">Equipe e Membros da Instituição</h3>
-                <p className="text-xs text-muted-foreground">
+                <h3 style={{ fontWeight: 700, color: "var(--heading-color)", fontSize: "16px", margin: 0 }}>
+                  Equipe e Membros da Instituição
+                </h3>
+                <p style={{ fontSize: "12px", color: "var(--chumbo)", marginTop: "3px", marginBottom: 0 }}>
                   Dirigentes, Coordenadores, Docentes e Alunos com escopos atribuídos.
                 </p>
               </div>
@@ -800,7 +1042,17 @@ export default function ConfiguracoesClient({
                     setInviteModalOpen(true);
                     setInviteStatusMsg(null);
                   }}
-                  className="text-xs px-3 py-1.5 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 font-medium"
+                  style={{
+                    fontSize: "12px",
+                    padding: "8px 14px",
+                    background: "var(--pulso)",
+                    color: "#FFFFFF",
+                    borderRadius: "10px",
+                    border: "none",
+                    fontWeight: 600,
+                    cursor: "pointer",
+                    whiteSpace: "nowrap",
+                  }}
                 >
                   + Convidar Usuário
                 </button>
@@ -816,8 +1068,8 @@ export default function ConfiguracoesClient({
                   header: "Nome",
                   render: (m) => (
                     <div>
-                      <div className="font-medium text-foreground">{m.name}</div>
-                      <div className="text-xs text-muted-foreground">{m.email}</div>
+                      <div style={{ fontWeight: 600, color: "var(--heading-color)" }}>{m.name}</div>
+                      <div style={{ fontSize: "11px", color: "var(--chumbo)" }}>{m.email}</div>
                     </div>
                   ),
                 },
@@ -825,14 +1077,24 @@ export default function ConfiguracoesClient({
                   key: "role",
                   header: "Papel",
                   render: (m) => {
-                    const badgeStyles: Record<B2BRole, string> = {
-                      dirigente: "bg-purple-500/10 text-purple-600 dark:text-purple-400",
-                      coordenador: "bg-blue-500/10 text-blue-600 dark:text-blue-400",
-                      docente: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
-                      aluno: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+                    const roleColors: Record<B2BRole, { bg: string; color: string }> = {
+                      dirigente: { bg: "rgba(147, 51, 234, 0.12)", color: "#7E22CE" },
+                      coordenador: { bg: "rgba(37, 99, 235, 0.12)", color: "#2563EB" },
+                      docente: { bg: "rgba(245, 158, 11, 0.14)", color: "#B45309" },
+                      aluno: { bg: "rgba(16, 185, 129, 0.12)", color: "#059669" },
                     };
                     return (
-                      <span className={`text-xs px-2 py-0.5 rounded-full font-semibold capitalize ${badgeStyles[m.role]}`}>
+                      <span
+                        style={{
+                          fontSize: "11px",
+                          padding: "3px 9px",
+                          borderRadius: "9999px",
+                          fontWeight: 700,
+                          textTransform: "capitalize",
+                          background: roleColors[m.role].bg,
+                          color: roleColors[m.role].color,
+                        }}
+                      >
                         {m.role}
                       </span>
                     );
@@ -842,22 +1104,22 @@ export default function ConfiguracoesClient({
                   key: "scopes",
                   header: "Escopo de Acesso",
                   render: (m) => {
-                    if (m.role === "dirigente") return <span className="text-xs text-muted-foreground">Acesso Integral</span>;
+                    if (m.role === "dirigente") return <span style={{ fontSize: "12px", color: "var(--chumbo)" }}>Acesso Integral</span>;
                     if (m.role === "coordenador") {
                       return (
-                        <span className="text-xs text-muted-foreground">
+                        <span style={{ fontSize: "12px", color: "var(--chumbo)" }}>
                           {m.scopedCourseIds.length > 0 ? `${m.scopedCourseIds.length} curso(s)` : "Todos os cursos"}
                         </span>
                       );
                     }
                     if (m.role === "docente") {
                       return (
-                        <span className="text-xs text-muted-foreground">
+                        <span style={{ fontSize: "12px", color: "var(--chumbo)" }}>
                           {m.scopedClassGroupIds.length > 0 ? `${m.scopedClassGroupIds.length} turma(s)` : "Sem turmas atribuídas"}
                         </span>
                       );
                     }
-                    return <span className="text-xs text-muted-foreground">Turma matriculada</span>;
+                    return <span style={{ fontSize: "12px", color: "var(--chumbo)" }}>Turma matriculada</span>;
                   },
                 },
                 {
@@ -865,9 +1127,14 @@ export default function ConfiguracoesClient({
                   header: "Status",
                   render: (m) => (
                     <span
-                      className={`text-xs px-2 py-0.5 rounded-full font-medium ${
-                        m.is_active ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" : "bg-muted text-muted-foreground"
-                      }`}
+                      style={{
+                        fontSize: "11px",
+                        padding: "3px 9px",
+                        borderRadius: "9999px",
+                        fontWeight: 600,
+                        background: m.is_active ? "rgba(16, 185, 129, 0.12)" : "var(--input-bg)",
+                        color: m.is_active ? "#059669" : "var(--chumbo)",
+                      }}
                     >
                       {m.is_active ? "Ativo" : "Inativo"}
                     </span>
@@ -879,16 +1146,21 @@ export default function ConfiguracoesClient({
                   render: (m) =>
                     canManageRoles &&
                     m.user_id !== context.userId && (
-                      <div className="flex items-center gap-3">
+                      <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
                         <button
                           onClick={() => {
                             if (confirm(`Deseja ${m.is_active ? "desativar" : "reativar"} o acesso de ${m.name}?`)) {
                               toggleMemberActive(context.institution.id, m.id, !m.is_active);
                             }
                           }}
-                          className={`text-xs hover:underline ${
-                            m.is_active ? "text-rose-600" : "text-emerald-600 font-medium"
-                          }`}
+                          style={{
+                            fontSize: "12px",
+                            background: "transparent",
+                            border: "none",
+                            cursor: "pointer",
+                            fontWeight: 600,
+                            color: m.is_active ? "#E11D48" : "#059669",
+                          }}
                         >
                           {m.is_active ? "Desativar" : "Reativar"}
                         </button>
@@ -906,22 +1178,35 @@ export default function ConfiguracoesClient({
       {/* ABA 4: PARÂMETROS DA INSTITUIÇÃO */}
       {/* ────────────────────────────────────────────────────────────────────── */}
       {activeTab === "parametros" && (
-        <form onSubmit={handleSaveParams} className="space-y-6">
-          <div className="bg-card border border-border rounded-xl p-5 shadow-xs space-y-5">
+        <form onSubmit={handleSaveParams} style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
+          <div
+            style={{
+              background: "var(--card-bg)",
+              border: "1px solid var(--card-border)",
+              borderRadius: "16px",
+              padding: "22px 24px",
+              boxShadow: "var(--card-shadow)",
+              display: "flex",
+              flexDirection: "column",
+              gap: "20px",
+            }}
+          >
             <div>
-              <h3 className="font-semibold text-foreground text-base">Régua de Corte e Identidade Visual</h3>
-              <p className="text-xs text-muted-foreground">
+              <h3 style={{ fontWeight: 700, color: "var(--heading-color)", fontSize: "16px", margin: 0 }}>
+                Régua de Corte e Identidade Visual
+              </h3>
+              <p style={{ fontSize: "12px", color: "var(--chumbo)", marginTop: "3px", marginBottom: 0 }}>
                 Configurações operacionais conforme a Seção 0 e Seção 2 da Especificação Técnica B2B.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2" style={{ gap: "18px" }}>
               {/* Corte de Referência */}
-              <div className="space-y-2">
-                <label className="text-xs font-semibold text-foreground">
+              <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                <label style={{ fontSize: "12px", fontWeight: 600, color: "var(--heading-color)" }}>
                   Corte de Referência Padrão (%)
                 </label>
-                <div className="flex items-center gap-3">
+                <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
                   <input
                     type="number"
                     min="1"
@@ -930,20 +1215,29 @@ export default function ConfiguracoesClient({
                     value={cutScore}
                     onChange={(e) => setCutScore(Number(e.target.value))}
                     disabled={!canManageRoles}
-                    className="w-28 px-3 py-1.5 border border-border rounded-lg bg-background text-sm font-semibold text-foreground"
+                    style={{
+                      width: "110px",
+                      padding: "8px 12px",
+                      border: "1px solid var(--card-border)",
+                      borderRadius: "10px",
+                      background: "var(--input-bg)",
+                      fontSize: "13px",
+                      fontWeight: 700,
+                      color: "var(--heading-color)",
+                    }}
                   />
-                  <span className="text-xs text-muted-foreground">
-                    Padrão institucional: <strong>60%</strong> (Régua 60)
+                  <span style={{ fontSize: "12px", color: "var(--chumbo)" }}>
+                    Padrão institucional: <strong style={{ color: "var(--heading-color)" }}>60%</strong> (Régua 60)
                   </span>
                 </div>
               </div>
 
               {/* Zona de Decisão (Mínimo e Máximo) */}
-              <div className="space-y-2">
-                <label className="text-xs font-semibold text-foreground">
+              <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                <label style={{ fontSize: "12px", fontWeight: 600, color: "var(--heading-color)" }}>
                   Zona de Decisão (% mínimo e % máximo)
                 </label>
-                <div className="flex items-center gap-2 flex-wrap">
+                <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
                   <input
                     type="number"
                     min="0"
@@ -952,9 +1246,18 @@ export default function ConfiguracoesClient({
                     value={decisionZoneMin}
                     onChange={(e) => setDecisionZoneMin(Number(e.target.value))}
                     disabled={!canManageRoles}
-                    className="w-20 px-3 py-1.5 border border-border rounded-lg bg-background text-sm font-semibold text-foreground"
+                    style={{
+                      width: "80px",
+                      padding: "8px 10px",
+                      border: "1px solid var(--card-border)",
+                      borderRadius: "10px",
+                      background: "var(--input-bg)",
+                      fontSize: "13px",
+                      fontWeight: 700,
+                      color: "var(--heading-color)",
+                    }}
                   />
-                  <span className="text-xs text-muted-foreground">a</span>
+                  <span style={{ fontSize: "12px", color: "var(--chumbo)" }}>a</span>
                   <input
                     type="number"
                     min="0"
@@ -963,17 +1266,26 @@ export default function ConfiguracoesClient({
                     value={decisionZoneMax}
                     onChange={(e) => setDecisionZoneMax(Number(e.target.value))}
                     disabled={!canManageRoles}
-                    className="w-20 px-3 py-1.5 border border-border rounded-lg bg-background text-sm font-semibold text-foreground"
+                    style={{
+                      width: "80px",
+                      padding: "8px 10px",
+                      border: "1px solid var(--card-border)",
+                      borderRadius: "10px",
+                      background: "var(--input-bg)",
+                      fontSize: "13px",
+                      fontWeight: 700,
+                      color: "var(--heading-color)",
+                    }}
                   />
-                  <span className="text-xs text-muted-foreground">
-                    % (padrão: <strong>51% a 63%</strong>; não altera o corte 60% nem as faixas de cor do mapa de calor)
+                  <span style={{ fontSize: "12px", color: "var(--chumbo)" }}>
+                    % (padrão: <strong style={{ color: "var(--heading-color)" }}>51% a 63%</strong>; não altera o corte 60% nem as faixas de cor do mapa de calor)
                   </span>
                 </div>
               </div>
 
               {/* Logo URL para PDFs */}
-              <div className="space-y-2">
-                <label className="text-xs font-semibold text-foreground">
+              <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                <label style={{ fontSize: "12px", fontWeight: 600, color: "var(--heading-color)" }}>
                   URL do Logo Oficial (Cabeçalhos de Provas e Relatórios em PDF)
                 </label>
                 <input
@@ -982,61 +1294,67 @@ export default function ConfiguracoesClient({
                   value={logoUrl}
                   onChange={(e) => setLogoUrl(e.target.value)}
                   disabled={!canManageRoles}
-                  className="w-full px-3 py-1.5 border border-border rounded-lg bg-background text-sm text-foreground"
+                  style={{
+                    width: "100%",
+                    padding: "9px 12px",
+                    border: "1px solid var(--card-border)",
+                    borderRadius: "10px",
+                    background: "var(--input-bg)",
+                    fontSize: "13px",
+                    color: "var(--heading-color)",
+                  }}
                 />
               </div>
             </div>
 
-            <hr className="border-border" />
+            <div style={{ borderTop: "1px solid var(--card-border)" }} />
 
             {/* Alertas de Engajamento */}
-            <div className="space-y-3">
-              <h4 className="text-xs font-semibold uppercase text-muted-foreground tracking-wider">
+            <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+              <h4 style={{ fontSize: "11px", fontWeight: 700, textTransform: "uppercase", color: "var(--chumbo)", letterSpacing: "0.06em", margin: 0 }}>
                 Alertas de Engajamento Acadêmico (Desligados por Padrão)
               </h4>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              <div className="grid grid-cols-1 md:grid-cols-2" style={{ gap: "10px", fontSize: "12px" }}>
                 {[
                   { key: "below_cut", label: "Sinalizar aluno com média abaixo do corte de referência" },
                   { key: "no_login", label: "Alertar quando aluno estiver sem login há mais de 7 dias" },
                   { key: "no_questions", label: "Alertar quando aluno não responder questões na semana" },
                   { key: "pace_drop", label: "Alertar sobre queda de ritmo de resolução > 30%" },
                 ].map((alt) => (
-                  <label key={alt.key} className="flex items-center gap-2 cursor-pointer">
+                  <label key={alt.key} style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer", color: "var(--heading-color)" }}>
                     <input
                       type="checkbox"
-                      checked={Boolean((alerts as any)[alt.key])}
+                      checked={Boolean((alerts as Record<string, boolean>)[alt.key])}
                       onChange={(e) =>
                         setAlerts((prev) => ({ ...prev, [alt.key]: e.target.checked }))
                       }
                       disabled={!canManageRoles}
-                      className="rounded border-border text-primary focus:ring-primary"
                     />
-                    <span className="text-foreground">{alt.label}</span>
+                    <span>{alt.label}</span>
                   </label>
                 ))}
               </div>
             </div>
 
-            <hr className="border-border" />
+            <div style={{ borderTop: "1px solid var(--card-border)" }} />
 
             {/* Meta Semanal de Questões */}
-            <div className="space-y-3">
-              <div className="flex items-center gap-3">
+            <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                 <input
                   type="checkbox"
                   id="target-toggle"
                   checked={weeklyTargetEnabled}
                   onChange={(e) => setWeeklyTargetEnabled(e.target.checked)}
                   disabled={!canManageRoles}
-                  className="rounded border-border text-primary focus:ring-primary"
                 />
-                <label htmlFor="target-toggle" className="text-xs font-semibold text-foreground cursor-pointer">
+                <label htmlFor="target-toggle" style={{ fontSize: "12px", fontWeight: 600, color: "var(--heading-color)", cursor: "pointer" }}>
                   Habilitar Meta Semanal de Questões Praticadas por Aluno
                 </label>
               </div>
 
               {weeklyTargetEnabled && (
-                <div className="flex items-center gap-3 pl-6">
+                <div style={{ display: "flex", alignItems: "center", gap: "10px", paddingLeft: "22px" }}>
                   <input
                     type="number"
                     min="10"
@@ -1045,31 +1363,50 @@ export default function ConfiguracoesClient({
                     value={weeklyTargetQuestions}
                     onChange={(e) => setWeeklyTargetQuestions(Number(e.target.value))}
                     disabled={!canManageRoles}
-                    className="w-24 px-3 py-1.5 border border-border rounded-lg bg-background text-sm font-semibold text-foreground"
+                    style={{
+                      width: "96px",
+                      padding: "8px 10px",
+                      border: "1px solid var(--card-border)",
+                      borderRadius: "10px",
+                      background: "var(--input-bg)",
+                      fontSize: "13px",
+                      fontWeight: 700,
+                      color: "var(--heading-color)",
+                    }}
                   />
-                  <span className="text-xs text-muted-foreground">questões recomendadas por semana</span>
+                  <span style={{ fontSize: "12px", color: "var(--chumbo)" }}>questões recomendadas por semana</span>
                 </div>
               )}
             </div>
 
-            <hr className="border-border" />
+            <div style={{ borderTop: "1px solid var(--card-border)" }} />
 
             {/* Parâmetros de Detecção de Sessões Atípicas (Voto SPR nº 9 / Seção 4.10) */}
-            <div className="space-y-4">
+            <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
               <div>
-                <h4 className="text-xs font-semibold uppercase text-muted-foreground tracking-wider">
+                <h4 style={{ fontSize: "11px", fontWeight: 700, textTransform: "uppercase", color: "var(--chumbo)", letterSpacing: "0.06em", margin: 0 }}>
                   Detecção de Sessões Atípicas (Gestão Acadêmica)
                 </h4>
-                <p className="text-[11px] text-muted-foreground mt-0.5">
+                <p style={{ fontSize: "11px", color: "var(--chumbo)", marginTop: "4px", marginBottom: 0 }}>
                   Limiares matemáticos configuráveis para sinalização pedagógica de padrões incomuns de resposta.
                   Sessões abaixo de 20 questões não são classificadas.
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs">
+              <div className="grid grid-cols-1 md:grid-cols-4" style={{ gap: "12px", fontSize: "12px" }}>
                 {/* Mínimo de questões */}
-                <div className="space-y-1">
-                  <label className="text-[11px] font-medium text-foreground">
+                <div
+                  style={{
+                    padding: "12px 14px",
+                    borderRadius: "12px",
+                    border: "1px solid var(--card-border)",
+                    background: "var(--input-bg)",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "6px",
+                  }}
+                >
+                  <label style={{ fontSize: "11px", fontWeight: 600, color: "var(--heading-color)" }}>
                     Mínimo de Questões / Sessão
                   </label>
                   <input
@@ -1079,45 +1416,65 @@ export default function ConfiguracoesClient({
                     value={atypicalMinQuestions}
                     onChange={(e) => setAtypicalMinQuestions(Number(e.target.value))}
                     disabled={!canManageRoles}
-                    className="w-full px-2.5 py-1.5 border border-border rounded-lg bg-background text-xs text-foreground"
+                    style={{ width: "100%", padding: "7px 10px", border: "1px solid var(--card-border)", borderRadius: "8px", background: "var(--card-bg)", fontSize: "12px", color: "var(--heading-color)" }}
                   />
-                  <span className="text-[10px] text-muted-foreground block">Padrão: 20 questões</span>
+                  <span style={{ fontSize: "10px", color: "var(--chumbo)", display: "block" }}>Padrão: 20 questões</span>
                 </div>
 
                 {/* Chute */}
-                <div className="p-3 rounded-lg border border-border bg-muted/20 space-y-2">
-                  <span className="text-[11px] font-bold text-amber-700 dark:text-amber-400 block">
+                <div
+                  style={{
+                    padding: "12px 14px",
+                    borderRadius: "12px",
+                    border: "1px solid var(--card-border)",
+                    background: "var(--input-bg)",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "8px",
+                  }}
+                >
+                  <span style={{ fontSize: "11px", fontWeight: 700, color: "#B45309", display: "block" }}>
                     1. Padrão Chute
                   </span>
                   <div>
-                    <label className="text-[10px] text-muted-foreground">Tempo Máx (s):</label>
+                    <label style={{ fontSize: "10px", color: "var(--chumbo)", display: "block", marginBottom: "3px" }}>Tempo Máx (s):</label>
                     <input
                       type="number"
                       value={atypicalChuteMaxSeconds}
                       onChange={(e) => setAtypicalChuteMaxSeconds(Number(e.target.value))}
                       disabled={!canManageRoles}
-                      className="w-full px-2 py-1 border border-border rounded bg-background text-xs text-foreground mt-0.5"
+                      style={{ width: "100%", padding: "6px 8px", border: "1px solid var(--card-border)", borderRadius: "8px", background: "var(--card-bg)", fontSize: "12px", color: "var(--heading-color)" }}
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] text-muted-foreground">Acerto Máx (%):</label>
+                    <label style={{ fontSize: "10px", color: "var(--chumbo)", display: "block", marginBottom: "3px" }}>Acerto Máx (%):</label>
                     <input
                       type="number"
                       value={atypicalChuteMaxAccuracy}
                       onChange={(e) => setAtypicalChuteMaxAccuracy(Number(e.target.value))}
                       disabled={!canManageRoles}
-                      className="w-full px-2 py-1 border border-border rounded bg-background text-xs text-foreground mt-0.5"
+                      style={{ width: "100%", padding: "6px 8px", border: "1px solid var(--card-border)", borderRadius: "8px", background: "var(--card-bg)", fontSize: "12px", color: "var(--heading-color)" }}
                     />
                   </div>
                 </div>
 
                 {/* Refazendo */}
-                <div className="p-3 rounded-lg border border-border bg-muted/20 space-y-2">
-                  <span className="text-[11px] font-bold text-purple-700 dark:text-purple-400 block">
+                <div
+                  style={{
+                    padding: "12px 14px",
+                    borderRadius: "12px",
+                    border: "1px solid var(--card-border)",
+                    background: "var(--input-bg)",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "8px",
+                  }}
+                >
+                  <span style={{ fontSize: "11px", fontWeight: 700, color: "#7E22CE", display: "block" }}>
                     2. Padrão Refazendo
                   </span>
                   <div>
-                    <label className="text-[10px] text-muted-foreground">Proporção Repetidas (0-1):</label>
+                    <label style={{ fontSize: "10px", color: "var(--chumbo)", display: "block", marginBottom: "3px" }}>Proporção Repetidas (0-1):</label>
                     <input
                       type="number"
                       step="0.05"
@@ -1126,55 +1483,65 @@ export default function ConfiguracoesClient({
                       value={atypicalRefazendoMinRatio}
                       onChange={(e) => setAtypicalRefazendoMinRatio(Number(e.target.value))}
                       disabled={!canManageRoles}
-                      className="w-full px-2 py-1 border border-border rounded bg-background text-xs text-foreground mt-0.5"
+                      style={{ width: "100%", padding: "6px 8px", border: "1px solid var(--card-border)", borderRadius: "8px", background: "var(--card-bg)", fontSize: "12px", color: "var(--heading-color)" }}
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] text-muted-foreground">Acerto Mínimo (%):</label>
+                    <label style={{ fontSize: "10px", color: "var(--chumbo)", display: "block", marginBottom: "3px" }}>Acerto Mínimo (%):</label>
                     <input
                       type="number"
                       value={atypicalRefazendoMinAccuracy}
                       onChange={(e) => setAtypicalRefazendoMinAccuracy(Number(e.target.value))}
                       disabled={!canManageRoles}
-                      className="w-full px-2 py-1 border border-border rounded bg-background text-xs text-foreground mt-0.5"
+                      style={{ width: "100%", padding: "6px 8px", border: "1px solid var(--card-border)", borderRadius: "8px", background: "var(--card-bg)", fontSize: "12px", color: "var(--heading-color)" }}
                     />
                   </div>
                 </div>
 
                 {/* Consulta Externa */}
-                <div className="p-3 rounded-lg border border-border bg-muted/20 space-y-2">
-                  <span className="text-[11px] font-bold text-blue-700 dark:text-blue-400 block">
+                <div
+                  style={{
+                    padding: "12px 14px",
+                    borderRadius: "12px",
+                    border: "1px solid var(--card-border)",
+                    background: "var(--input-bg)",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "8px",
+                  }}
+                >
+                  <span style={{ fontSize: "11px", fontWeight: 700, color: "#2563EB", display: "block" }}>
                     3. Consulta Externa
                   </span>
                   <div>
-                    <label className="text-[10px] text-muted-foreground">Acerto Mínimo (%):</label>
+                    <label style={{ fontSize: "10px", color: "var(--chumbo)", display: "block", marginBottom: "3px" }}>Acerto Mínimo (%):</label>
                     <input
                       type="number"
                       value={atypicalConsultaMinAccuracy}
                       onChange={(e) => setAtypicalConsultaMinAccuracy(Number(e.target.value))}
                       disabled={!canManageRoles}
-                      className="w-full px-2 py-1 border border-border rounded bg-background text-xs text-foreground mt-0.5"
+                      style={{ width: "100%", padding: "6px 8px", border: "1px solid var(--card-border)", borderRadius: "8px", background: "var(--card-bg)", fontSize: "12px", color: "var(--heading-color)" }}
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] text-muted-foreground">Tempo Máx (s):</label>
+                    <label style={{ fontSize: "10px", color: "var(--chumbo)", display: "block", marginBottom: "3px" }}>Tempo Máx (s):</label>
                     <input
                       type="number"
                       value={atypicalConsultaMaxSeconds}
                       onChange={(e) => setAtypicalConsultaMaxSeconds(Number(e.target.value))}
                       disabled={!canManageRoles}
-                      className="w-full px-2 py-1 border border-border rounded bg-background text-xs text-foreground mt-0.5"
+                      style={{ width: "100%", padding: "6px 8px", border: "1px solid var(--card-border)", borderRadius: "8px", background: "var(--card-bg)", fontSize: "12px", color: "var(--heading-color)" }}
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] text-muted-foreground">Desvio Padrão Máx (s):</label>
+                    <label style={{ fontSize: "10px", color: "var(--chumbo)", display: "block", marginBottom: "3px" }}>Desvio Padrão Máx (s):</label>
                     <input
                       type="number"
                       step="0.5"
                       value={atypicalConsultaMaxStdDev}
                       onChange={(e) => setAtypicalConsultaMaxStdDev(Number(e.target.value))}
                       disabled={!canManageRoles}
-                      className="w-full px-2 py-1 border border-border rounded bg-background text-xs text-foreground mt-0.5"
+                      style={{ width: "100%", padding: "6px 8px", border: "1px solid var(--card-border)", borderRadius: "8px", background: "var(--card-bg)", fontSize: "12px", color: "var(--heading-color)" }}
                     />
                   </div>
                 </div>
@@ -1183,22 +1550,36 @@ export default function ConfiguracoesClient({
 
             {paramFeedback && (
               <div
-                className={`p-3 rounded-lg text-xs font-medium ${
-                  paramFeedback.startsWith("Erro")
-                    ? "bg-rose-500/10 text-rose-600 border border-rose-500/20"
-                    : "bg-emerald-500/10 text-emerald-600 border border-emerald-500/20"
-                }`}
+                style={{
+                  padding: "12px 14px",
+                  borderRadius: "10px",
+                  fontSize: "12px",
+                  fontWeight: 600,
+                  background: paramFeedback.startsWith("Erro") ? "rgba(244, 63, 94, 0.1)" : "rgba(16, 185, 129, 0.1)",
+                  color: paramFeedback.startsWith("Erro") ? "#BE123C" : "#059669",
+                  border: paramFeedback.startsWith("Erro") ? "1px solid rgba(244, 63, 94, 0.3)" : "1px solid rgba(16, 185, 129, 0.3)",
+                }}
               >
                 {paramFeedback}
               </div>
             )}
 
             {canManageRoles && (
-              <div className="pt-2 flex justify-end">
+              <div style={{ paddingTop: "6px", display: "flex", justifyContent: "flex-end" }}>
                 <button
                   type="submit"
                   disabled={isPending}
-                  className="text-xs px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 font-medium"
+                  style={{
+                    fontSize: "12px",
+                    padding: "9px 18px",
+                    background: "var(--pulso)",
+                    color: "#FFFFFF",
+                    borderRadius: "10px",
+                    border: "none",
+                    fontWeight: 600,
+                    cursor: isPending ? "not-allowed" : "pointer",
+                    opacity: isPending ? 0.6 : 1,
+                  }}
                 >
                   {isPending ? "Salvando..." : "Salvar Parâmetros"}
                 </button>
@@ -1213,46 +1594,101 @@ export default function ConfiguracoesClient({
       {/* ABA 5: CHECKLIST DE IMPLANTAÇÃO */}
       {/* ────────────────────────────────────────────────────────────────────── */}
       {activeTab === "checklist" && (
-        <div className="space-y-6">
-          <div className="bg-card border border-border rounded-xl p-5 shadow-xs space-y-5">
+        <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
+          <div
+            style={{
+              background: "var(--card-bg)",
+              border: "1px solid var(--card-border)",
+              borderRadius: "16px",
+              padding: "22px 24px",
+              boxShadow: "var(--card-shadow)",
+              display: "flex",
+              flexDirection: "column",
+              gap: "18px",
+            }}
+          >
             <div>
-              <div className="flex items-center justify-between mb-2">
-                <h3 className="font-semibold text-foreground text-base">Prontidão para Entrada em Operação</h3>
-                <span className="text-xs font-bold text-primary">{checklist.progressPercent}% Concluído</span>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "10px" }}>
+                <h3 style={{ fontWeight: 700, color: "var(--heading-color)", fontSize: "16px", margin: 0 }}>
+                  Prontidão para Entrada em Operação
+                </h3>
+                <span style={{ fontSize: "12px", fontWeight: 700, color: "var(--pulso)" }}>
+                  {checklist.progressPercent}% Concluído
+                </span>
               </div>
               {/* Barra de Progresso */}
-              <div className="w-full bg-muted rounded-full h-2.5 overflow-hidden">
+              <div
+                style={{
+                  width: "100%",
+                  background: "var(--input-bg)",
+                  border: "1px solid var(--card-border)",
+                  borderRadius: "9999px",
+                  height: "10px",
+                  overflow: "hidden",
+                }}
+              >
                 <div
-                  className="bg-primary h-2.5 rounded-full transition-all duration-500"
-                  style={{ width: `${checklist.progressPercent}%` }}
+                  style={{
+                    background: "var(--pulso)",
+                    height: "100%",
+                    borderRadius: "9999px",
+                    width: `${checklist.progressPercent}%`,
+                  }}
                 />
               </div>
             </div>
 
-            <div className="divide-y divide-border">
+            <div style={{ display: "flex", flexDirection: "column" }}>
               {checklist.items.map((item, idx) => (
-                <div key={item.id} className="py-3 flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-3">
+                <div
+                  key={item.id}
+                  style={{
+                    padding: "12px 0",
+                    borderTop: idx > 0 ? "1px solid var(--card-border)" : "none",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    fontSize: "12px",
+                    gap: "12px",
+                  }}
+                >
+                  <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                     <span
-                      className={`w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] ${
-                        item.ok
-                          ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                          : "bg-muted text-muted-foreground"
-                      }`}
+                      style={{
+                        width: "22px",
+                        height: "22px",
+                        borderRadius: "9999px",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        fontWeight: 700,
+                        fontSize: "11px",
+                        background: item.ok ? "rgba(16, 185, 129, 0.14)" : "var(--input-bg)",
+                        border: item.ok ? "none" : "1px solid var(--card-border)",
+                        color: item.ok ? "#059669" : "var(--chumbo)",
+                        flexShrink: 0,
+                      }}
                     >
                       {item.ok ? "✓" : idx + 1}
                     </span>
-                    <span className={`font-medium ${item.ok ? "text-foreground" : "text-muted-foreground"}`}>
+                    <span style={{ fontWeight: 600, color: item.ok ? "var(--heading-color)" : "var(--chumbo)" }}>
                       {item.label}
                     </span>
                   </div>
 
                   {item.ok ? (
-                    <span className="text-emerald-600 dark:text-emerald-400 font-semibold">Concluído</span>
+                    <span style={{ color: "#059669", fontWeight: 700 }}>Concluído</span>
                   ) : (
                     <button
                       onClick={() => setActiveTab(item.tab)}
-                      className="text-primary hover:underline font-semibold"
+                      style={{
+                        color: "var(--pulso)",
+                        background: "transparent",
+                        border: "none",
+                        fontWeight: 700,
+                        cursor: "pointer",
+                        fontSize: "12px",
+                      }}
                     >
                       Configurar →
                     </button>
@@ -1269,26 +1705,70 @@ export default function ConfiguracoesClient({
       {/* MODAL: NOVO / EDITAR CURSO */}
       {/* ────────────────────────────────────────────────────────────────────── */}
       {courseModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="bg-card border border-border rounded-xl p-6 max-w-md w-full shadow-lg space-y-4">
-            <h3 className="font-semibold text-foreground text-base">
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 50,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            background: "rgba(10, 14, 24, 0.65)",
+            backdropFilter: "blur(4px)",
+            padding: "16px",
+          }}
+        >
+          <div
+            style={{
+              background: "var(--card-bg)",
+              border: "1px solid var(--card-border)",
+              borderRadius: "16px",
+              padding: "24px",
+              maxWidth: "440px",
+              width: "100%",
+              boxShadow: "0 24px 60px rgba(0, 0, 0, 0.28)",
+              display: "flex",
+              flexDirection: "column",
+              gap: "16px",
+            }}
+          >
+            <h3 style={{ fontWeight: 700, color: "var(--heading-color)", fontSize: "16px", margin: 0 }}>
               {editingCourse ? "Editar Curso" : "Novo Curso"}
             </h3>
             <div>
-              <label className="text-xs font-medium text-foreground">Nome do Curso</label>
+              <label style={{ fontSize: "12px", fontWeight: 600, color: "var(--heading-color)", display: "block", marginBottom: "6px" }}>
+                Nome do Curso
+              </label>
               <input
                 type="text"
                 value={courseName}
                 onChange={(e) => setCourseName(e.target.value)}
                 placeholder="Ex: Medicina"
-                className="w-full mt-1 px-3 py-2 border border-border rounded-lg bg-background text-sm text-foreground"
+                style={{
+                  width: "100%",
+                  padding: "9px 12px",
+                  border: "1px solid var(--card-border)",
+                  borderRadius: "10px",
+                  background: "var(--input-bg)",
+                  fontSize: "13px",
+                  color: "var(--heading-color)",
+                }}
               />
             </div>
-            <div className="flex justify-end gap-2 pt-2">
+            <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px", paddingTop: "8px", borderTop: "1px solid var(--card-border)" }}>
               <button
                 type="button"
                 onClick={() => setCourseModalOpen(false)}
-                className="px-3 py-1.5 border border-border rounded-lg text-xs font-medium hover:bg-muted"
+                style={{
+                  padding: "8px 14px",
+                  border: "1px solid var(--card-border)",
+                  borderRadius: "10px",
+                  background: "var(--input-bg)",
+                  color: "var(--heading-color)",
+                  fontSize: "12px",
+                  fontWeight: 500,
+                  cursor: "pointer",
+                }}
               >
                 Cancelar
               </button>
@@ -1303,7 +1783,16 @@ export default function ConfiguracoesClient({
                   setCourseModalOpen(false);
                   router.refresh();
                 }}
-                className="px-4 py-1.5 bg-primary text-primary-foreground rounded-lg text-xs font-medium hover:bg-primary/90"
+                style={{
+                  padding: "8px 16px",
+                  background: "var(--pulso)",
+                  color: "#FFFFFF",
+                  borderRadius: "10px",
+                  border: "none",
+                  fontSize: "12px",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                }}
               >
                 Salvar
               </button>
@@ -1316,46 +1805,110 @@ export default function ConfiguracoesClient({
       {/* MODAL: NOVO / EDITAR TERMO LETIVO */}
       {/* ────────────────────────────────────────────────────────────────────── */}
       {termModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="bg-card border border-border rounded-xl p-6 max-w-md w-full shadow-lg space-y-4">
-            <h3 className="font-semibold text-foreground text-base">
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 50,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            background: "rgba(10, 14, 24, 0.65)",
+            backdropFilter: "blur(4px)",
+            padding: "16px",
+          }}
+        >
+          <div
+            style={{
+              background: "var(--card-bg)",
+              border: "1px solid var(--card-border)",
+              borderRadius: "16px",
+              padding: "24px",
+              maxWidth: "460px",
+              width: "100%",
+              boxShadow: "0 24px 60px rgba(0, 0, 0, 0.28)",
+              display: "flex",
+              flexDirection: "column",
+              gap: "16px",
+            }}
+          >
+            <h3 style={{ fontWeight: 700, color: "var(--heading-color)", fontSize: "16px", margin: 0 }}>
               {editingTerm ? "Editar Termo Letivo" : "Novo Termo Letivo"}
             </h3>
             <div>
-              <label className="text-xs font-medium text-foreground">Rótulo (ex: 2027.1)</label>
+              <label style={{ fontSize: "12px", fontWeight: 600, color: "var(--heading-color)", display: "block", marginBottom: "6px" }}>
+                Rótulo (ex: 2027.1)
+              </label>
               <input
                 type="text"
                 value={termLabel}
                 onChange={(e) => setTermLabel(e.target.value)}
                 placeholder="2027.1"
-                className="w-full mt-1 px-3 py-2 border border-border rounded-lg bg-background text-sm text-foreground"
+                style={{
+                  width: "100%",
+                  padding: "9px 12px",
+                  border: "1px solid var(--card-border)",
+                  borderRadius: "10px",
+                  background: "var(--input-bg)",
+                  fontSize: "13px",
+                  color: "var(--heading-color)",
+                }}
               />
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "12px" }}>
               <div>
-                <label className="text-xs font-medium text-foreground">Início (opcional)</label>
+                <label style={{ fontSize: "12px", fontWeight: 600, color: "var(--heading-color)", display: "block", marginBottom: "6px" }}>
+                  Início (opcional)
+                </label>
                 <input
                   type="date"
                   value={termStartDate}
                   onChange={(e) => setTermStartDate(e.target.value)}
-                  className="w-full mt-1 px-3 py-1.5 border border-border rounded-lg bg-background text-xs text-foreground"
+                  style={{
+                    width: "100%",
+                    padding: "8px 10px",
+                    border: "1px solid var(--card-border)",
+                    borderRadius: "10px",
+                    background: "var(--input-bg)",
+                    fontSize: "12px",
+                    color: "var(--heading-color)",
+                  }}
                 />
               </div>
               <div>
-                <label className="text-xs font-medium text-foreground">Término (opcional)</label>
+                <label style={{ fontSize: "12px", fontWeight: 600, color: "var(--heading-color)", display: "block", marginBottom: "6px" }}>
+                  Término (opcional)
+                </label>
                 <input
                   type="date"
                   value={termEndDate}
                   onChange={(e) => setTermEndDate(e.target.value)}
-                  className="w-full mt-1 px-3 py-1.5 border border-border rounded-lg bg-background text-xs text-foreground"
+                  style={{
+                    width: "100%",
+                    padding: "8px 10px",
+                    border: "1px solid var(--card-border)",
+                    borderRadius: "10px",
+                    background: "var(--input-bg)",
+                    fontSize: "12px",
+                    color: "var(--heading-color)",
+                  }}
                 />
               </div>
             </div>
-            <div className="flex justify-end gap-2 pt-2">
+            <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px", paddingTop: "8px", borderTop: "1px solid var(--card-border)" }}>
               <button
                 type="button"
                 onClick={() => setTermModalOpen(false)}
-                className="px-3 py-1.5 border border-border rounded-lg text-xs font-medium hover:bg-muted"
+                style={{
+                  padding: "8px 14px",
+                  border: "1px solid var(--card-border)",
+                  borderRadius: "10px",
+                  background: "var(--input-bg)",
+                  color: "var(--heading-color)",
+                  fontSize: "12px",
+                  fontWeight: 500,
+                  cursor: "pointer",
+                }}
               >
                 Cancelar
               </button>
@@ -1372,7 +1925,16 @@ export default function ConfiguracoesClient({
                   setTermModalOpen(false);
                   router.refresh();
                 }}
-                className="px-4 py-1.5 bg-primary text-primary-foreground rounded-lg text-xs font-medium hover:bg-primary/90"
+                style={{
+                  padding: "8px 16px",
+                  background: "var(--pulso)",
+                  color: "#FFFFFF",
+                  borderRadius: "10px",
+                  border: "none",
+                  fontSize: "12px",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                }}
               >
                 Salvar
               </button>
@@ -1385,17 +1947,52 @@ export default function ConfiguracoesClient({
       {/* MODAL: NOVA / EDITAR TURMA */}
       {/* ────────────────────────────────────────────────────────────────────── */}
       {classModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="bg-card border border-border rounded-xl p-6 max-w-md w-full shadow-lg space-y-4">
-            <h3 className="font-semibold text-foreground text-base">
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 50,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            background: "rgba(10, 14, 24, 0.65)",
+            backdropFilter: "blur(4px)",
+            padding: "16px",
+          }}
+        >
+          <div
+            style={{
+              background: "var(--card-bg)",
+              border: "1px solid var(--card-border)",
+              borderRadius: "16px",
+              padding: "24px",
+              maxWidth: "460px",
+              width: "100%",
+              boxShadow: "0 24px 60px rgba(0, 0, 0, 0.28)",
+              display: "flex",
+              flexDirection: "column",
+              gap: "16px",
+            }}
+          >
+            <h3 style={{ fontWeight: 700, color: "var(--heading-color)", fontSize: "16px", margin: 0 }}>
               {editingClass ? "Editar Turma" : "Nova Turma"}
             </h3>
             <div>
-              <label className="text-xs font-medium text-foreground">Curso</label>
+              <label style={{ fontSize: "12px", fontWeight: 600, color: "var(--heading-color)", display: "block", marginBottom: "6px" }}>
+                Curso
+              </label>
               <select
                 value={classCourseId}
                 onChange={(e) => setClassCourseId(e.target.value)}
-                className="w-full mt-1 px-3 py-2 border border-border rounded-lg bg-background text-sm text-foreground"
+                style={{
+                  width: "100%",
+                  padding: "9px 12px",
+                  border: "1px solid var(--card-border)",
+                  borderRadius: "10px",
+                  background: "var(--input-bg)",
+                  fontSize: "13px",
+                  color: "var(--heading-color)",
+                }}
               >
                 {initialCourses.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -1404,13 +2001,23 @@ export default function ConfiguracoesClient({
                 ))}
               </select>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "12px" }}>
               <div>
-                <label className="text-xs font-medium text-foreground">Período (1 a 12)</label>
+                <label style={{ fontSize: "12px", fontWeight: 600, color: "var(--heading-color)", display: "block", marginBottom: "6px" }}>
+                  Período (1 a 12)
+                </label>
                 <select
                   value={classPeriod}
                   onChange={(e) => setClassPeriod(Number(e.target.value))}
-                  className="w-full mt-1 px-3 py-2 border border-border rounded-lg bg-background text-sm text-foreground"
+                  style={{
+                    width: "100%",
+                    padding: "9px 12px",
+                    border: "1px solid var(--card-border)",
+                    borderRadius: "10px",
+                    background: "var(--input-bg)",
+                    fontSize: "13px",
+                    color: "var(--heading-color)",
+                  }}
                 >
                   {Array.from({ length: 12 }, (_, i) => i + 1).map((p) => (
                     <option key={p} value={p}>
@@ -1420,11 +2027,21 @@ export default function ConfiguracoesClient({
                 </select>
               </div>
               <div>
-                <label className="text-xs font-medium text-foreground">Termo Letivo</label>
+                <label style={{ fontSize: "12px", fontWeight: 600, color: "var(--heading-color)", display: "block", marginBottom: "6px" }}>
+                  Termo Letivo
+                </label>
                 <select
                   value={classTermId}
                   onChange={(e) => setClassTermId(e.target.value)}
-                  className="w-full mt-1 px-3 py-2 border border-border rounded-lg bg-background text-sm text-foreground"
+                  style={{
+                    width: "100%",
+                    padding: "9px 12px",
+                    border: "1px solid var(--card-border)",
+                    borderRadius: "10px",
+                    background: "var(--input-bg)",
+                    fontSize: "13px",
+                    color: "var(--heading-color)",
+                  }}
                 >
                   <option value="">Sem termo</option>
                   {initialTerms.map((t) => (
@@ -1436,20 +2053,39 @@ export default function ConfiguracoesClient({
               </div>
             </div>
             <div>
-              <label className="text-xs font-medium text-foreground">Rótulo / Identificação da Turma</label>
+              <label style={{ fontSize: "12px", fontWeight: 600, color: "var(--heading-color)", display: "block", marginBottom: "6px" }}>
+                Rótulo / Identificação da Turma
+              </label>
               <input
                 type="text"
                 value={classLabel}
                 onChange={(e) => setClassLabel(e.target.value)}
                 placeholder="Ex: MED-2027-8P ou Turma A"
-                className="w-full mt-1 px-3 py-2 border border-border rounded-lg bg-background text-sm text-foreground"
+                style={{
+                  width: "100%",
+                  padding: "9px 12px",
+                  border: "1px solid var(--card-border)",
+                  borderRadius: "10px",
+                  background: "var(--input-bg)",
+                  fontSize: "13px",
+                  color: "var(--heading-color)",
+                }}
               />
             </div>
-            <div className="flex justify-end gap-2 pt-2">
+            <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px", paddingTop: "8px", borderTop: "1px solid var(--card-border)" }}>
               <button
                 type="button"
                 onClick={() => setClassModalOpen(false)}
-                className="px-3 py-1.5 border border-border rounded-lg text-xs font-medium hover:bg-muted"
+                style={{
+                  padding: "8px 14px",
+                  border: "1px solid var(--card-border)",
+                  borderRadius: "10px",
+                  background: "var(--input-bg)",
+                  color: "var(--heading-color)",
+                  fontSize: "12px",
+                  fontWeight: 500,
+                  cursor: "pointer",
+                }}
               >
                 Cancelar
               </button>
@@ -1467,7 +2103,16 @@ export default function ConfiguracoesClient({
                   setClassModalOpen(false);
                   router.refresh();
                 }}
-                className="px-4 py-1.5 bg-primary text-primary-foreground rounded-lg text-xs font-medium hover:bg-primary/90"
+                style={{
+                  padding: "8px 16px",
+                  background: "var(--pulso)",
+                  color: "#FFFFFF",
+                  borderRadius: "10px",
+                  border: "none",
+                  fontSize: "12px",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                }}
               >
                 Salvar
               </button>
@@ -1480,40 +2125,97 @@ export default function ConfiguracoesClient({
       {/* MODAL: CONVIDAR USUÁRIO */}
       {/* ────────────────────────────────────────────────────────────────────── */}
       {inviteModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 50,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            background: "rgba(10, 14, 24, 0.65)",
+            backdropFilter: "blur(4px)",
+            padding: "16px",
+          }}
+        >
           <form
             onSubmit={handleSendInvite}
-            className="bg-card border border-border rounded-xl p-6 max-w-md w-full shadow-lg space-y-4"
+            style={{
+              background: "var(--card-bg)",
+              border: "1px solid var(--card-border)",
+              borderRadius: "16px",
+              padding: "24px",
+              maxWidth: "480px",
+              width: "100%",
+              boxShadow: "0 24px 60px rgba(0, 0, 0, 0.28)",
+              display: "flex",
+              flexDirection: "column",
+              gap: "14px",
+              maxHeight: "90vh",
+              overflowY: "auto",
+            }}
           >
-            <h3 className="font-semibold text-foreground text-base">Convidar Membro para {context.institution.name}</h3>
+            <h3 style={{ fontWeight: 700, color: "var(--heading-color)", fontSize: "16px", margin: 0 }}>
+              Convidar Membro para {context.institution.name}
+            </h3>
             <div>
-              <label className="text-xs font-medium text-foreground">Nome Completo</label>
+              <label style={{ fontSize: "12px", fontWeight: 600, color: "var(--heading-color)", display: "block", marginBottom: "6px" }}>
+                Nome Completo
+              </label>
               <input
                 type="text"
                 required
                 value={inviteName}
                 onChange={(e) => setInviteName(e.target.value)}
                 placeholder="Ex: Dra. Mariana Albuquerque"
-                className="w-full mt-1 px-3 py-2 border border-border rounded-lg bg-background text-sm text-foreground"
+                style={{
+                  width: "100%",
+                  padding: "9px 12px",
+                  border: "1px solid var(--card-border)",
+                  borderRadius: "10px",
+                  background: "var(--input-bg)",
+                  fontSize: "13px",
+                  color: "var(--heading-color)",
+                }}
               />
             </div>
             <div>
-              <label className="text-xs font-medium text-foreground">E-mail Profissional</label>
+              <label style={{ fontSize: "12px", fontWeight: 600, color: "var(--heading-color)", display: "block", marginBottom: "6px" }}>
+                E-mail Profissional
+              </label>
               <input
                 type="email"
                 required
                 value={inviteEmail}
                 onChange={(e) => setInviteEmail(e.target.value)}
                 placeholder="mariana@faculdade.edu.br"
-                className="w-full mt-1 px-3 py-2 border border-border rounded-lg bg-background text-sm text-foreground"
+                style={{
+                  width: "100%",
+                  padding: "9px 12px",
+                  border: "1px solid var(--card-border)",
+                  borderRadius: "10px",
+                  background: "var(--input-bg)",
+                  fontSize: "13px",
+                  color: "var(--heading-color)",
+                }}
               />
             </div>
             <div>
-              <label className="text-xs font-medium text-foreground">Papel Institucional</label>
+              <label style={{ fontSize: "12px", fontWeight: 600, color: "var(--heading-color)", display: "block", marginBottom: "6px" }}>
+                Papel Institucional
+              </label>
               <select
                 value={inviteRole}
                 onChange={(e) => setInviteRole(e.target.value as B2BRole)}
-                className="w-full mt-1 px-3 py-2 border border-border rounded-lg bg-background text-sm text-foreground"
+                style={{
+                  width: "100%",
+                  padding: "9px 12px",
+                  border: "1px solid var(--card-border)",
+                  borderRadius: "10px",
+                  background: "var(--input-bg)",
+                  fontSize: "13px",
+                  color: "var(--heading-color)",
+                }}
               >
                 {context.isMedPleniAdmin && <option value="dirigente">Dirigente (Gestão Integral)</option>}
                 <option value="coordenador">Coordenador de Curso</option>
@@ -1525,14 +2227,25 @@ export default function ConfiguracoesClient({
             {/* Escopos seletivos */}
             {inviteRole === "coordenador" && (
               <div>
-                <label className="text-xs font-medium text-foreground">Cursos sob Coordenação (opcional)</label>
+                <label style={{ fontSize: "12px", fontWeight: 600, color: "var(--heading-color)", display: "block", marginBottom: "6px" }}>
+                  Cursos sob Coordenação (opcional)
+                </label>
                 <select
                   multiple
                   value={inviteScopes}
                   onChange={(e) =>
                     setInviteScopes(Array.from(e.target.selectedOptions, (option) => option.value))
                   }
-                  className="w-full mt-1 p-2 border border-border rounded-lg bg-background text-xs text-foreground h-20"
+                  style={{
+                    width: "100%",
+                    padding: "8px 10px",
+                    border: "1px solid var(--card-border)",
+                    borderRadius: "10px",
+                    background: "var(--input-bg)",
+                    fontSize: "12px",
+                    color: "var(--heading-color)",
+                    height: "84px",
+                  }}
                 >
                   {initialCourses.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -1540,20 +2253,33 @@ export default function ConfiguracoesClient({
                     </option>
                   ))}
                 </select>
-                <p className="text-[10px] text-muted-foreground mt-0.5">Deixe vazio para coordenar todos os cursos.</p>
+                <p style={{ fontSize: "10px", color: "var(--chumbo)", marginTop: "4px", marginBottom: 0 }}>
+                  Deixe vazio para coordenar todos os cursos.
+                </p>
               </div>
             )}
 
             {inviteRole === "docente" && (
               <div>
-                <label className="text-xs font-medium text-foreground">Turmas Atribuídas ao Docente</label>
+                <label style={{ fontSize: "12px", fontWeight: 600, color: "var(--heading-color)", display: "block", marginBottom: "6px" }}>
+                  Turmas Atribuídas ao Docente
+                </label>
                 <select
                   multiple
                   value={inviteScopes}
                   onChange={(e) =>
                     setInviteScopes(Array.from(e.target.selectedOptions, (option) => option.value))
                   }
-                  className="w-full mt-1 p-2 border border-border rounded-lg bg-background text-xs text-foreground h-24"
+                  style={{
+                    width: "100%",
+                    padding: "8px 10px",
+                    border: "1px solid var(--card-border)",
+                    borderRadius: "10px",
+                    background: "var(--input-bg)",
+                    fontSize: "12px",
+                    color: "var(--heading-color)",
+                    height: "96px",
+                  }}
                 >
                   {initialClassGroups.map((cg) => (
                     <option key={cg.id} value={cg.id}>
@@ -1561,40 +2287,64 @@ export default function ConfiguracoesClient({
                     </option>
                   ))}
                 </select>
-                <p className="text-[10px] text-muted-foreground mt-0.5">Segure Ctrl/Cmd para selecionar múltiplas turmas.</p>
+                <p style={{ fontSize: "10px", color: "var(--chumbo)", marginTop: "4px", marginBottom: 0 }}>
+                  Segure Ctrl/Cmd para selecionar múltiplas turmas.
+                </p>
               </div>
             )}
 
             {context.institution.is_demo && (
-              <div className="p-2.5 rounded-lg bg-muted text-muted-foreground text-[11px]">
+              <div style={{ padding: "10px 12px", borderRadius: "10px", background: "var(--input-bg)", border: "1px solid var(--card-border)", color: "var(--chumbo)", fontSize: "11px", lineHeight: 1.45 }}>
                 Esta instituição está em modo Demonstração. O convite é criado no banco, mas o disparo de e-mail via Resend é desativado.
               </div>
             )}
 
             {inviteStatusMsg && (
               <div
-                className={`p-2.5 rounded-lg text-xs font-medium ${
-                  inviteStatusMsg.startsWith("Erro")
-                    ? "bg-rose-500/10 text-rose-600"
-                    : "bg-emerald-500/10 text-emerald-600"
-                }`}
+                style={{
+                  padding: "10px 12px",
+                  borderRadius: "10px",
+                  fontSize: "12px",
+                  fontWeight: 600,
+                  background: inviteStatusMsg.startsWith("Erro") ? "rgba(244, 63, 94, 0.1)" : "rgba(16, 185, 129, 0.1)",
+                  color: inviteStatusMsg.startsWith("Erro") ? "#BE123C" : "#059669",
+                }}
               >
                 {inviteStatusMsg}
               </div>
             )}
 
-            <div className="flex justify-end gap-2 pt-2">
+            <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px", paddingTop: "8px", borderTop: "1px solid var(--card-border)" }}>
               <button
                 type="button"
                 onClick={() => setInviteModalOpen(false)}
-                className="px-3 py-1.5 border border-border rounded-lg text-xs font-medium hover:bg-muted"
+                style={{
+                  padding: "8px 14px",
+                  border: "1px solid var(--card-border)",
+                  borderRadius: "10px",
+                  background: "var(--input-bg)",
+                  color: "var(--heading-color)",
+                  fontSize: "12px",
+                  fontWeight: 500,
+                  cursor: "pointer",
+                }}
               >
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={isPending}
-                className="px-4 py-1.5 bg-primary text-primary-foreground rounded-lg text-xs font-medium hover:bg-primary/90"
+                style={{
+                  padding: "8px 16px",
+                  background: "var(--pulso)",
+                  color: "#FFFFFF",
+                  borderRadius: "10px",
+                  border: "none",
+                  fontSize: "12px",
+                  fontWeight: 600,
+                  cursor: isPending ? "not-allowed" : "pointer",
+                  opacity: isPending ? 0.6 : 1,
+                }}
               >
                 {isPending ? "Processando..." : "Gerar Convite"}
               </button>
