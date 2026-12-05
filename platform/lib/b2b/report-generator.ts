@@ -60,63 +60,154 @@ export function generateExecutiveReportHTML(params: ReportGenerationParams): str
   <style>
     @page {
       size: A4;
-      margin: 15mm;
+      margin: 14mm;
+    }
+    * {
+      box-sizing: border-box;
     }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      color: #1e293b;
+      color: #0f172a;
       line-height: 1.5;
-      font-size: 11pt;
+      font-size: 10.5pt;
       margin: 0;
       padding: 0;
-      background: #fff;
+      background: #f1f5f9;
+      -webkit-font-smoothing: antialiased;
+    }
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid #e2e8f0;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .toolbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .toolbar-badge {
+      background: rgba(0, 194, 168, 0.14);
+      color: #0f766e;
+      padding: 3px 9px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+    }
+    .btn-primary {
+      background: #00c2a8;
+      border-color: #00c2a8;
+      color: #ffffff;
+    }
+    .sheet {
+      max-width: 1120px;
+      margin: 24px auto 48px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 32px 36px;
+      box-shadow: 0 12px 36px rgba(15, 23, 42, 0.06);
     }
     .header {
-      border-bottom: 2px solid #0f766e;
-      padding-bottom: 12px;
-      margin-bottom: 20px;
+      border-bottom: 2px solid #00c2a8;
+      padding-bottom: 16px;
+      margin-bottom: 24px;
       display: flex;
       justify-content: space-between;
-      align-items: flex-end;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .header-title {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .inst-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0, 194, 168, 0.12);
+      color: #0f766e;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      width: fit-content;
+      margin-bottom: 4px;
     }
     .header-title h1 {
       margin: 0;
-      font-size: 16pt;
-      color: #0f766e;
+      font-size: 18pt;
+      color: #0f172a;
       font-weight: 800;
-      letter-spacing: -0.5px;
+      letter-spacing: -0.4px;
     }
     .header-title p {
-      margin: 4px 0 0 0;
+      margin: 2px 0 0 0;
       font-size: 9.5pt;
       color: #64748b;
     }
     .meta-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 14px;
       text-align: right;
       font-size: 8.5pt;
-      color: #64748b;
+      color: #475569;
+      line-height: 1.6;
     }
     .section-title {
-      font-size: 12pt;
+      font-size: 11pt;
       font-weight: 700;
-      color: #0f766e;
-      border-bottom: 1px solid #e2e8f0;
-      padding-bottom: 4px;
-      margin-top: 22px;
-      margin-bottom: 10px;
+      color: #0f172a;
+      border-left: 3px solid #00c2a8;
+      padding-left: 10px;
+      margin-top: 26px;
+      margin-bottom: 12px;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
     }
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 10px;
-      margin-bottom: 15px;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
     }
     .kpi-card {
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      padding: 10px;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px 12px;
       background: #f8fafc;
       text-align: center;
     }
@@ -124,88 +215,138 @@ export function generateExecutiveReportHTML(params: ReportGenerationParams): str
       font-size: 7.5pt;
       color: #64748b;
       text-transform: uppercase;
-      font-weight: 600;
+      font-weight: 700;
+      letter-spacing: 0.4px;
     }
     .kpi-val {
-      font-size: 14pt;
+      font-size: 16pt;
       font-weight: 800;
       color: #0f172a;
-      margin-top: 4px;
+      margin-top: 6px;
+    }
+    .table-wrap {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      overflow-x: auto;
+      margin-bottom: 16px;
     }
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 8.5pt;
-      margin-bottom: 15px;
+      font-size: 8.8pt;
+      margin: 0;
     }
     th, td {
-      border: 1px solid #cbd5e1;
-      padding: 5px 6px;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 9px 11px;
       text-align: left;
     }
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
     th {
-      background: #f1f5f9;
+      background: #f8fafc;
       font-weight: 700;
-      color: #334155;
+      color: #475569;
+      font-size: 8pt;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
     }
     .text-center { text-align: center; }
     .text-right { text-align: right; }
-    
+
     .band-ate50 { background-color: #fee2e2; color: #991b1b; font-weight: 700; }
     .band-5160  { background-color: #fef3c7; color: #92400e; font-weight: 700; }
     .band-6170  { background-color: #d1fae5; color: #065f46; font-weight: 600; }
     .band-71    { background-color: #a7f3d0; color: #064e3b; font-weight: 800; }
-    
+
     .footnote {
-      font-size: 7.5pt;
+      font-size: 8pt;
       color: #64748b;
-      margin-top: 5px;
-      margin-bottom: 15px;
+      margin-top: 6px;
+      margin-bottom: 16px;
     }
     .alert-box {
+      border: 1px solid rgba(245, 158, 11, 0.35);
       border-left: 4px solid #f59e0b;
+      border-radius: 10px;
       background: #fffbeb;
-      padding: 8px 12px;
-      font-size: 8.5pt;
+      padding: 12px 14px;
+      font-size: 8.8pt;
       color: #92400e;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
     .cpa-box {
-      border: 1px solid #0f766e;
-      background: #f0fdfa;
-      border-radius: 6px;
-      padding: 12px;
-      font-size: 8.5pt;
+      border: 1px solid rgba(0, 194, 168, 0.35);
+      background: rgba(0, 194, 168, 0.06);
+      border-radius: 12px;
+      padding: 16px 18px;
+      font-size: 9pt;
       color: #134e4a;
-      margin-top: 15px;
+      margin-top: 20px;
     }
     .cpa-box h4 {
       margin: 0 0 6px 0;
-      font-size: 9.5pt;
+      font-size: 10pt;
       font-weight: 700;
+      color: #0f172a;
     }
     .page-break {
       page-break-before: always;
     }
+    @media (max-width: 768px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sheet { margin: 12px; padding: 18px; }
+    }
     @media print {
-      body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body {
+        background: #ffffff;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .no-print { display: none !important; }
+      .sheet {
+        max-width: 100%;
+        margin: 0;
+        border: none;
+        border-radius: 0;
+        padding: 0;
+        box-shadow: none;
+      }
     }
   </style>
 </head>
 <body>
 
+  <div class="toolbar no-print">
+    <div class="toolbar-brand">
+      <span class="toolbar-badge">${institutionInitials}</span>
+      <span>Relatório Executivo Institucional</span>
+    </div>
+    <div class="toolbar-actions">
+      <button class="btn" onclick="if (window.history.length > 1) { window.history.back(); } else { window.location.href = '/instituicao/relatorios'; }">
+        ← Voltar para Relatórios
+      </button>
+      <button class="btn btn-primary" onclick="window.print()">
+        Imprimir / Salvar PDF
+      </button>
+    </div>
+  </div>
+
+  <div class="sheet">
   <!-- CABEÇALHO INSTITUCIONAL -->
   <div class="header">
     <div class="header-title">
+      <span class="inst-pill">Relatório Oficial CPA / NDE / MEC</span>
       <h1>${institutionName} (${institutionInitials})</h1>
       <p>Curso de Graduação em ${courseName} • Período Letivo ${academicTerm}</p>
-      <p style="font-weight: 600; color: #0f172a; margin-top: 2px;">
-        Relatório Executivo de Desempenho e Qualidade de Aprendizagem (CPA / NDE / MEC)
+      <p style="font-weight: 600; color: #0f172a; margin-top: 4px;">
+        Relatório Executivo de Desempenho e Qualidade de Aprendizagem
       </p>
     </div>
     <div class="meta-box">
       <div>Emissão: <strong>${generatedAt}</strong></div>
-      <div>Responsável: ${generatedByName}</div>
+      <div>Responsável: <strong>${generatedByName}</strong></div>
       <div>Base: <strong>${selectedExamTitle}</strong></div>
     </div>
   </div>
@@ -220,7 +361,7 @@ export function generateExecutiveReportHTML(params: ReportGenerationParams): str
     </div>
     <div class="kpi-card">
       <div class="kpi-label">Abaixo do Corte (&lt; 60%)</div>
-      <div class="kpi-val" style="color: #b91c1c;">${kpis.studentsBelowCutPercentage}%</div>
+      <div class="kpi-val" style="color: #dc2626;">${kpis.studentsBelowCutPercentage}%</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">Taxa de Participação</div>
@@ -242,21 +383,22 @@ export function generateExecutiveReportHTML(params: ReportGenerationParams): str
 
   <!-- 2. MAPA DE CALOR TURMAS × ÁREAS -->
   <div class="section-title">2. Matriz de Desempenho: Turmas × Grandes Áreas Médicas</div>
-  <p style="font-size: 8.5pt; color: #64748b; margin-top: -5px; margin-bottom: 8px;">
+  <p style="font-size: 8.8pt; color: #64748b; margin-top: -4px; margin-bottom: 10px;">
     Rendimento médio percentual. Régua de corte institucional em 60%. As quatro faixas de cores indicam:
-    <span class="band-ate50" style="padding: 1px 4px;">Até 50%</span>
-    <span class="band-5160" style="padding: 1px 4px;">51–60% (Atenção)</span>
-    <span class="band-6170" style="padding: 1px 4px;">61–70% (Adequado)</span>
-    <span class="band-71" style="padding: 1px 4px;">71%+ (Excelente)</span>.
+    <span class="band-ate50" style="padding: 2px 6px; border-radius: 4px;">Até 50%</span>
+    <span class="band-5160" style="padding: 2px 6px; border-radius: 4px;">51–60% (Atenção)</span>
+    <span class="band-6170" style="padding: 2px 6px; border-radius: 4px;">61–70% (Adequado)</span>
+    <span class="band-71" style="padding: 2px 6px; border-radius: 4px;">71%+ (Excelente)</span>.
   </p>
 
+  <div class="table-wrap">
   <table>
     <thead>
       <tr>
         <th>Turma</th>
         <th class="text-center">Etapa</th>
         <th class="text-center">Alunos</th>
-        <th class="text-center" style="background: #e2e8f0; font-weight: 800;">Média Final</th>
+        <th class="text-center" style="background: #f1f5f9; font-weight: 800;">Média Final</th>
         ${areas.map((a) => `<th class="text-center">${a}</th>`).join("")}
       </tr>
     </thead>
@@ -295,6 +437,7 @@ export function generateExecutiveReportHTML(params: ReportGenerationParams): str
         .join("")}
     </tbody>
   </table>
+  </div>
 
   <!-- 3. EVOLUÇÃO TEMPORAL -->
   <div class="section-title">3. Acompanhamento Longitudinal das Provas</div>
@@ -303,6 +446,7 @@ export function generateExecutiveReportHTML(params: ReportGenerationParams): str
     <strong>Aviso Metodológico de Interpretação:</strong> Avaliações diferentes possuem graus de dificuldade distintos e itens próprios, não sendo estritamente comparáveis como se pertencessem à mesma régua linear. Os dados abaixo retratam o acompanhamento histórico institucional.
   </div>
 
+  <div class="table-wrap">
   <table>
     <thead>
       <tr>
@@ -327,10 +471,12 @@ export function generateExecutiveReportHTML(params: ReportGenerationParams): str
         .join("")}
     </tbody>
   </table>
+  </div>
 
   <!-- 4. COBERTURA DA MATRIZ INEP -->
   <div class="section-title">4. Cobertura da Matriz de Áreas Médicas no Período</div>
 
+  <div class="table-wrap">
   <table>
     <thead>
       <tr>
@@ -363,6 +509,7 @@ export function generateExecutiveReportHTML(params: ReportGenerationParams): str
         .join("")}
     </tbody>
   </table>
+  </div>
 
   <!-- 5. INSUMO PARA CPA, NDE E MEC -->
   <div class="cpa-box">
@@ -373,6 +520,7 @@ export function generateExecutiveReportHTML(params: ReportGenerationParams): str
     <p style="margin: 0; font-size: 7.5pt; color: #0f766e;">
       Autenticação Digital: MP-REL-${institutionInitials}-${Date.now().toString(36).toUpperCase()} • Registro de Conformidade LGPD em banco auditado.
     </p>
+  </div>
   </div>
 
 </body>
