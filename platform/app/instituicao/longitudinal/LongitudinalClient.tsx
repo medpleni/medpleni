@@ -273,75 +273,128 @@ export function LongitudinalClient({
       {/* ABA 1: MATRIZ CURRÍCULO × EIXO */}
       {/* ========================================================================= */}
       {activeTab === "matriz" && (
-        <div className="space-y-6">
+        <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
           {/* Barra de Controles: Seletor de Eixo e Resumo de Células */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-border bg-card p-4">
-            <div className="flex items-center gap-3">
-              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "14px",
+              borderRadius: "14px",
+              border: "1px solid var(--card-border)",
+              background: "var(--card-bg)",
+              boxShadow: "var(--card-shadow)",
+              padding: "14px 18px",
+            }}
+          >
+            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "10px" }}>
+              <span style={{ fontSize: "11px", fontWeight: 700, color: "var(--chumbo)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
                 Eixo em análise:
               </span>
-              <div className="inline-flex rounded-lg border border-border p-0.5 bg-background">
-                {(["area", "cenario", "tema", "competencia"] as AxisType[]).map((type) => (
-                  <button
-                    key={type}
-                    onClick={() => setAxisType(type)}
-                    className={`rounded-md px-3 py-1 text-xs font-medium capitalize transition-colors ${
-                      axisType === type
-                        ? "bg-primary text-primary-foreground font-semibold"
-                        : "text-muted-foreground hover:text-foreground"
-                    }`}
-                  >
-                    {type === "area"
-                      ? "Áreas (7 INEP)"
-                      : type === "cenario"
-                      ? "Cenários de Prática"
-                      : type === "tema"
-                      ? "Temas"
-                      : "Competências"}
-                  </button>
-                ))}
+              <div
+                style={{
+                  display: "inline-flex",
+                  flexWrap: "wrap",
+                  gap: "4px",
+                  borderRadius: "10px",
+                  border: "1px solid var(--card-border)",
+                  padding: "4px",
+                  background: "var(--input-bg)",
+                }}
+              >
+                {(["area", "cenario", "tema", "competencia"] as AxisType[]).map((type) => {
+                  const active = axisType === type;
+                  return (
+                    <button
+                      key={type}
+                      onClick={() => setAxisType(type)}
+                      style={{
+                        borderRadius: "7px",
+                        padding: "6px 12px",
+                        fontSize: "12px",
+                        fontWeight: active ? 700 : 500,
+                        border: "none",
+                        background: active ? "var(--pulso)" : "transparent",
+                        color: active ? "#FFFFFF" : "var(--chumbo)",
+                        cursor: "pointer",
+                      }}
+                    >
+                      {type === "area"
+                        ? "Áreas (7 INEP)"
+                        : type === "cenario"
+                        ? "Cenários de Prática"
+                        : type === "tema"
+                        ? "Temas"
+                        : "Competências"}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
             {/* Legenda de Faixas */}
-            <div className="flex flex-wrap items-center gap-3 text-xs">
-              <span className="text-muted-foreground font-medium">Faixas (Régua 60):</span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="h-3 w-3 rounded-sm bg-rose-500/20 border border-rose-500/40" />
-                <span className="text-muted-foreground">&lt; 51% (Crítico)</span>
+            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "12px", fontSize: "11px" }}>
+              <span style={{ color: "var(--chumbo)", fontWeight: 600 }}>Faixas (Régua 60):</span>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                <span style={{ height: "12px", width: "12px", borderRadius: "3px", background: "rgba(244, 63, 94, 0.2)", border: "1px solid rgba(244, 63, 94, 0.45)" }} />
+                <span style={{ color: "var(--chumbo)" }}>&lt; 51% (Crítico)</span>
               </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="h-3 w-3 rounded-sm bg-amber-500/25 border border-amber-500/50" />
-                <span className="font-medium text-amber-700 dark:text-amber-400">51–60% (Zona Decisão)</span>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                <span style={{ height: "12px", width: "12px", borderRadius: "3px", background: "rgba(245, 158, 11, 0.25)", border: "1px solid rgba(245, 158, 11, 0.5)" }} />
+                <span style={{ fontWeight: 600, color: "#B45309" }}>51–60% (Zona Decisão)</span>
               </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="h-3 w-3 rounded-sm bg-emerald-500/15 border border-emerald-500/30" />
-                <span className="text-muted-foreground">61–70%</span>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                <span style={{ height: "12px", width: "12px", borderRadius: "3px", background: "rgba(16, 185, 129, 0.16)", border: "1px solid rgba(16, 185, 129, 0.35)" }} />
+                <span style={{ color: "var(--chumbo)" }}>61–70%</span>
               </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="h-3 w-3 rounded-sm bg-emerald-500/30 border border-emerald-500/60" />
-                <span className="text-muted-foreground">≥ 71%</span>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                <span style={{ height: "12px", width: "12px", borderRadius: "3px", background: "rgba(16, 185, 129, 0.3)", border: "1px solid rgba(16, 185, 129, 0.6)" }} />
+                <span style={{ color: "var(--chumbo)" }}>≥ 71%</span>
               </span>
             </div>
           </div>
 
           {/* Destaque dos 3 Marcos ENAMED */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-3" style={{ gap: "12px" }}>
             {[4, 8, 12].map((p) => {
               const m = ENAMED_MILESTONES[p];
               return (
                 <div
                   key={p}
-                  className="rounded-xl border border-blue-200/60 bg-blue-50/40 dark:border-blue-900/50 dark:bg-blue-950/20 p-3.5 flex items-start gap-3"
+                  style={{
+                    borderRadius: "12px",
+                    border: "1px solid rgba(37, 99, 235, 0.24)",
+                    background: "rgba(37, 99, 235, 0.06)",
+                    padding: "14px 16px",
+                    display: "flex",
+                    alignItems: "flex-start",
+                    gap: "12px",
+                  }}
                 >
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-600 text-white font-bold text-xs shadow-sm">
+                  <div
+                    style={{
+                      display: "flex",
+                      height: "32px",
+                      width: "32px",
+                      flexShrink: 0,
+                      alignItems: "center",
+                      justifyContent: "center",
+                      borderRadius: "8px",
+                      background: "#2563EB",
+                      color: "#FFFFFF",
+                      fontWeight: 700,
+                      fontSize: "12px",
+                    }}
+                  >
                     P{p}
                   </div>
                   <div>
-                    <h2 className="text-xs font-bold text-blue-950 dark:text-blue-200">
+                    <h2 style={{ fontSize: "12px", fontWeight: 700, color: "var(--heading-color)", margin: 0 }}>
                       {m.label}
                     </h2>
-                    <p className="text-[11px] text-muted-foreground mt-0.5 leading-relaxed">
+                    <p style={{ fontSize: "11px", color: "var(--chumbo)", marginTop: "4px", marginBottom: 0, lineHeight: 1.45 }}>
                       {m.description}
                     </p>
                   </div>
@@ -351,12 +404,26 @@ export function LongitudinalClient({
           </div>
 
           {/* Tabela da Matriz com Períodos P1 a P12 */}
-          <div className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs text-left border-collapse min-w-[980px]">
+          <div
+            style={{
+              borderRadius: "16px",
+              border: "1px solid var(--card-border)",
+              background: "var(--card-bg)",
+              boxShadow: "var(--card-shadow)",
+              overflow: "hidden",
+            }}
+          >
+            <div style={{ overflowX: "auto" }}>
+              <table style={{ width: "100%", fontSize: "12px", textAlign: "left", borderCollapse: "collapse", minWidth: "980px" }}>
                 <thead>
-                  <tr className="border-b border-border bg-muted/50 text-muted-foreground">
-                    <th className="py-3 px-4 font-semibold w-48 sticky left-0 bg-muted/90 backdrop-blur-sm z-10">
+                  <tr
+                    style={{
+                      borderBottom: "1px solid var(--card-border)",
+                      background: "var(--table-header-bg, var(--input-bg))",
+                      color: "var(--chumbo)",
+                    }}
+                  >
+                    <th style={{ padding: "12px 16px", fontWeight: 700, width: "210px", position: "sticky", left: 0, background: "var(--table-header-bg, var(--input-bg))", zIndex: 10 }}>
                       {axisType === "area"
                         ? "Área (INEP)"
                         : axisType === "cenario"
@@ -365,22 +432,27 @@ export function LongitudinalClient({
                         ? "Tema"
                         : "Competência"}
                     </th>
-                    <th className="py-3 px-3 font-semibold text-center w-20">Média Geral</th>
+                    <th style={{ padding: "12px 12px", fontWeight: 700, textAlign: "center", width: "96px" }}>Média Geral</th>
                     {initialMatrix.periods.map((p) => {
                       const isMilestone = p === 4 || p === 8 || p === 12;
                       return (
                         <th
                           key={p}
-                          className={`py-3 px-2 text-center font-semibold w-16 ${
-                            isMilestone
-                              ? "bg-blue-100/60 dark:bg-blue-950/40 text-blue-900 dark:text-blue-200 border-x border-blue-200 dark:border-blue-900/60 font-bold"
-                              : ""
-                          }`}
+                          style={{
+                            padding: "10px 8px",
+                            textAlign: "center",
+                            fontWeight: 700,
+                            width: "68px",
+                            background: isMilestone ? "rgba(37, 99, 235, 0.1)" : "transparent",
+                            color: isMilestone ? "#1D4ED8" : "var(--chumbo)",
+                            borderLeft: isMilestone ? "1px solid rgba(37, 99, 235, 0.25)" : "none",
+                            borderRight: isMilestone ? "1px solid rgba(37, 99, 235, 0.25)" : "none",
+                          }}
                         >
-                          <div className="flex flex-col items-center">
+                          <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
                             <span>P{p}</span>
                             {isMilestone && (
-                              <span className="text-[9px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-tighter">
+                              <span style={{ fontSize: "9px", fontWeight: 800, color: "#2563EB", textTransform: "uppercase" }}>
                                 ENAMED
                               </span>
                             )}
@@ -390,44 +462,76 @@ export function LongitudinalClient({
                     })}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border">
-                  {initialMatrix.rows.map((row) => (
-                    <tr key={row.axisValue} className="hover:bg-muted/30 transition-colors">
+                <tbody>
+                  {initialMatrix.rows.map((row, rIdx) => (
+                    <tr key={row.axisValue} style={{ borderTop: rIdx > 0 ? "1px solid var(--card-border)" : "none" }}>
                       {/* Eixo / Área */}
-                      <td className="py-3 px-4 font-medium text-foreground sticky left-0 bg-card/95 backdrop-blur-sm z-10 border-r border-border/50">
-                        <div className="flex items-center justify-between gap-2">
+                      <td
+                        style={{
+                          padding: "12px 16px",
+                          fontWeight: 600,
+                          color: "var(--heading-color)",
+                          position: "sticky",
+                          left: 0,
+                          background: "var(--card-bg)",
+                          zIndex: 10,
+                          borderRight: "1px solid var(--card-border)",
+                        }}
+                      >
+                        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
                           <button
                             onClick={() => {
                               setSelectedAxisValue(row.axisValue);
                               setActiveTab("trilha");
                             }}
-                            className="text-left font-medium hover:text-primary transition-colors hover:underline text-xs"
+                            style={{
+                              textAlign: "left",
+                              fontWeight: 600,
+                              color: "var(--heading-color)",
+                              background: "transparent",
+                              border: "none",
+                              padding: 0,
+                              fontSize: "12px",
+                              cursor: "pointer",
+                            }}
                             title="Ver evolução longitudinal desta área"
                           >
                             {row.axisValue}
                           </button>
-                          <span className="text-[10px] text-muted-foreground">
+                          <span style={{ fontSize: "10px", color: "var(--chumbo)", whiteSpace: "nowrap" }}>
                             {row.totalQuestions} itens
                           </span>
                         </div>
                       </td>
 
                       {/* Média Geral da Linha */}
-                      <td className="py-2.5 px-3 text-center border-r border-border/50 font-bold">
+                      <td style={{ padding: "10px 12px", textAlign: "center", borderRight: "1px solid var(--card-border)", fontWeight: 700 }}>
                         {row.overallAverage !== null ? (
                           <span
-                            className={`inline-block px-2 py-0.5 rounded text-xs ${
-                              row.overallAverage < 51
-                                ? "text-rose-700 bg-rose-50 dark:bg-rose-950/40 dark:text-rose-300 font-bold"
-                                : row.overallAverage <= initialMatrix.cutScore
-                                ? "text-amber-800 bg-amber-50 dark:bg-amber-950/40 dark:text-amber-300 font-bold"
-                                : "text-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 dark:text-emerald-300"
-                            }`}
+                            style={{
+                              display: "inline-block",
+                              padding: "3px 8px",
+                              borderRadius: "6px",
+                              fontSize: "11px",
+                              fontWeight: 700,
+                              background:
+                                row.overallAverage < 51
+                                  ? "rgba(244, 63, 94, 0.12)"
+                                  : row.overallAverage <= initialMatrix.cutScore
+                                  ? "rgba(245, 158, 11, 0.14)"
+                                  : "rgba(16, 185, 129, 0.12)",
+                              color:
+                                row.overallAverage < 51
+                                  ? "#BE123C"
+                                  : row.overallAverage <= initialMatrix.cutScore
+                                  ? "#B45309"
+                                  : "#059669",
+                            }}
                           >
                             {row.overallAverage.toFixed(1)}%
                           </span>
                         ) : (
-                          <span className="text-muted-foreground">—</span>
+                          <span style={{ color: "var(--chumbo)" }}>—</span>
                         )}
                       </td>
 
@@ -436,15 +540,27 @@ export function LongitudinalClient({
                         const cell = row.cells[p];
                         const isMilestone = p === 4 || p === 8 || p === 12;
 
-                        let bgClass = "bg-transparent text-muted-foreground";
+                        let cellBg = "transparent";
+                        let cellColor = "var(--chumbo)";
+                        let cellWeight: number = 400;
+                        let cellBorder = "none";
                         if (cell.scoreBand === "abaixo_50") {
-                          bgClass = "bg-rose-500/15 text-rose-800 dark:text-rose-200 font-semibold";
+                          cellBg = "rgba(244, 63, 94, 0.14)";
+                          cellColor = "#BE123C";
+                          cellWeight = 700;
                         } else if (cell.scoreBand === "51_60") {
-                          bgClass = "bg-amber-500/20 text-amber-900 dark:text-amber-200 font-bold ring-1 ring-inset ring-amber-500/30";
+                          cellBg = "rgba(245, 158, 11, 0.2)";
+                          cellColor = "#B45309";
+                          cellWeight = 700;
+                          cellBorder = "1px solid rgba(245, 158, 11, 0.35)";
                         } else if (cell.scoreBand === "61_70") {
-                          bgClass = "bg-emerald-500/15 text-emerald-800 dark:text-emerald-200";
+                          cellBg = "rgba(16, 185, 129, 0.14)";
+                          cellColor = "#047857";
+                          cellWeight = 600;
                         } else if (cell.scoreBand === "71_mais") {
-                          bgClass = "bg-emerald-500/25 text-emerald-900 dark:text-emerald-100 font-semibold";
+                          cellBg = "rgba(16, 185, 129, 0.24)";
+                          cellColor = "#065F46";
+                          cellWeight = 700;
                         }
 
                         return (
@@ -460,26 +576,49 @@ export function LongitudinalClient({
                                 warning: cell.warning,
                               })
                             }
-                            className={`py-2 px-1 text-center cursor-pointer transition-transform hover:scale-105 ${
-                              isMilestone ? "border-x border-blue-200/80 dark:border-blue-900/60" : ""
-                            }`}
+                            style={{
+                              padding: "8px 5px",
+                              textAlign: "center",
+                              cursor: "pointer",
+                              borderLeft: isMilestone ? "1px solid rgba(37, 99, 235, 0.22)" : "none",
+                              borderRight: isMilestone ? "1px solid rgba(37, 99, 235, 0.22)" : "none",
+                            }}
                           >
-                            <div className={`py-1.5 px-1 rounded-md text-xs relative ${bgClass}`}>
+                            <div
+                              style={{
+                                padding: "6px 4px",
+                                borderRadius: "6px",
+                                fontSize: "12px",
+                                position: "relative",
+                                background: cellBg,
+                                color: cellColor,
+                                fontWeight: cellWeight,
+                                border: cellBorder,
+                              }}
+                            >
                               {cell.averageScore !== null ? (
-                                <div className="leading-tight">
+                                <div style={{ lineHeight: 1.2 }}>
                                   <span>{cell.averageScore.toFixed(0)}%</span>
-                                  <span className="block text-[9px] opacity-75 font-normal">
+                                  <span style={{ display: "block", fontSize: "9px", opacity: 0.75, fontWeight: 400 }}>
                                     {cell.questionsCount}q
                                   </span>
                                 </div>
                               ) : (
-                                <span className="opacity-40 text-[10px]">—</span>
+                                <span style={{ opacity: 0.45, fontSize: "11px" }}>—</span>
                               )}
 
                               {/* Alerta discreto de interpretação */}
                               {cell.warning && (
                                 <span
-                                  className="absolute top-0.5 right-0.5 h-1.5 w-1.5 rounded-full bg-amber-500"
+                                  style={{
+                                    position: "absolute",
+                                    top: "3px",
+                                    right: "3px",
+                                    height: "6px",
+                                    width: "6px",
+                                    borderRadius: "9999px",
+                                    background: "#F59E0B",
+                                  }}
                                   title={
                                     cell.warning === "poucas_questoes"
                                       ? "Menos de 5 questões sustentam esta média"
@@ -500,9 +639,20 @@ export function LongitudinalClient({
             </div>
 
             {/* Aviso Metodológico no Rodapé da Tabela */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between border-t border-border bg-muted/20 px-4 py-3 gap-2">
-              <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                <span className="h-2 w-2 rounded-full bg-amber-500 shrink-0" />
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                justifyContent: "space-between",
+                borderTop: "1px solid var(--card-border)",
+                background: "var(--input-bg)",
+                padding: "12px 18px",
+                gap: "10px",
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "11px", color: "var(--chumbo)" }}>
+                <span style={{ height: "8px", width: "8px", borderRadius: "9999px", background: "#F59E0B", flexShrink: 0 }} />
                 <span>
                   O ponto âmbar no canto da célula sinaliza aviso de interpretação (menos de 5 questões ou apenas 1 prova no período).
                 </span>
@@ -518,79 +668,145 @@ export function LongitudinalClient({
 
           {/* Modal / Detalhe da Célula Clicada */}
           {selectedCellDetail && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-              <div className="w-full max-w-md rounded-xl border border-border bg-card p-6 shadow-xl animate-in fade-in zoom-in-95">
-                <div className="flex items-start justify-between">
+            <div
+              style={{
+                position: "fixed",
+                inset: 0,
+                zIndex: 50,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                background: "rgba(10, 14, 24, 0.65)",
+                backdropFilter: "blur(4px)",
+                padding: "16px",
+              }}
+            >
+              <div
+                style={{
+                  width: "100%",
+                  maxWidth: "460px",
+                  borderRadius: "16px",
+                  border: "1px solid var(--card-border)",
+                  background: "var(--card-bg)",
+                  padding: "24px",
+                  boxShadow: "0 24px 60px rgba(0, 0, 0, 0.28)",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "16px",
+                }}
+              >
+                <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "12px" }}>
                   <div>
-                    <span className="text-xs font-semibold text-primary uppercase tracking-wider">
+                    <span style={{ fontSize: "11px", fontWeight: 700, color: "var(--pulso)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
                       Detalhamento do Período P{selectedCellDetail.period}
                     </span>
-                    <h3 className="text-lg font-bold text-foreground mt-0.5">
+                    <h3 style={{ fontSize: "17px", fontWeight: 700, color: "var(--heading-color)", marginTop: "3px", marginBottom: 0 }}>
                       {selectedCellDetail.axis}
                     </h3>
                   </div>
                   <button
                     onClick={() => setSelectedCellDetail(null)}
-                    className="text-muted-foreground hover:text-foreground p-1 text-sm"
+                    style={{
+                      width: "28px",
+                      height: "28px",
+                      borderRadius: "8px",
+                      border: "1px solid var(--card-border)",
+                      background: "var(--input-bg)",
+                      color: "var(--chumbo)",
+                      fontSize: "13px",
+                      fontWeight: 700,
+                      cursor: "pointer",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
                   >
                     ✕
                   </button>
                 </div>
 
-                <div className="mt-4 space-y-3">
-                  <div className="grid grid-cols-2 gap-2 text-center">
-                    <div className="rounded-lg bg-muted p-3">
-                      <span className="text-[11px] text-muted-foreground block">Aproveitamento Médio</span>
-                      <span className="text-xl font-bold text-foreground">
-                        {selectedCellDetail.score !== null ? `${selectedCellDetail.score.toFixed(1)}%` : "—"}
-                      </span>
-                    </div>
-                    <div className="rounded-lg bg-muted p-3">
-                      <span className="text-[11px] text-muted-foreground block">Itens Avaliados</span>
-                      <span className="text-xl font-bold text-foreground">
-                        {selectedCellDetail.questionsCount}
-                      </span>
-                    </div>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "10px", textAlign: "center" }}>
+                  <div style={{ borderRadius: "10px", background: "var(--input-bg)", border: "1px solid var(--card-border)", padding: "12px" }}>
+                    <span style={{ fontSize: "11px", color: "var(--chumbo)", display: "block" }}>Aproveitamento Médio</span>
+                    <span style={{ fontSize: "20px", fontWeight: 800, color: "var(--heading-color)", display: "block", marginTop: "3px" }}>
+                      {selectedCellDetail.score !== null ? `${selectedCellDetail.score.toFixed(1)}%` : "—"}
+                    </span>
                   </div>
+                  <div style={{ borderRadius: "10px", background: "var(--input-bg)", border: "1px solid var(--card-border)", padding: "12px" }}>
+                    <span style={{ fontSize: "11px", color: "var(--chumbo)", display: "block" }}>Itens Avaliados</span>
+                    <span style={{ fontSize: "20px", fontWeight: 800, color: "var(--heading-color)", display: "block", marginTop: "3px" }}>
+                      {selectedCellDetail.questionsCount}
+                    </span>
+                  </div>
+                </div>
 
-                  {selectedCellDetail.warning && (
-                    <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-200 leading-relaxed">
-                      <strong>Aviso de Interpretação:</strong>{" "}
-                      {selectedCellDetail.warning === "poucas_questoes"
-                        ? "Esta média é sustentada por menos de 5 questões. Recomenda-se cautela ao inferir proficiência definitiva sem novos instrumentos avaliativos."
-                        : selectedCellDetail.warning === "poucas_provas"
-                        ? "Houve apenas uma prova realizada neste período para o eixo em questão."
-                        : "Sem volume amostral suficiente."}
-                    </div>
-                  )}
+                {selectedCellDetail.warning && (
+                  <div
+                    style={{
+                      borderRadius: "10px",
+                      border: "1px solid rgba(245, 158, 11, 0.35)",
+                      background: "rgba(245, 158, 11, 0.1)",
+                      padding: "12px",
+                      fontSize: "12px",
+                      color: "#B45309",
+                      lineHeight: 1.5,
+                    }}
+                  >
+                    <strong>Aviso de Interpretação:</strong>{" "}
+                    {selectedCellDetail.warning === "poucas_questoes"
+                      ? "Esta média é sustentada por menos de 5 questões. Recomenda-se cautela ao inferir proficiência definitiva sem novos instrumentos avaliativos."
+                      : selectedCellDetail.warning === "poucas_provas"
+                      ? "Houve apenas uma prova realizada neste período para o eixo em questão."
+                      : "Sem volume amostral suficiente."}
+                  </div>
+                )}
 
-                  <div className="pt-2 flex flex-col gap-2">
+                <div style={{ display: "flex", flexDirection: "column", gap: "8px", paddingTop: "4px" }}>
+                  <button
+                    onClick={() => {
+                      setSelectedAxisValue(selectedCellDetail.axis);
+                      setSelectedCellDetail(null);
+                      setActiveTab("trilha");
+                    }}
+                    style={{
+                      width: "100%",
+                      borderRadius: "10px",
+                      border: "none",
+                      background: "var(--pulso)",
+                      padding: "10px 14px",
+                      fontSize: "12px",
+                      fontWeight: 600,
+                      color: "#FFFFFF",
+                      cursor: "pointer",
+                    }}
+                  >
+                    Explorar na Trilha Longitudinal
+                  </button>
+                  {(userRole === "dirigente" || userRole === "coordenador") && (
                     <button
                       onClick={() => {
-                        setSelectedAxisValue(selectedCellDetail.axis);
+                        const targetCg = classGroups.find((c) => c.period === selectedCellDetail.period);
+                        setModalAxisValue(selectedCellDetail.axis);
+                        if (targetCg) setModalClassGroupId(targetCg.id);
+                        setModalInitialScore(selectedCellDetail.score || 50.0);
                         setSelectedCellDetail(null);
-                        setActiveTab("trilha");
+                        setIsNewPlanModalOpen(true);
                       }}
-                      className="w-full rounded-lg bg-primary py-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
+                      style={{
+                        width: "100%",
+                        borderRadius: "10px",
+                        border: "1px solid var(--card-border)",
+                        background: "var(--input-bg)",
+                        padding: "10px 14px",
+                        fontSize: "12px",
+                        fontWeight: 600,
+                        color: "var(--heading-color)",
+                        cursor: "pointer",
+                      }}
                     >
-                      Explorar na Trilha Longitudinal
+                      Criar Plano de Acompanhamento para P{selectedCellDetail.period}
                     </button>
-                    {(userRole === "dirigente" || userRole === "coordenador") && (
-                      <button
-                        onClick={() => {
-                          const targetCg = classGroups.find((c) => c.period === selectedCellDetail.period);
-                          setModalAxisValue(selectedCellDetail.axis);
-                          if (targetCg) setModalClassGroupId(targetCg.id);
-                          setModalInitialScore(selectedCellDetail.score || 50.0);
-                          setSelectedCellDetail(null);
-                          setIsNewPlanModalOpen(true);
-                        }}
-                        className="w-full rounded-lg border border-border py-2 text-xs font-medium text-foreground hover:bg-muted transition-colors"
-                      >
-                        Criar Plano de Acompanhamento para P{selectedCellDetail.period}
-                      </button>
-                    )}
-                  </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -602,18 +818,39 @@ export function LongitudinalClient({
       {/* ABA 2: TRILHA LONGITUDINAL */}
       {/* ========================================================================= */}
       {activeTab === "trilha" && (
-        <div className="space-y-6">
+        <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
           {/* Seletor do Eixo para a Trilha */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-border bg-card p-4">
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "14px",
+              borderRadius: "14px",
+              border: "1px solid var(--card-border)",
+              background: "var(--card-bg)",
+              boxShadow: "var(--card-shadow)",
+              padding: "16px 20px",
+            }}
+          >
             <div>
-              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
+              <span style={{ fontSize: "11px", fontWeight: 700, color: "var(--chumbo)", textTransform: "uppercase", letterSpacing: "0.05em", display: "block" }}>
                 Visualizando Trilha de:
               </span>
-              <div className="flex items-center gap-2 mt-1">
+              <div style={{ display: "flex", alignItems: "center", gap: "10px", marginTop: "6px", flexWrap: "wrap" }}>
                 <select
                   value={selectedAxisValue}
                   onChange={(e) => setSelectedAxisValue(e.target.value)}
-                  className="rounded-lg border border-border bg-background px-3 py-1.5 text-sm font-semibold text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                  style={{
+                    borderRadius: "10px",
+                    border: "1px solid var(--card-border)",
+                    background: "var(--input-bg)",
+                    padding: "8px 12px",
+                    fontSize: "13px",
+                    fontWeight: 600,
+                    color: "var(--heading-color)",
+                  }}
                 >
                   {initialMatrix.rows.map((r) => (
                     <option key={r.axisValue} value={r.axisValue}>
@@ -621,59 +858,110 @@ export function LongitudinalClient({
                     </option>
                   ))}
                 </select>
-                <span className="text-xs text-muted-foreground">
+                <span style={{ fontSize: "12px", color: "var(--chumbo)" }}>
                   (Régua de referência: {initialMatrix.cutScore}%)
                 </span>
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
-                <span className="h-2 w-2 rounded-full bg-blue-500" />
+            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+              <span
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  borderRadius: "9999px",
+                  background: "var(--input-bg)",
+                  border: "1px solid var(--card-border)",
+                  padding: "5px 12px",
+                  fontSize: "11px",
+                  fontWeight: 600,
+                  color: "var(--chumbo)",
+                }}
+              >
+                <span style={{ height: "8px", width: "8px", borderRadius: "9999px", background: "#2563EB" }} />
                 Marcos ENAMED destacados
               </span>
             </div>
           </div>
 
           {/* Gráfico / Visualização da Evolução Temporal da Coorte */}
-          <div className="rounded-xl border border-border bg-card p-5 shadow-sm space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-base font-bold text-foreground">
-                  Evolução da Coorte ao Longo dos Períodos (P1 a P12)
-                </h2>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  Trajetória contínua da média discente em <strong>{selectedAxisValue}</strong> em comparação com o corte de 60%.
-                </p>
-              </div>
+          <div
+            style={{
+              borderRadius: "16px",
+              border: "1px solid var(--card-border)",
+              background: "var(--card-bg)",
+              boxShadow: "var(--card-shadow)",
+              padding: "22px 24px",
+              display: "flex",
+              flexDirection: "column",
+              gap: "18px",
+            }}
+          >
+            <div>
+              <h2 style={{ fontSize: "16px", fontWeight: 700, color: "var(--heading-color)", margin: 0 }}>
+                Evolução da Coorte ao Longo dos Períodos (P1 a P12)
+              </h2>
+              <p style={{ fontSize: "12px", color: "var(--chumbo)", marginTop: "4px", marginBottom: 0 }}>
+                Trajetória contínua da média discente em <strong style={{ color: "var(--heading-color)" }}>{selectedAxisValue}</strong> em comparação com o corte de 60%.
+              </p>
             </div>
 
             {/* Representação Vetorial / Barras com Trajetória e Corte */}
-            <div className="space-y-3 pt-2">
-              <div className="relative border-b border-border pb-4">
+            <div style={{ paddingTop: "16px" }}>
+              <div style={{ position: "relative", borderBottom: "1px solid var(--card-border)", paddingBottom: "16px" }}>
                 {/* Linha de corte 60% */}
                 <div
-                  className="absolute top-0 bottom-4 border-l-2 border-dashed border-primary/60 z-10 pointer-events-none"
-                  style={{ left: "60%" }}
+                  style={{
+                    position: "absolute",
+                    top: 0,
+                    bottom: "16px",
+                    left: "60%",
+                    borderLeft: "2px dashed var(--pulso)",
+                    zIndex: 10,
+                    pointerEvents: "none",
+                  }}
                 >
-                  <span className="absolute -top-4 -left-6 rounded bg-primary px-1.5 py-0.5 text-[10px] font-bold text-primary-foreground">
+                  <span
+                    style={{
+                      position: "absolute",
+                      top: "-18px",
+                      left: "-26px",
+                      borderRadius: "6px",
+                      background: "var(--pulso)",
+                      padding: "2px 7px",
+                      fontSize: "10px",
+                      fontWeight: 700,
+                      color: "#FFFFFF",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
                     Corte 60%
                   </span>
                 </div>
 
-                <div className="space-y-2">
+                <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
                   {trajectory.cohortTrajectory.map((point) => {
                     const isMilestone = point.period === 4 || point.period === 8 || point.period === 12;
                     return (
-                      <div key={point.period} className="flex items-center text-xs gap-3">
+                      <div key={point.period} style={{ display: "flex", alignItems: "center", fontSize: "12px", gap: "12px" }}>
                         {/* Rótulo do Período */}
-                        <div className="w-24 shrink-0 font-medium text-foreground flex items-center gap-1.5">
+                        <div style={{ width: "110px", flexShrink: 0, fontWeight: 600, color: "var(--heading-color)", display: "flex", alignItems: "center", gap: "8px" }}>
                           <span
-                            className={`inline-flex h-5 w-5 items-center justify-center rounded text-[10px] font-bold ${
-                              isMilestone
-                                ? "bg-blue-600 text-white"
-                                : "bg-muted text-muted-foreground"
-                            }`}
+                            style={{
+                              display: "inline-flex",
+                              height: "22px",
+                              width: "24px",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              borderRadius: "6px",
+                              fontSize: "10px",
+                              fontWeight: 700,
+                              background: isMilestone ? "#2563EB" : "var(--input-bg)",
+                              border: isMilestone ? "none" : "1px solid var(--card-border)",
+                              color: isMilestone ? "#FFFFFF" : "var(--chumbo)",
+                              flexShrink: 0,
+                            }}
                           >
                             P{point.period}
                           </span>
@@ -681,38 +969,56 @@ export function LongitudinalClient({
                         </div>
 
                         {/* Barra de Progresso com marcador de 60 */}
-                        <div className="relative flex-1 h-7 rounded-md bg-muted/60 overflow-hidden flex items-center px-2">
+                        <div
+                          style={{
+                            position: "relative",
+                            flex: 1,
+                            height: "30px",
+                            borderRadius: "8px",
+                            background: "var(--input-bg)",
+                            border: "1px solid var(--card-border)",
+                            overflow: "hidden",
+                            display: "flex",
+                            alignItems: "center",
+                            padding: "0 10px",
+                          }}
+                        >
                           <div
-                            className={`absolute left-0 top-0 bottom-0 transition-all rounded-r-md ${
-                              point.averageScore < 51
-                                ? "bg-rose-500/30"
-                                : point.isInDecisionZone
-                                ? "bg-amber-500/40 ring-1 ring-amber-500"
-                                : "bg-emerald-500/35"
-                            }`}
-                            style={{ width: `${Math.min(100, point.averageScore)}%` }}
+                            style={{
+                              position: "absolute",
+                              left: 0,
+                              top: 0,
+                              bottom: 0,
+                              width: `${Math.min(100, point.averageScore)}%`,
+                              background:
+                                point.averageScore < 51
+                                  ? "rgba(244, 63, 94, 0.28)"
+                                  : point.isInDecisionZone
+                                  ? "rgba(245, 158, 11, 0.35)"
+                                  : "rgba(16, 185, 129, 0.3)",
+                            }}
                           />
 
-                          <span className="relative z-10 font-bold text-foreground text-xs ml-1">
+                          <span style={{ position: "relative", zIndex: 10, fontWeight: 700, color: "var(--heading-color)", fontSize: "12px" }}>
                             {point.averageScore.toFixed(1)}%
                           </span>
-                          <span className="relative z-10 ml-auto text-[10px] text-muted-foreground">
+                          <span style={{ position: "relative", zIndex: 10, marginLeft: "auto", fontSize: "10px", color: "var(--chumbo)" }}>
                             {point.questionsCount} itens analisados
                           </span>
                         </div>
 
                         {/* Indicador de Status */}
-                        <div className="w-28 shrink-0 text-right">
+                        <div style={{ width: "112px", flexShrink: 0, textAlign: "right" }}>
                           {point.averageScore < 51 ? (
-                            <span className="inline-flex items-center rounded-full bg-rose-50 px-2 py-0.5 text-[10px] font-semibold text-rose-700 dark:bg-rose-950/40 dark:text-rose-300">
+                            <span style={{ display: "inline-flex", alignItems: "center", borderRadius: "9999px", background: "rgba(244, 63, 94, 0.12)", padding: "3px 9px", fontSize: "10px", fontWeight: 700, color: "#BE123C" }}>
                               Abaixo de 51%
                             </span>
                           ) : point.isInDecisionZone ? (
-                            <span className="inline-flex items-center rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
+                            <span style={{ display: "inline-flex", alignItems: "center", borderRadius: "9999px", background: "rgba(245, 158, 11, 0.14)", padding: "3px 9px", fontSize: "10px", fontWeight: 700, color: "#B45309" }}>
                               Zona Decisão
                             </span>
                           ) : (
-                            <span className="inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+                            <span style={{ display: "inline-flex", alignItems: "center", borderRadius: "9999px", background: "rgba(16, 185, 129, 0.12)", padding: "3px 9px", fontSize: "10px", fontWeight: 700, color: "#059669" }}>
                               Adequado (≥60)
                             </span>
                           )}
@@ -725,46 +1031,57 @@ export function LongitudinalClient({
             </div>
 
             {/* Comparativo entre Turmas Paralelas no Mesmo Período */}
-            <div className="pt-4 border-t border-border">
-              <h2 className="text-sm font-bold text-foreground">
+            <div style={{ paddingTop: "14px", borderTop: "1px solid var(--card-border)" }}>
+              <h2 style={{ fontSize: "14px", fontWeight: 700, color: "var(--heading-color)", margin: 0 }}>
                 Comparativo Entre Turmas Paralelas nos Marcos do ENAMED
               </h2>
-              <p className="text-xs text-muted-foreground mt-0.5">
+              <p style={{ fontSize: "12px", color: "var(--chumbo)", marginTop: "3px", marginBottom: 0 }}>
                 Avaliação de consistência institucional entre coortes nos pontos de checagem intermediários.
               </p>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-3">
+              <div className="grid grid-cols-1 md:grid-cols-3" style={{ gap: "14px", marginTop: "14px" }}>
                 {trajectory.parallelCohortsComparison.map((comp) => {
                   const m = ENAMED_MILESTONES[comp.period];
                   return (
                     <div
                       key={comp.period}
-                      className="rounded-lg border border-border bg-muted/20 p-3.5 space-y-2.5"
+                      style={{
+                        borderRadius: "12px",
+                        border: "1px solid var(--card-border)",
+                        background: "var(--input-bg)",
+                        padding: "14px 16px",
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: "10px",
+                      }}
                     >
-                      <div className="flex items-center justify-between border-b border-border pb-2">
-                        <span className="text-xs font-bold text-foreground">
+                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", borderBottom: "1px solid var(--card-border)", paddingBottom: "8px" }}>
+                        <span style={{ fontSize: "12px", fontWeight: 700, color: "var(--heading-color)" }}>
                           {m?.shortLabel || `Período P${comp.period}`}
                         </span>
-                        <span className="text-[10px] text-muted-foreground">
+                        <span style={{ fontSize: "11px", color: "var(--chumbo)" }}>
                           {comp.classes.length} turmas
                         </span>
                       </div>
 
-                      <div className="space-y-2">
+                      <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
                         {comp.classes.map((cls) => (
                           <div
                             key={cls.classGroupId}
-                            className="flex items-center justify-between text-xs"
+                            style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: "12px", gap: "8px" }}
                           >
-                            <span className="text-muted-foreground truncate max-w-[140px]">
+                            <span className="truncate max-w-[140px]" style={{ color: "var(--chumbo)" }}>
                               {cls.classLabel}
                             </span>
                             <span
-                              className={`font-bold px-1.5 py-0.5 rounded text-[11px] ${
-                                cls.averageScore >= 60
-                                  ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
-                                  : "bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300"
-                              }`}
+                              style={{
+                                fontWeight: 700,
+                                padding: "2px 8px",
+                                borderRadius: "6px",
+                                fontSize: "11px",
+                                background: cls.averageScore >= 60 ? "rgba(16, 185, 129, 0.12)" : "rgba(245, 158, 11, 0.14)",
+                                color: cls.averageScore >= 60 ? "#059669" : "#B45309",
+                              }}
                             >
                               {cls.averageScore.toFixed(1)}%
                             </span>
@@ -790,14 +1107,27 @@ export function LongitudinalClient({
       {/* ABA 3: PLANOS DE ACOMPANHAMENTO (AP-04 / DCN art. 36-37) */}
       {/* ========================================================================= */}
       {activeTab === "planos" && (
-        <div className="space-y-6">
+        <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
           {/* Banner de Ação */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-border bg-card p-4">
-            <div>
-              <h2 className="text-sm font-bold text-foreground">
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "14px",
+              borderRadius: "14px",
+              border: "1px solid var(--card-border)",
+              background: "var(--card-bg)",
+              boxShadow: "var(--card-shadow)",
+              padding: "16px 20px",
+            }}
+          >
+            <div style={{ flex: 1, minWidth: "240px" }}>
+              <h2 style={{ fontSize: "15px", fontWeight: 700, color: "var(--heading-color)", margin: 0 }}>
                 Planos de Acompanhamento Curricular e Reteste
               </h2>
-              <p className="text-xs text-muted-foreground mt-0.5">
+              <p style={{ fontSize: "12px", color: "var(--chumbo)", marginTop: "4px", marginBottom: 0, lineHeight: 1.5 }}>
                 Instrumento formativo formal para estudantes ou turmas com aproveitamento abaixo de 60%, com reteste embutido na avaliação seguinte.
               </p>
             </div>
@@ -805,7 +1135,20 @@ export function LongitudinalClient({
             {(userRole === "dirigente" || userRole === "coordenador") && (
               <button
                 onClick={() => setIsNewPlanModalOpen(true)}
-                className="inline-flex items-center justify-center rounded-lg bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 transition-colors"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  borderRadius: "10px",
+                  border: "none",
+                  background: "var(--pulso)",
+                  padding: "9px 16px",
+                  fontSize: "12px",
+                  fontWeight: 600,
+                  color: "#FFFFFF",
+                  cursor: "pointer",
+                  whiteSpace: "nowrap",
+                }}
               >
                 + Novo Plano de Acompanhamento
               </button>
@@ -813,57 +1156,98 @@ export function LongitudinalClient({
           </div>
 
           {/* Linha do Tempo Visual das Ações e Ganhos Verificados */}
-          <div className="rounded-xl border border-border bg-card p-5 shadow-sm space-y-6">
-            <h2 className="text-sm font-bold text-foreground border-b border-border pb-3">
+          <div
+            style={{
+              borderRadius: "16px",
+              border: "1px solid var(--card-border)",
+              background: "var(--card-bg)",
+              boxShadow: "var(--card-shadow)",
+              padding: "20px 24px",
+              display: "flex",
+              flexDirection: "column",
+              gap: "18px",
+            }}
+          >
+            <h2 style={{ fontSize: "15px", fontWeight: 700, color: "var(--heading-color)", borderBottom: "1px solid var(--card-border)", paddingBottom: "12px", margin: 0 }}>
               Linha do Tempo de Ações Combinadas e Resultados de Reteste
             </h2>
 
             {timelinePlans.length === 0 ? (
-              <div className="text-center py-10 text-muted-foreground text-xs">
+              <div style={{ textAlign: "center", padding: "36px 16px", color: "var(--chumbo)", fontSize: "12px" }}>
                 Nenhum plano de acompanhamento registrado até o momento.
               </div>
             ) : (
-              <div className="relative pl-6 space-y-6 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-border">
+              <div style={{ position: "relative", paddingLeft: "26px", display: "flex", flexDirection: "column", gap: "16px" }}>
+                <div style={{ position: "absolute", left: "7px", top: "8px", bottom: "8px", width: "2px", background: "var(--card-border)" }} />
                 {timelinePlans.map((plan) => (
-                  <div key={plan.id} className="relative group">
+                  <div key={plan.id} style={{ position: "relative" }}>
                     {/* Marcador circular da timeline */}
                     <div
-                      className={`absolute -left-[27px] top-1.5 h-3.5 w-3.5 rounded-full border-2 border-background transition-transform group-hover:scale-125 ${
-                        plan.status === "concluida"
-                          ? plan.isRecovered
-                            ? "bg-emerald-500"
-                            : "bg-rose-500"
-                          : "bg-amber-500"
-                      }`}
+                      style={{
+                        position: "absolute",
+                        left: "-26px",
+                        top: "8px",
+                        height: "14px",
+                        width: "14px",
+                        borderRadius: "9999px",
+                        border: "2px solid var(--card-bg)",
+                        background:
+                          plan.status === "concluida"
+                            ? plan.isRecovered
+                              ? "#10B981"
+                              : "#F43F5E"
+                            : "#F59E0B",
+                      }}
                     />
 
-                    <div className="rounded-xl border border-border bg-muted/20 p-4 space-y-3 hover:border-primary/40 transition-colors">
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="rounded bg-primary/10 px-2 py-0.5 text-xs font-bold text-primary">
+                    <div
+                      style={{
+                        borderRadius: "12px",
+                        border: "1px solid var(--card-border)",
+                        background: "var(--input-bg)",
+                        padding: "16px",
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: "10px",
+                      }}
+                    >
+                      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                          <span style={{ borderRadius: "6px", background: "var(--pulso-dim)", padding: "3px 8px", fontSize: "11px", fontWeight: 700, color: "var(--pulso)" }}>
                             {plan.axisValue}
                           </span>
-                          <span className="text-xs font-semibold text-foreground">
+                          <span style={{ fontSize: "12px", fontWeight: 700, color: "var(--heading-color)" }}>
                             {plan.targetType === "class_group"
                               ? plan.classGroupLabel || "Turma"
                               : plan.studentName || "Estudante Individual"}
                           </span>
-                          <span className="text-xs text-muted-foreground">·</span>
-                          <span className="text-xs text-muted-foreground">
+                          <span style={{ fontSize: "12px", color: "var(--chumbo)" }}>·</span>
+                          <span style={{ fontSize: "12px", color: "var(--chumbo)" }}>
                             Pactuado em: {new Date(plan.agreedDate).toLocaleDateString("pt-BR")}
                           </span>
                         </div>
 
                         {/* Status badge */}
-                        <div className="flex items-center gap-2">
+                        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                           <span
-                            className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                              plan.status === "concluida"
-                                ? plan.isRecovered
-                                  ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
-                                  : "bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300"
-                                : "bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300"
-                            }`}
+                            style={{
+                              borderRadius: "9999px",
+                              padding: "3px 10px",
+                              fontSize: "11px",
+                              fontWeight: 700,
+                              background:
+                                plan.status === "concluida"
+                                  ? plan.isRecovered
+                                    ? "rgba(16, 185, 129, 0.12)"
+                                    : "rgba(244, 63, 94, 0.12)"
+                                  : "rgba(245, 158, 11, 0.14)",
+                              color:
+                                plan.status === "concluida"
+                                  ? plan.isRecovered
+                                    ? "#059669"
+                                    : "#BE123C"
+                                  : "#B45309",
+                            }}
                           >
                             {plan.timelineStatusLabel}
                           </span>
@@ -876,7 +1260,15 @@ export function LongitudinalClient({
                                 setEditVerifiedScore(plan.verifiedScore ? String(plan.verifiedScore) : "");
                                 setEditNotes(plan.notes || "");
                               }}
-                              className="text-xs text-muted-foreground hover:text-primary underline px-1"
+                              style={{
+                                fontSize: "12px",
+                                color: "var(--pulso)",
+                                background: "transparent",
+                                border: "none",
+                                fontWeight: 600,
+                                cursor: "pointer",
+                                padding: "2px 4px",
+                              }}
                             >
                               Atualizar
                             </button>
@@ -884,44 +1276,34 @@ export function LongitudinalClient({
                         </div>
                       </div>
 
-                      <p className="text-xs text-foreground leading-relaxed font-medium">
+                      <p style={{ fontSize: "12px", color: "var(--heading-color)", lineHeight: 1.55, fontWeight: 500, margin: 0 }}>
                         {plan.actionDescription}
                       </p>
 
                       {/* Caixa de Reteste e Ganho */}
-                      <div className="flex flex-wrap items-center gap-4 pt-2 border-t border-border/50 text-xs">
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-muted-foreground">Responsável:</span>
-                          <span className="font-semibold text-foreground">{plan.responsibleName}</span>
+                      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "16px", paddingTop: "10px", borderTop: "1px solid var(--card-border)", fontSize: "12px" }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                          <span style={{ color: "var(--chumbo)" }}>Responsável:</span>
+                          <span style={{ fontWeight: 600, color: "var(--heading-color)" }}>{plan.responsibleName}</span>
                         </div>
 
-                        <div className="flex items-center gap-2">
-                          <span className="text-muted-foreground">Nota Inicial:</span>
-                          <span className="font-bold text-rose-600 dark:text-rose-400">
+                        <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                          <span style={{ color: "var(--chumbo)" }}>Nota Inicial:</span>
+                          <span style={{ fontWeight: 700, color: "#E11D48" }}>
                             {plan.initialScore.toFixed(1)}%
                           </span>
-                          <span className="text-muted-foreground">→</span>
-                          <span className="text-muted-foreground">Reteste:</span>
+                          <span style={{ color: "var(--chumbo)" }}>→</span>
+                          <span style={{ color: "var(--chumbo)" }}>Reteste:</span>
                           {plan.verifiedScore !== undefined && plan.verifiedScore !== null ? (
-                            <span
-                              className={`font-bold ${
-                                plan.verifiedScore >= 60
-                                  ? "text-emerald-600 dark:text-emerald-400"
-                                  : "text-amber-600 dark:text-amber-400"
-                              }`}
-                            >
+                            <span style={{ fontWeight: 700, color: plan.verifiedScore >= 60 ? "#059669" : "#D97706" }}>
                               {plan.verifiedScore.toFixed(1)}%
                             </span>
                           ) : (
-                            <span className="text-muted-foreground italic">Aguardando prova</span>
+                            <span style={{ color: "var(--chumbo)", fontStyle: "italic" }}>Aguardando prova</span>
                           )}
 
                           {plan.gain !== null && (
-                            <span
-                              className={`text-[11px] font-bold ${
-                                plan.gain >= 0 ? "text-emerald-600" : "text-rose-600"
-                              }`}
-                            >
+                            <span style={{ fontSize: "11px", fontWeight: 700, color: plan.gain >= 0 ? "#059669" : "#E11D48" }}>
                               ({plan.gain >= 0 ? `+${plan.gain.toFixed(1)}%` : `${plan.gain.toFixed(1)}%`})
                             </span>
                           )}
@@ -929,7 +1311,7 @@ export function LongitudinalClient({
                       </div>
 
                       {plan.notes && (
-                        <p className="text-[11px] text-muted-foreground italic pt-1 border-t border-border/30">
+                        <p style={{ fontSize: "11px", color: "var(--chumbo)", fontStyle: "italic", paddingTop: "6px", borderTop: "1px solid var(--card-border)", margin: 0 }}>
                           <strong>Observações:</strong> {plan.notes}
                         </p>
                       )}
@@ -952,31 +1334,72 @@ export function LongitudinalClient({
       {/* MODAL: NOVO PLANO DE ACOMPANHAMENTO */}
       {/* ========================================================================= */}
       {isNewPlanModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-          <div className="w-full max-w-lg rounded-xl border border-border bg-card p-6 shadow-xl animate-in fade-in zoom-in-95 space-y-4">
-            <div className="flex items-start justify-between border-b border-border pb-3">
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 50,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            background: "rgba(10, 14, 24, 0.65)",
+            backdropFilter: "blur(4px)",
+            padding: "16px",
+          }}
+        >
+          <div
+            style={{
+              width: "100%",
+              maxWidth: "540px",
+              borderRadius: "16px",
+              border: "1px solid var(--card-border)",
+              background: "var(--card-bg)",
+              padding: "24px",
+              boxShadow: "0 24px 60px rgba(0, 0, 0, 0.28)",
+              display: "flex",
+              flexDirection: "column",
+              gap: "16px",
+              maxHeight: "90vh",
+              overflowY: "auto",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", borderBottom: "1px solid var(--card-border)", paddingBottom: "14px", gap: "12px" }}>
               <div>
-                <h3 className="text-base font-bold text-foreground">
+                <h3 style={{ fontSize: "16px", fontWeight: 700, color: "var(--heading-color)", margin: 0 }}>
                   Novo Plano de Acompanhamento Formativo
                 </h3>
-                <p className="text-xs text-muted-foreground">
+                <p style={{ fontSize: "12px", color: "var(--chumbo)", marginTop: "3px", marginBottom: 0 }}>
                   Registrar ação combinada para grupo ou estudante abaixo da Régua 60.
                 </p>
               </div>
               <button
                 onClick={() => setIsNewPlanModalOpen(false)}
-                className="text-muted-foreground hover:text-foreground text-sm p-1"
+                style={{
+                  width: "28px",
+                  height: "28px",
+                  borderRadius: "8px",
+                  border: "1px solid var(--card-border)",
+                  background: "var(--input-bg)",
+                  color: "var(--chumbo)",
+                  fontSize: "13px",
+                  fontWeight: 700,
+                  cursor: "pointer",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  flexShrink: 0,
+                }}
               >
                 ✕
               </button>
             </div>
 
-            <div className="space-y-3 text-xs">
+            <div style={{ display: "flex", flexDirection: "column", gap: "12px", fontSize: "12px" }}>
               {/* Alvo */}
               <div>
-                <label className="font-semibold text-foreground block mb-1">Público-alvo:</label>
-                <div className="flex gap-4">
-                  <label className="flex items-center gap-1.5 cursor-pointer">
+                <label style={{ fontWeight: 600, color: "var(--heading-color)", display: "block", marginBottom: "6px" }}>Público-alvo:</label>
+                <div style={{ display: "flex", gap: "16px" }}>
+                  <label style={{ display: "flex", alignItems: "center", gap: "6px", cursor: "pointer", color: "var(--heading-color)" }}>
                     <input
                       type="radio"
                       checked={modalTargetType === "class_group"}
@@ -984,7 +1407,7 @@ export function LongitudinalClient({
                     />
                     <span>Turma Inteira</span>
                   </label>
-                  <label className="flex items-center gap-1.5 cursor-pointer">
+                  <label style={{ display: "flex", alignItems: "center", gap: "6px", cursor: "pointer", color: "var(--heading-color)" }}>
                     <input
                       type="radio"
                       checked={modalTargetType === "student"}
@@ -998,11 +1421,11 @@ export function LongitudinalClient({
               {/* Seletor de Turma */}
               {modalTargetType === "class_group" && (
                 <div>
-                  <label className="font-semibold text-foreground block mb-1">Turma:</label>
+                  <label style={{ fontWeight: 600, color: "var(--heading-color)", display: "block", marginBottom: "6px" }}>Turma:</label>
                   <select
                     value={modalClassGroupId}
                     onChange={(e) => setModalClassGroupId(e.target.value)}
-                    className="w-full rounded-lg border border-border bg-background p-2 text-xs"
+                    style={{ width: "100%", borderRadius: "10px", border: "1px solid var(--card-border)", background: "var(--input-bg)", color: "var(--heading-color)", padding: "9px 12px", fontSize: "12px" }}
                   >
                     {classGroups.map((cg) => (
                       <option key={cg.id} value={cg.id}>
@@ -1014,31 +1437,31 @@ export function LongitudinalClient({
               )}
 
               {/* Eixo e Nota Inicial */}
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2" style={{ gap: "12px" }}>
                 <div>
-                  <label className="font-semibold text-foreground block mb-1">Eixo / Área:</label>
+                  <label style={{ fontWeight: 600, color: "var(--heading-color)", display: "block", marginBottom: "6px" }}>Eixo / Área:</label>
                   <input
                     type="text"
                     value={modalAxisValue}
                     onChange={(e) => setModalAxisValue(e.target.value)}
-                    className="w-full rounded-lg border border-border bg-background p-2 text-xs"
+                    style={{ width: "100%", borderRadius: "10px", border: "1px solid var(--card-border)", background: "var(--input-bg)", color: "var(--heading-color)", padding: "9px 12px", fontSize: "12px" }}
                   />
                 </div>
                 <div>
-                  <label className="font-semibold text-foreground block mb-1">Nota Inicial (%):</label>
+                  <label style={{ fontWeight: 600, color: "var(--heading-color)", display: "block", marginBottom: "6px" }}>Nota Inicial (%):</label>
                   <input
                     type="number"
                     step="0.1"
                     value={modalInitialScore}
                     onChange={(e) => setModalInitialScore(parseFloat(e.target.value) || 0)}
-                    className="w-full rounded-lg border border-border bg-background p-2 text-xs"
+                    style={{ width: "100%", borderRadius: "10px", border: "1px solid var(--card-border)", background: "var(--input-bg)", color: "var(--heading-color)", padding: "9px 12px", fontSize: "12px" }}
                   />
                 </div>
               </div>
 
               {/* Descrição da Ação Combinada */}
               <div>
-                <label className="font-semibold text-foreground block mb-1">
+                <label style={{ fontWeight: 600, color: "var(--heading-color)", display: "block", marginBottom: "6px" }}>
                   Ação Combinada (Ex: lista de exercícios, mentoria clínica, revisão prática):
                 </label>
                 <textarea
@@ -1046,41 +1469,41 @@ export function LongitudinalClient({
                   value={modalActionDescription}
                   onChange={(e) => setModalActionDescription(e.target.value)}
                   placeholder="Descreva as medidas formativas pactuadas..."
-                  className="w-full rounded-lg border border-border bg-background p-2 text-xs"
+                  style={{ width: "100%", borderRadius: "10px", border: "1px solid var(--card-border)", background: "var(--input-bg)", color: "var(--heading-color)", padding: "9px 12px", fontSize: "12px" }}
                 />
               </div>
 
               {/* Responsável e Data */}
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2" style={{ gap: "12px" }}>
                 <div>
-                  <label className="font-semibold text-foreground block mb-1">Responsável:</label>
+                  <label style={{ fontWeight: 600, color: "var(--heading-color)", display: "block", marginBottom: "6px" }}>Responsável:</label>
                   <input
                     type="text"
                     value={modalResponsibleName}
                     onChange={(e) => setModalResponsibleName(e.target.value)}
-                    className="w-full rounded-lg border border-border bg-background p-2 text-xs"
+                    style={{ width: "100%", borderRadius: "10px", border: "1px solid var(--card-border)", background: "var(--input-bg)", color: "var(--heading-color)", padding: "9px 12px", fontSize: "12px" }}
                   />
                 </div>
                 <div>
-                  <label className="font-semibold text-foreground block mb-1">Data do Acordo:</label>
+                  <label style={{ fontWeight: 600, color: "var(--heading-color)", display: "block", marginBottom: "6px" }}>Data do Acordo:</label>
                   <input
                     type="date"
                     value={modalAgreedDate}
                     onChange={(e) => setModalAgreedDate(e.target.value)}
-                    className="w-full rounded-lg border border-border bg-background p-2 text-xs"
+                    style={{ width: "100%", borderRadius: "10px", border: "1px solid var(--card-border)", background: "var(--input-bg)", color: "var(--heading-color)", padding: "9px 12px", fontSize: "12px" }}
                   />
                 </div>
               </div>
 
               {/* Avaliação de Verificação (Reteste) */}
               <div>
-                <label className="font-semibold text-foreground block mb-1">
+                <label style={{ fontWeight: 600, color: "var(--heading-color)", display: "block", marginBottom: "6px" }}>
                   Prova onde será verificado o reteste:
                 </label>
                 <select
                   value={modalVerificationExamId}
                   onChange={(e) => setModalVerificationExamId(e.target.value)}
-                  className="w-full rounded-lg border border-border bg-background p-2 text-xs"
+                  style={{ width: "100%", borderRadius: "10px", border: "1px solid var(--card-border)", background: "var(--input-bg)", color: "var(--heading-color)", padding: "9px 12px", fontSize: "12px" }}
                 >
                   <option value="">Selecione uma avaliação futura...</option>
                   {assessments.map((a) => (
@@ -1093,22 +1516,31 @@ export function LongitudinalClient({
 
               {/* Observações */}
               <div>
-                <label className="font-semibold text-foreground block mb-1">Observações Adicionais:</label>
+                <label style={{ fontWeight: 600, color: "var(--heading-color)", display: "block", marginBottom: "6px" }}>Observações Adicionais:</label>
                 <input
                   type="text"
                   value={modalNotes}
                   onChange={(e) => setModalNotes(e.target.value)}
                   placeholder="Informações relevantes para o prontuário pedagógico..."
-                  className="w-full rounded-lg border border-border bg-background p-2 text-xs"
+                  style={{ width: "100%", borderRadius: "10px", border: "1px solid var(--card-border)", background: "var(--input-bg)", color: "var(--heading-color)", padding: "9px 12px", fontSize: "12px" }}
                 />
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 pt-3 border-t border-border">
+            <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px", paddingTop: "14px", borderTop: "1px solid var(--card-border)" }}>
               <button
                 type="button"
                 onClick={() => setIsNewPlanModalOpen(false)}
-                className="rounded-lg border border-border px-3 py-1.5 text-xs font-medium hover:bg-muted"
+                style={{
+                  borderRadius: "10px",
+                  border: "1px solid var(--card-border)",
+                  background: "var(--input-bg)",
+                  color: "var(--heading-color)",
+                  padding: "8px 14px",
+                  fontSize: "12px",
+                  fontWeight: 500,
+                  cursor: "pointer",
+                }}
               >
                 Cancelar
               </button>
@@ -1116,7 +1548,17 @@ export function LongitudinalClient({
                 type="button"
                 disabled={isPending || !modalActionDescription.trim()}
                 onClick={handleSavePlan}
-                className="rounded-lg bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                style={{
+                  borderRadius: "10px",
+                  border: "none",
+                  background: "var(--pulso)",
+                  padding: "8px 16px",
+                  fontSize: "12px",
+                  fontWeight: 600,
+                  color: "#FFFFFF",
+                  cursor: isPending || !modalActionDescription.trim() ? "not-allowed" : "pointer",
+                  opacity: isPending || !modalActionDescription.trim() ? 0.6 : 1,
+                }}
               >
                 {isPending ? "Gravando..." : "Salvar Plano"}
               </button>
@@ -1129,30 +1571,69 @@ export function LongitudinalClient({
       {/* MODAL: ATUALIZAR STATUS / NOTA DE RETESTE */}
       {/* ========================================================================= */}
       {editingPlan && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-          <div className="w-full max-w-md rounded-xl border border-border bg-card p-6 shadow-xl animate-in fade-in zoom-in-95 space-y-4">
-            <div className="flex items-start justify-between border-b border-border pb-3">
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 50,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            background: "rgba(10, 14, 24, 0.65)",
+            backdropFilter: "blur(4px)",
+            padding: "16px",
+          }}
+        >
+          <div
+            style={{
+              width: "100%",
+              maxWidth: "460px",
+              borderRadius: "16px",
+              border: "1px solid var(--card-border)",
+              background: "var(--card-bg)",
+              padding: "24px",
+              boxShadow: "0 24px 60px rgba(0, 0, 0, 0.28)",
+              display: "flex",
+              flexDirection: "column",
+              gap: "16px",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", borderBottom: "1px solid var(--card-border)", paddingBottom: "14px", gap: "12px" }}>
               <div>
-                <h3 className="text-base font-bold text-foreground">
+                <h3 style={{ fontSize: "15px", fontWeight: 700, color: "var(--heading-color)", margin: 0 }}>
                   Atualizar Plano de Acompanhamento
                 </h3>
-                <p className="text-xs text-muted-foreground">{editingPlan.axisValue}</p>
+                <p style={{ fontSize: "12px", color: "var(--chumbo)", marginTop: "3px", marginBottom: 0 }}>{editingPlan.axisValue}</p>
               </div>
               <button
                 onClick={() => setEditingPlan(null)}
-                className="text-muted-foreground hover:text-foreground text-sm p-1"
+                style={{
+                  width: "28px",
+                  height: "28px",
+                  borderRadius: "8px",
+                  border: "1px solid var(--card-border)",
+                  background: "var(--input-bg)",
+                  color: "var(--chumbo)",
+                  fontSize: "13px",
+                  fontWeight: 700,
+                  cursor: "pointer",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  flexShrink: 0,
+                }}
               >
                 ✕
               </button>
             </div>
 
-            <div className="space-y-3 text-xs">
+            <div style={{ display: "flex", flexDirection: "column", gap: "12px", fontSize: "12px" }}>
               <div>
-                <label className="font-semibold text-foreground block mb-1">Status da Ação:</label>
+                <label style={{ fontWeight: 600, color: "var(--heading-color)", display: "block", marginBottom: "6px" }}>Status da Ação:</label>
                 <select
                   value={editStatus}
                   onChange={(e) => setEditStatus(e.target.value as ActionPlanItem["status"])}
-                  className="w-full rounded-lg border border-border bg-background p-2 text-xs"
+                  style={{ width: "100%", borderRadius: "10px", border: "1px solid var(--card-border)", background: "var(--input-bg)", color: "var(--heading-color)", padding: "9px 12px", fontSize: "12px" }}
                 >
                   <option value="planejada">Planejada</option>
                   <option value="em_andamento">Em andamento</option>
@@ -1162,7 +1643,7 @@ export function LongitudinalClient({
               </div>
 
               <div>
-                <label className="font-semibold text-foreground block mb-1">
+                <label style={{ fontWeight: 600, color: "var(--heading-color)", display: "block", marginBottom: "6px" }}>
                   Nota Verificada no Reteste (%):
                 </label>
                 <input
@@ -1171,15 +1652,15 @@ export function LongitudinalClient({
                   value={editVerifiedScore}
                   onChange={(e) => setEditVerifiedScore(e.target.value)}
                   placeholder="Ex: 64.5"
-                  className="w-full rounded-lg border border-border bg-background p-2 text-xs"
+                  style={{ width: "100%", borderRadius: "10px", border: "1px solid var(--card-border)", background: "var(--input-bg)", color: "var(--heading-color)", padding: "9px 12px", fontSize: "12px" }}
                 />
-                <span className="text-[10px] text-muted-foreground mt-0.5 block">
+                <span style={{ fontSize: "11px", color: "var(--chumbo)", marginTop: "4px", display: "block" }}>
                   Nota inicial pactuada: {editingPlan.initialScore.toFixed(1)}%
                 </span>
               </div>
 
               <div>
-                <label className="font-semibold text-foreground block mb-1">
+                <label style={{ fontWeight: 600, color: "var(--heading-color)", display: "block", marginBottom: "6px" }}>
                   Anotações de Conclusão / Desempenho:
                 </label>
                 <textarea
@@ -1187,16 +1668,25 @@ export function LongitudinalClient({
                   value={editNotes}
                   onChange={(e) => setEditNotes(e.target.value)}
                   placeholder="Ex: Aluno realizou o reteste e superou a régua de 60%..."
-                  className="w-full rounded-lg border border-border bg-background p-2 text-xs"
+                  style={{ width: "100%", borderRadius: "10px", border: "1px solid var(--card-border)", background: "var(--input-bg)", color: "var(--heading-color)", padding: "9px 12px", fontSize: "12px" }}
                 />
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 pt-3 border-t border-border">
+            <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px", paddingTop: "14px", borderTop: "1px solid var(--card-border)" }}>
               <button
                 type="button"
                 onClick={() => setEditingPlan(null)}
-                className="rounded-lg border border-border px-3 py-1.5 text-xs font-medium hover:bg-muted"
+                style={{
+                  borderRadius: "10px",
+                  border: "1px solid var(--card-border)",
+                  background: "var(--input-bg)",
+                  color: "var(--heading-color)",
+                  padding: "8px 14px",
+                  fontSize: "12px",
+                  fontWeight: 500,
+                  cursor: "pointer",
+                }}
               >
                 Cancelar
               </button>
@@ -1204,7 +1694,17 @@ export function LongitudinalClient({
                 type="button"
                 disabled={isPending}
                 onClick={handleUpdatePlan}
-                className="rounded-lg bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                style={{
+                  borderRadius: "10px",
+                  border: "none",
+                  background: "var(--pulso)",
+                  padding: "8px 16px",
+                  fontSize: "12px",
+                  fontWeight: 600,
+                  color: "#FFFFFF",
+                  cursor: isPending ? "not-allowed" : "pointer",
+                  opacity: isPending ? 0.6 : 1,
+                }}
               >
                 {isPending ? "Atualizando..." : "Salvar Alterações"}
               </button>
@@ -1213,16 +1713,32 @@ export function LongitudinalClient({
         </div>
       )}
       {/* Rodapé Padronizado Base / Período / Fonte */}
-      <div className="mt-6 p-4 rounded-xl border border-border bg-card text-xs text-muted-foreground flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-sm">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+      <div
+        style={{
+          marginTop: "20px",
+          padding: "14px 18px",
+          borderRadius: "12px",
+          border: "1px solid var(--card-border)",
+          background: "var(--card-bg)",
+          boxShadow: "var(--card-shadow)",
+          fontSize: "12px",
+          color: "var(--chumbo)",
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: "10px",
+        }}
+      >
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "10px" }}>
           <span><strong>Base:</strong> Matriz curricular de 12 períodos acompanhados longitudinalmente</span>
-          <span className="hidden sm:inline">·</span>
+          <span>·</span>
           <span><strong>Período:</strong> 2026.1 (Ciclo Anual de Acompanhamento)</span>
-          <span className="hidden sm:inline">·</span>
+          <span>·</span>
           <span><strong>Fonte:</strong> Provas somativas, simulados ENAMED e planos de acompanhamento</span>
         </div>
         <div>
-          Régua de corte configurada: <strong>60%</strong>
+          Régua de corte configurada: <strong style={{ color: "var(--heading-color)" }}>60%</strong>
         </div>
       </div>
     </div>
